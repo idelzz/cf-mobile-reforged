@@ -20,6 +20,13 @@ mf.host_permissions = Array.from(new Set(mf.host_permissions.concat(['*://localh
 fs.writeFileSync(path.join(TMP, 'manifest.json'), JSON.stringify(mf, null, 2));
 
 const DECOY = 'html body{background:#ff0000 !important;font-size:10px !important;font-family:monospace !important}';
+const CHALLENGE = '<!DOCTYPE html><html lang="zh-cn"><head><meta charset="utf-8">' +
+  '<meta http-equiv="content-security-policy" content="default-src \'none\'; script-src https://challenges.cloudflare.com">' +
+  '<title>请稍候…</title><style id="cf-chl-style">.cf-turnstile{display:block;min-height:65px}</style></head>' +
+  '<body><div class="main-wrapper"><div class="main-content"><h2>正在进行安全验证</h2>' +
+  '<div class="cf-turnstile" data-sitekey="test-site-key"><div id="cf-chl-widget">请验证您是真人</div></div>' +
+  '<div class="footer"><div class="footer-inner"><span>Ray ID: test</span></div></div>' +
+  '</div></div></body></html>';
 const served = { legacy: 0, editor: 0 };
 
 function page(file) {
@@ -43,6 +50,10 @@ const server = http.createServer((req, res) => {
     served.editor++;
     res.writeHead(200, { 'Content-Type': 'text/css' });
     return res.end('.zzz-marker{color:#123456}');
+  }
+  if (u.pathname === '/challenge') {
+    res.writeHead(403, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(CHALLENGE);
   }
   const map = { '/problemset': 'problemset.html', '/problemset/problem/1/A': 'problem.html', '/contest/1900': 'contest.html' };
   const f = map[u.pathname];
@@ -121,6 +132,18 @@ out.contest = await p.evaluate(() => {
     noticePos: notice ? getComputedStyle(notice).position : null
   };
 });
+
+// Cloudflare 挑战页：插件不能注入自绘 UI，也不能删掉验证组件
+await p.goto('http://localhost:' + PORT + '/challenge', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(1000);
+out.challenge = await p.evaluate(() => ({
+  bar: !!document.querySelector('.cfm-bar'),
+  drawer: !!document.querySelector('.cfm-drawer'),
+  widget: !!document.querySelector('.cf-turnstile'),
+  style: (document.querySelector('#cf-chl-style') || {}).textContent || '',
+  htmlClass: document.documentElement.getAttribute('data-cfm-scheme')
+}));
+out.challengeOk = !out.challenge.bar && !out.challenge.drawer && out.challenge.widget && !out.challenge.htmlClass;
 
 console.log(JSON.stringify(out, null, 1));
 await ctx.close();

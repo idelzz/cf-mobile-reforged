@@ -27,6 +27,16 @@ function rewrite(html) {
     .replace(/(src|href)="(?:https?:)?\/\/(?!localhost)[^"]*"/g, (m, a) => a + '="/blank"')
     .replace(/<body([^>]*)>/i, '<body$1>' + HEADER);
 }
+function standingsWithUnofficial() {
+  return fs.readFileSync(path.join(ROOT, 'fixtures', 'standings-real.html'), 'utf8')
+    .replace('name="showUnofficial" id="showUnofficial" type="checkbox"',
+      'name="showUnofficial" id="showUnofficial" type="checkbox" checked')
+    .replace('name="newShowUnofficialValue" value="true"',
+      'name="newShowUnofficialValue" value="false"');
+}
+const HOME = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+  '<meta name="X-Csrf-Token" content="tok-home"><title>Codeforces</title></head>' +
+  '<body><div id="body"><div id="pageContent"><h1>Home</h1></div></div></body></html>';
 const PORT = 8872;
 const ORIGIN = 'http://127.0.0.1:' + PORT;
 const posts = [];
@@ -37,10 +47,19 @@ const server = http.createServer((req, res) => {
     req.on('data', (c) => { body += c; });
     req.on('end', () => {
       posts.push({ url: req.url, body });
+      // 真实 CF 的 toggle POST 会回一张「勾选已切换」的 standings 页，
+      // 不是一张 ok 页；脚本现在会读这张页确认切换真的生效。
+      if (/\/standings/.test(req.url)) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end(rewrite(standingsWithUnofficial()));
+      }
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(rewrite('<html><body><h1>ok</h1></body></html>'));
     });
     return;
+  }
+  if (u.pathname === '/') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(HOME);
   }
   if (u.pathname === '/blank') { res.writeHead(200, { 'Content-Type': 'image/gif' }); return res.end(GIF); }
   if (u.pathname === '/images/codeforces-logo.png' || /^\/userpic\//.test(u.pathname)) {
@@ -104,9 +123,12 @@ async function open(url, opts = {}) {
   }));
   const post = posts.find((p) => p.url.includes('/standings'));
   check('toggle：POST 打到 standings（fetch 发出）', !!post, posts.map((p) => p.url));
-  check('toggle：POST body 含 csrf/action/newShowUnofficialValue（multipart）',
-    !!post && /name="csrf_token"/.test(post.body) && /name="action"[\s\S]{0,40}toggleShowUnofficial/.test(post.body) &&
-    /name="newShowUnofficialValue"[\s\S]{0,40}true/.test(post.body), post && post.body.slice(0, 160));
+  // 原生表单：没有 enctype 时是 urlencoded，有 enctype 时是 multipart，两种都认
+  const body = (post && post.body) || '';
+  const hasField = (n) => new RegExp('(?:name="' + n + '"|(?:^|&)' + n + '=)').test(body);
+  check('toggle：POST body 含 csrf/action/newShowUnofficialValue',
+    !!post && hasField('csrf_token') && hasField('action') && hasField('newShowUnofficialValue') &&
+    /toggleShowUnofficial/.test(body) && /true/.test(body), body.slice(0, 200));
   check('toggle：仍在 standings，没有跳主页', st.url === '/contest/1900/standings', st.url);
   check('toggle：发生了 reload（拦截后留在本页刷新）', st.probe === null, st.probe);
   check('toggle：无脚本报错', errors.length === 0, errors.slice(0, 2));
@@ -122,7 +144,7 @@ async function open(url, opts = {}) {
     form.querySelector('input[name="showUnofficial"]').checked = true;
     form.requestSubmit();
   });
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(7000);
   const st = await page.evaluate(() => ({
     url: location.pathname,
     tip: (document.querySelector('.cfm-uno-tip') || {}).textContent || null

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="X-Csrf-Token" content="tok-csrf">
+<title>Submit - Codeforces</title>
+</head>
+<body>
+<div id="body">
+  <div id="pageContent">
+    <div class="roundbox submit-form-wrap">
+      <form action="?csrf_token=tok-csrf" method="post" enctype="multipart/form-data" class="submit-form">
+        <input type="hidden" name="csrf_token" value="tok-csrf">
+        <input type="hidden" name="action" value="submitSolutionFormSubmitted">
+        <input type="hidden" name="_tta" value="tta-value">
+        <input type="hidden" name="tabSize" value="4">
+        <input type="hidden" name="ftaa" value="">
+        <input type="hidden" name="bfaa" value="">
+        <table class="table-form">
+          <tr><td class="field-name">Problem</td><td>
+            <input type="text" name="submittedProblemCode" value="">
+          </td></tr>
+          <tr><td class="field-name">Language</td><td>
+            <select name="programTypeId">
+              <option value="54">GNU G++17 7.3.0</option>
+              <option value="73">GNU G++20 11.2.0 (64 bit, winlibs)</option>
+            </select>
+          </td></tr>
+          <tr><td class="field-name">Source</td><td>
+            <textarea id="sourceCodeTextarea" name="source" rows="20"></textarea>
+          </td></tr>
+        </table>
+        <input type="submit" class="submit" value="Submit">
+      </form>
+    </div>
+  </div>
+</div>
+</body>
+</html>

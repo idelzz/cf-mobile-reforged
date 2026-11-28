@@ -32,7 +32,7 @@
 // [油猴头部]  @name         Codeforces Mobile · Reforged (CF 移动端重构)
 // [油猴头部]  @name:zh-CN   Codeforces 移动端 · 重构版
 // [油猴头部]  @namespace    https://github.com/idelzz/cf-mobile-reforged
-// [油猴头部]  @version      3.2.0
+// [油猴头部]  @version      3.3.1
 // [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板（仅翻译 / 重新翻译都不会弄丢代码框）、比赛列表与「我的比赛」卡片化、榜单表头表体严格同对齐且取消冻结列、show unofficial 不再跳主页、设置页不再跳页底且头像居中、官方角落通知接管，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // [油猴头部]  @author       CFM
 // [油猴头部]  @match        https://codeforces.com/*
@@ -122,6 +122,39 @@
   const esc = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  0b. Cloudflare 安全验证页：一律不接管
+   * ══════════════════════════════════════════════════════════════════════════
+   * CF 现在把提交 / 登录放在 Cloudflare 的 managed challenge 后面。挑战页
+   * 本身也是 codeforces.com 的 URL（/problemset/submit?__cf_chl_rt_tk=...），
+   * 所以 @match 会把它一起命中。如果我们照常「删掉全部官方 <style>、把
+   * 自绘的顶栏/抽屉插进 body」，云朵的验证组件会直接从页面上消失（实测截图），
+   * 用户永远过不了验证，也拿不到 cf_clearance —— 之后所有 POST 都会被
+   * CF 判定为机器人并 302 回主页。这正是「提交按钮转圈 / 退回主页」的根因。
+   *
+   * 因此 document-start 先认页：只有确认是真正的 CF 页面（有 X-Csrf-Token
+   * 或 #pageContent / #body）才启动；认出挑战页则整个脚本静默退出。 */
+  function isCloudflareChallengePage() {
+    try {
+      if (/[?&]__cf_chl_/.test(location.search)) return true;
+      if (document.querySelector('meta[http-equiv="content-security-policy"][content*="challenges.cloudflare.com"]')) return true;
+      if (document.querySelector('#challenge-stage, #cf-challenge-running, #challenge-body-text, #challenge-error-text')) return true;
+      if (document.querySelector('script[src*="/cdn-cgi/challenge-platform/"][src*="orchestrate/chl_page"]')) return true;
+      if (/Just a moment|请稍候|Verifying you are human|正在进行安全验证/i.test(document.title || '')) return true;
+      if (document.querySelector('.main-wrapper .main-content') &&
+        document.querySelector('body > .footer') &&
+        !document.querySelector('meta[name="X-Csrf-Token"]') &&
+        !document.querySelector('#pageContent')) return true;
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+  function isRealCodeforcesPage() {
+    try {
+      return !!(document.querySelector('meta[name="X-Csrf-Token"]') ||
+        document.querySelector('#pageContent') || document.querySelector('#body'));
+    } catch (e) { return false; }
+  }
 
   /** 从 HTML 字符串造元素（只用于脚本内置的静态模板） */
   function h(html) {
@@ -227,23 +260,39 @@
    * 唯一要保留的是 MathJax 自己注入的样式：MathJax 2 注入的无 id <style> 里带 MJX_xxx / MathJax 字样
    * （丢了它，.MJX_Assistive_MathML 里那份 MathML 会当正文渲染出来 —— 就是「公式显示两遍」的原因）。
    */
-  const STYLE_KEEP = /mjx-container|MJX|MathJax/i;
+  const STYLE_KEEP = /mjx-container|MJX|MathJax|turnstile|cf-turnstile|cf-chl|challenge-platform|challenges\.cloudflare|ace_editor|ace_gutter|ace_layer|ace_scroll|\.CodeMirror|cm-s-|monaco-editor/i;
 
   function isOurs(node) {
     return !!node && node.hasAttribute && node.hasAttribute('data-cfm');
   }
+  /** Cloudflare / Turnstile 自己的节点（验证 iframe、隐藏 input、挑战容器）。
+   *  这些节点和它们的 <style> 绝不能碰：删掉以后验证组件会直接消失，
+   *  用户过不了 managed challenge，POST 就永远被踢回主页。 */
+  function isCfOwned(node) {
+    if (!node || !node.closest) return false;
+    try {
+      return !!node.closest('.cf-turnstile, #cf-chl-widget, [data-sitekey], #challenge-stage, #cf-challenge-running, #cf-chl-widget-response');
+    } catch (e) { return false; }
+  }
   function isMathJaxStyle(node) {
     if (!node) return false;
     if ((node.id || '').indexOf('MJX') === 0) return true;
-    const txt = (node.textContent || '').slice(0, 300);
+    const txt = (node.textContent || '').slice(0, 500);
     return STYLE_KEEP.test(txt);
   }
 
   function stripOne(node) {
     if (!node || node.nodeType !== 1) return;
+    if (isCfOwned(node)) return;
     const tag = node.nodeName;
     if (tag === 'LINK') {
       const rel = (node.getAttribute('rel') || '').toLowerCase();
+      const href = node.getAttribute('href') || '';
+      if (/challenges\.cloudflare\.com|\/cdn-cgi\/|turnstile/i.test(href)) return;
+      // 编辑器的主题/布局 CSS 必须留：提交页的 Ace / CodeMirror 靠它撑高度，
+      // 删掉以后 #editor 会变成 0 高，用户以为表单坏了。
+      if (/\/js\/(?:ace|codemirror|monaco)\//i.test(href)) return;
+      if (/(?:^|\/)(?:ace|codemirror|monaco|editor)[^/]*\.css(?:\?|$)/i.test(href)) return;
       if (rel.indexOf('stylesheet') >= 0 || rel.indexOf('preload') >= 0) {
         if (!isOurs(node)) node.remove();
       }
@@ -355,7 +404,7 @@
 
   const PATH = location.pathname;
 
-  const isProblemPage = /^\/(?:problemset\/(?:problem|acmsguru\/problem)|\w*gym\/\d+\/problem|contest\/\d+\/problem|group\/[^/]+\/contest\/\d+\/problem)/.test(PATH) || /^\/gym\/\d+\/problem/.test(PATH);
+  const isProblemPage = /^\/(?:problemsets?\/(?:problem|acmsguru\/problem)|\w*gym\/\d+\/problem|contest\/\d+\/problem|group\/[^/]+\/contest\/\d+\/problem)/.test(PATH) || /^\/gym\/\d+\/problem/.test(PATH);
   const isStandingsPage = /\/(standings)(\/|$)/.test(PATH);
   const isStatusPage = /^\/submissions/.test(PATH) || /\/(status|my)(\/|$)/.test(PATH) || /^\/problemset\/status/.test(PATH);
   const isProblemsetList = /^\/problemset\/?$/.test(PATH) || /^\/problemset\/page\/\d+/.test(PATH) || /^\/problemsets\/acmsguru/.test(PATH) || /^\/problemset\/tags=/.test(PATH);
@@ -2710,9 +2759,18 @@
   /** 8.5b 宽屏三栏：左（常驻导航）/ 中（正文）/ 右（官方侧栏）
    *  栅格打在 #body 上，桌面媒体查询负责列宽，这里只负责把三块放到该在的位置。 */
   function layoutColumns() {
+    // 提交页 / 登录页上有 Cloudflare Turnstile。搬动 #pageContent 会把里面的
+    // iframe 重新加载，验证状态直接丢掉（按钮就一直转圈）。这些页面保持
+    // 官方单栏布局，三栏只在普通内容页生效。
+    if (isSubmitPage || isAuthPage) {
+      if (elRail) elRail.style.display = 'none';
+      return;
+    }
     const body = $('#body');
     const pc = $('#pageContent');
     if (!body || !pc) return;
+    // 其它页面如果也挂了 iframe（验证码 / 播放器），同样不要搬它的祖先
+    if (pc.querySelector('iframe, .cf-turnstile, [data-sitekey]')) return;
 
     if (elRail && elRail.parentNode !== body) body.insertBefore(elRail, body.firstChild);
     // 比赛页的 #pageContent 被包在一层 <div style="position: relative"> 里，
@@ -2739,53 +2797,408 @@
     if (wide) syncAccOpen();
   }
 
-  /** 8.6 提交页：CodeMirror → 原生 textarea */
+  /** ── 提交相关的小工具（8.6 ~ 8.8b 共用） ─────────────────────────────── */
+
+  const POST_FRAME_NAME = 'cfm-post-frame';
+
+  /** 同源隐藏 iframe：原生 form POST 打进去，CF 的 302 只会发生在 iframe 里，
+   *  顶层页面永远留在原地。这样既保留原生表单的 Cookie / Sec-Fetch 语义
+   *  （Cloudflare 不会把它当成 XHR 机器人），又不会出现「提交失败就退回主页」。 */
+  function ensurePostFrame() {
+    let f = document.querySelector('iframe[name="' + POST_FRAME_NAME + '"]');
+    if (!f) {
+      f = document.createElement('iframe');
+      f.name = POST_FRAME_NAME;
+      f.id = 'cfmPostFrame';
+      f.setAttribute('aria-hidden', 'true');
+      f.setAttribute('tabindex', '-1');
+      f.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;border:0;opacity:0;pointer-events:none;';
+      (document.body || document.documentElement).appendChild(f);
+    }
+    return f;
+  }
+
+  /** 把 form 原生 POST 到隐藏 iframe，等 iframe 落定后读它的 URL / 文本。
+   *  返回 { ok, url, doc, text } 或 { ok:false, timeout:true }。 */
+  function submitFormInFrame(form, timeoutMs) {
+    return new Promise((resolve) => {
+      // 每次提交都用全新的 iframe：旧 iframe 里还留着上一次的页面，
+      // 轮询会立刻读到旧 URL 而误判。busy 守卫保证同一时刻只有一个提交。
+      const stale = document.querySelector('iframe[name="' + POST_FRAME_NAME + '"]');
+      if (stale) stale.remove();
+      const frame = ensurePostFrame();
+      let done = false;
+      let timer = null;
+      let poll = null;
+      const finish = (result) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        clearInterval(poll);
+        frame.removeEventListener('load', onLoad);
+        try { form.removeAttribute('target'); } catch (e) { /* ignore */ }
+        resolve(result);
+      };
+      const onLoad = () => {
+        let url = '', doc = null, text = '';
+        try {
+          url = frame.contentWindow.location.href;
+          doc = frame.contentDocument;
+          text = doc && doc.body ? (doc.body.innerText || '').slice(0, 5000) : '';
+        } catch (e) { /* cross-origin：读不到就交给超时兜底 */ }
+        if (!url || url === 'about:blank') return;
+        finish({ ok: true, url, doc, text, challenge: isChallengeResponse(url, text) });
+      };
+      frame.addEventListener('load', onLoad);
+      try {
+        form.setAttribute('target', POST_FRAME_NAME);
+        // 原型上的 submit：绕过可能被 <input name="submit"> 遮蔽的 form.submit
+        HTMLFormElement.prototype.submit.call(form);
+      } catch (e) {
+        finish({ ok: false, error: String(e) });
+        return;
+      }
+      // CF 页面子资源很多，iframe 的 load 事件可能要等到所有图片/统计脚本
+      // 结束才触发（实测能拖到几十秒）。URL 一旦从 about:blank 变成目标页就
+      // 已经能判断落点了，所以再挂一个 180ms 的轻量轮询，别死等 load。
+      let challengeAt = 0;
+      poll = setInterval(() => {
+        let url = '';
+        try { url = frame.contentWindow.location.href; } catch (e) { return; }
+        if (!url || url === 'about:blank') return;
+        // 挑战页可能只是 Cloudflare 的短暂中转：等 1.8s 看它会不会自动过。
+        // 一直停在那里才当成「需要用户完成验证」，避免把自动通过的流程打断。
+        if (/[?&]__cf_chl_|\/cdn-cgi\/challenge-platform\//.test(url)) {
+          if (!challengeAt) challengeAt = Date.now();
+          if (Date.now() - challengeAt < 1800) return;
+        } else {
+          challengeAt = 0;
+        }
+        setTimeout(() => {
+          let doc = null, text = '';
+          try {
+            doc = frame.contentDocument;
+            text = doc && doc.body ? (doc.body.innerText || '').slice(0, 5000) : '';
+          } catch (e) { /* ignore */ }
+          finish({ ok: true, url, doc, text, challenge: isChallengeResponse(url, text) });
+        }, 120);
+      }, 180);
+      timer = setTimeout(() => finish({ ok: false, timeout: true }), timeoutMs || 20000);
+    });
+  }
+
+  function pathOf(u) {
+    try { return new URL(u, location.origin).pathname; } catch (e) { return ''; }
+  }
+  function isHomePageUrl(u) {
+    const p = pathOf(u);
+    return p === '/' || p === '/enter' || p === '/register';
+  }
+  /** iframe 落到了 Cloudflare 挑战页（POST 被挑战时）：顶层要提示 /
+   *  刷新，而不是把它当成功再导航过去。 */
+  function isChallengeResponse(url, text) {
+    if (/[?&]__cf_chl_/.test(url || '')) return true;
+    if (/\/cdn-cgi\/challenge-platform\//.test(url || '')) return true;
+    return /正在进行安全验证|Just a moment|Verifying you are human|Enable JavaScript and cookies to continue/i.test(text || '');
+  }
+
+  function csrfFromDoc(doc) {
+    if (!doc || !doc.querySelector) return '';
+    const meta = doc.querySelector('meta[name="X-Csrf-Token"]');
+    if (meta && meta.getAttribute('content')) return meta.getAttribute('content');
+    const inp = doc.querySelector('input[name="csrf_token"]');
+    if (!inp) return '';
+    return inp.value || inp.getAttribute('value') || '';
+  }
+
+  /** 最新 csrf：页面 DOM / meta 优先（服务端渲染的就是当前 session 的），
+   *  页面全局 Codeforces.getCsrfToken() 次之（油猴版可用，插件隔离世界拿不到），
+   *  最后才重新 GET 页面从 HTML 里抓。 */
+  function freshCsrfToken(pageUrl, force) {
+    const domTok = csrfFromDoc(document);
+    return new Promise((resolve) => {
+      // 页面刚加载不久时，服务端渲染的 token 就是当前 session 的，直接用，
+      // 省掉一次整页 GET；页面挂久了（手机上很常见）才重新拉一次。
+      // force=true：跳过缓存，强制重新 GET（POST 被 CF 退回后用新 token 重试）。
+      let pageAge = Infinity;
+      try { pageAge = Date.now() - (performance.timeOrigin || 0); } catch (e) { /* ignore */ }
+      if (!force && domTok && pageAge < 10 * 60 * 1000) { resolve(domTok); return; }
+      if (!force) {
+        try {
+          if (window.Codeforces && typeof window.Codeforces.getCsrfToken === 'function') {
+            const t = window.Codeforces.getCsrfToken();
+            if (t && pageAge < 10 * 60 * 1000) { resolve(String(t)); return; }
+          }
+        } catch (e) { /* ignore */ }
+      }
+      let ctrl = null;
+      try { ctrl = typeof AbortController === 'function' ? new AbortController() : null; } catch (e) { /* ignore */ }
+      let settled = false;
+      const done = (tok) => { if (settled) return; settled = true; clearTimeout(timer); resolve(tok || domTok || null); };
+      const timer = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (e) { /* ignore */ } done(domTok); }, 6000);
+      fetch(pageUrl || location.href, {
+        credentials: 'same-origin', cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      })
+        .then((r) => (r.ok ? r.text() : ''))
+        .then((html) => {
+          if (!html) { done(domTok); return; }
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          done(csrfFromDoc(doc) || domTok);
+        })
+        .catch(() => done(domTok));
+    });
+  }
+
+  function refreshCsrfInForm(form, pageUrl, force) {
+    return freshCsrfToken(pageUrl, force).then((tok) => {
+      if (!tok) return;
+      const hid = form.querySelector('input[name="csrf_token"]');
+      if (hid) hid.value = tok;
+    });
+  }
+
+  /* ── 8.6 提交页：CodeMirror → 原生 textarea；从题面带入的代码 ─────────── */
+
+  const PENDING_SUBMIT_KEY = 'cfm:pending-submit';
+  function savePendingSubmit(data) {
+    try { sessionStorage.setItem(PENDING_SUBMIT_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+  }
+  function takePendingSubmit() {
+    try {
+      const raw = sessionStorage.getItem(PENDING_SUBMIT_KEY);
+      if (!raw) return null;
+      sessionStorage.removeItem(PENDING_SUBMIT_KEY);
+      const o = JSON.parse(raw);
+      if (!o || !o.code || Date.now() - (o.at || 0) > 30 * 60 * 1000) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+
+  /** 页面世界（Ace 在隔离世界里看不到）。CF 的提交页用的是 Ace。 */
+  function setPageEditorCode(code, force) {
+    try {
+      const s = document.createElement('script');
+      s.textContent = '(function(){try{' +
+        'var c=' + JSON.stringify(String(code)) + ';' +
+        'var force=' + (force ? 'true' : 'false') + ';' +
+        'var el=document.getElementById("editor")||document.querySelector(".ace_editor");' +
+        'if(window.ace&&el){try{var ed=ace.edit(el);if(force||!ed.getValue||ed.getValue()==="")ed.setValue(c,-1);}catch(e){}}' +
+        'var t=document.getElementById("sourceCodeTextarea");if(t&&(force||!t.value)){t.value=c;}' +
+        '}catch(e){}})();';
+      (document.head || document.documentElement).appendChild(s);
+      s.remove();
+    } catch (e) { /* CSP 拦了也不影响 textarea 直接赋值 */ }
+  }
+
+  function setSelectValue(sel, val) {
+    if (!sel || !sel.options) return false;
+    const v = String(val || '').toUpperCase();
+    let opt = Array.prototype.find.call(sel.options, (o) => String(o.value).toUpperCase() === v);
+    if (!opt) {
+      opt = Array.prototype.find.call(sel.options, (o) =>
+        String(o.value).toUpperCase().replace(/^0+/, '') === v ||
+        (String(o.textContent || '').toUpperCase().indexOf(v + ' ') === 0));
+    }
+    if (!opt) return false;
+    if (String(sel.value) !== String(opt.value)) {
+      sel.value = opt.value;
+      try { sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { /* ignore */ }
+    }
+    return true;
+  }
+
+  function showPendingBanner(form, data) {
+    if (document.getElementById('cfmPendingBanner')) return;
+    const back = data.problemUrl ? '<a href="' + esc(data.problemUrl) + '">返回题目</a>' : '';
+    const box = h('<div id="cfmPendingBanner" class="cfm-submit-banner" data-cfm-own="1">' +
+      '<b>' + esc(data.label || (data.cid + data.index)) + '</b> 的代码已带入，题目和语言也选好了。' +
+      '完成人机验证后点提交即可。' + back +
+    '</div>');
+    form.parentNode.insertBefore(box, form);
+  }
+
+  function fillPendingSubmit() {
+    const data = takePendingSubmit();
+    if (!data) return;
+    let tries = 0;
+    const apply = () => {
+      tries++;
+      const form = $('form.submit-form') || $('#pageContent form[action*="submit"]') || $('#pageContent form');
+      const ta = $('#sourceCodeTextarea') || $('textarea[name="source"]');
+      if (!form || !ta) return false;
+
+      setPageEditorCode(data.code, true);
+      const cm = $('.CodeMirror');
+      if (cm && cm.CodeMirror) {
+        try {
+          if (cm.CodeMirror.getValue() !== data.code) cm.CodeMirror.setValue(data.code);
+          if (cm.CodeMirror.save) cm.CodeMirror.save();
+        } catch (e) { /* ignore */ }
+      }
+      if (ta.value !== data.code) ta.value = data.code;
+      try {
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        ta.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch (e) { /* ignore */ }
+
+      const code = data.kind === 'acmsguru' ? data.index : (data.cid + data.index);
+      if (data.kind === 'problemset' || data.kind === 'acmsguru') {
+        const el = form.querySelector('[name="submittedProblemCode"]');
+        if (el) {
+          el.value = code;
+          try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { /* ignore */ }
+        } else {
+          setSelectValue(form.querySelector('[name="submittedProblemIndex"]'), data.index);
+        }
+      } else {
+        const sel = form.querySelector('[name="submittedProblemIndex"]');
+        if (sel) setSelectValue(sel, data.index);
+        else {
+          const el = form.querySelector('[name="submittedProblemCode"]');
+          if (el) el.value = code;
+        }
+      }
+
+      if (data.lang) {
+        const sel = form.querySelector('select[name="programTypeId"]');
+        if (sel) setSelectValue(sel, data.lang);
+      }
+      showPendingBanner(form, data);
+      // Ace / CodeMirror 可能在首次 apply 之后才初始化，补几拍
+      [400, 1200, 2400, 4000, 6000].forEach((ms) => setTimeout(() => {
+        // 只补「还没初始化 / 还是空」的编辑器，绝不覆盖用户已经开始敲的内容
+        setPageEditorCode(data.code, false);
+        const box = $('.CodeMirror');
+        if (box && box.CodeMirror) {
+          try {
+            if (!box.CodeMirror.getValue()) box.CodeMirror.setValue(data.code);
+            if (box.CodeMirror.save) box.CodeMirror.save();
+          } catch (e) { /* ignore */ }
+        }
+      }, ms));
+      return true;
+    };
+    if (apply()) return;
+    const timer = setInterval(() => {
+      if (apply() || tries > 60) clearInterval(timer);
+    }, 150);
+  }
+
+  /** 提交页的「人机验证没加载」提示：CF 的 Turnstile 被网络/扩展拦掉时，
+   *  按钮会一直转圈。至少告诉用户卡在哪、给一个重新验证的入口，不再干等。 */
+  function startSubmitWatchdog() {
+    if (!isSubmitPage || window.__cfmSubmitWatch) return;
+    window.__cfmSubmitWatch = 1;
+    const t0 = Date.now();
+    let done = false;
+    const tick = () => {
+      if (done) return;
+      if (Date.now() - t0 < 12000) return;
+      const form = $('form.submit-form') || $('#pageContent form[action*="submit"]');
+      if (!form) { done = true; return; }
+      const widget = document.querySelector('.cf-turnstile, [data-sitekey], iframe[src*="challenges.cloudflare.com"], iframe[src*="turnstile"]');
+      if (!widget) { done = true; return; }
+      const tok = document.querySelector('input[name="cf-turnstile-response"]');
+      if (tok && String(tok.value || '').trim()) { done = true; return; }
+      done = true;
+      if (document.querySelector('.cfm-verify-tip')) return;
+      const tip = h('<div class="cfm-verify-tip" data-cfm-own="1">' +
+        '人机验证还没有完成。如果提交按钮一直转圈，可以先 ' +
+        '<button type="button" class="cfm-btn sm" data-cfm-verify-reset>重新加载验证</button> ' +
+        '，还是不行就刷新页面再试。' +
+      '</div>');
+      form.parentNode.insertBefore(tip, form.nextSibling);
+      const btn = $('[data-cfm-verify-reset]', tip);
+      if (btn) {
+        btn.addEventListener('click', () => {
+          try {
+            const s = document.createElement('script');
+            s.textContent = '(function(){try{if(window.turnstile&&turnstile.reset){turnstile.reset();return true;}}catch(e){}return false;})();';
+            (document.head || document.documentElement).appendChild(s);
+            s.remove();
+          } catch (e) { /* ignore */ }
+        });
+      }
+    };
+    const timer = setInterval(tick, 1500);
+    setTimeout(() => clearInterval(timer), 60000);
+  }
+
   function adaptSubmitPage() {
     if (!isSubmitPage) return;
+    startSubmitWatchdog();
+
     const ta = $('#sourceCodeTextarea') || $('textarea[name="source"]');
     const cmHost = $('.CodeMirror');
-    if (!ta || !cmHost || cmHost.dataset.cfmDone) return;
-    cmHost.dataset.cfmDone = '1';
+    if (ta && cmHost && !cmHost.dataset.cfmDone) {
+      cmHost.dataset.cfmDone = '1';
+      const inst = cmHost.CodeMirror;
+      ta.style.cssText = 'width:100%;min-height:52vh;font-family:var(--mono);font-size:13px;line-height:1.6;' +
+        'tab-size:4;padding:12px;background:var(--sf);color:var(--tx);border:1px solid var(--ln2);border-radius:0';
+      if (inst) ta.value = inst.getValue();
 
-    const inst = cmHost.CodeMirror;
-    ta.style.cssText = 'width:100%;min-height:52vh;font-family:var(--mono);font-size:13px;line-height:1.6;' +
-      'tab-size:4;padding:12px;background:var(--sf);color:var(--tx);border:1px solid var(--ln2);border-radius:0';
-    ta.value = inst ? inst.getValue() : ta.value;
+      const plainMode = () => cmHost.style.display === 'none';
+      const fromEditor = () => {
+        if (!inst) return;
+        ta.value = inst.getValue();
+        try { inst.save && inst.save(); } catch (e) { /* ignore */ }
+      };
+      const toEditor = () => {
+        if (!inst) return;
+        inst.setValue(ta.value);
+        try { inst.save && inst.save(); } catch (e) { /* ignore */ }
+      };
 
-    const btn = h('<button type="button" class="cfm-btn block" style="margin:10px 0">切换到纯文本编辑器</button>');
-    btn.addEventListener('click', () => {
-      const plain = cmHost.style.display !== 'none';
-      if (inst && plain) ta.value = inst.getValue();
-      cmHost.style.display = plain ? 'none' : '';
-      ta.style.display = plain ? 'block' : 'none';
-      btn.textContent = plain ? '切换到语法高亮编辑器' : '切换到纯文本编辑器';
-      if (plain) ta.focus();
-    });
+      const btn = h('<button type="button" class="cfm-btn block" style="margin:10px 0">切换到纯文本编辑器</button>');
+      btn.addEventListener('click', () => {
+        const toPlain = cmHost.style.display !== 'none';
+        if (toPlain) fromEditor(); else toEditor();
+        cmHost.style.display = toPlain ? 'none' : '';
+        ta.style.display = toPlain ? 'block' : 'none';
+        btn.textContent = toPlain ? '切换到语法高亮编辑器' : '切换到纯文本编辑器';
+        if (toPlain) ta.focus();
+      });
 
-    if (isTouch) {
-      cmHost.style.display = 'none';
-      ta.style.display = 'block';
-      btn.textContent = '切换到语法高亮编辑器';
-    } else {
-      ta.style.display = 'none';
+      if (isTouch) {
+        cmHost.style.display = 'none';
+        ta.style.display = 'block';
+        btn.textContent = '切换到语法高亮编辑器';
+      } else {
+        ta.style.display = 'none';
+      }
+      cmHost.parentNode.insertBefore(btn, cmHost.nextSibling);
+
+      // 用户在我们显示的原生 textarea 里输入时，把内容同步回 CodeMirror；
+      // 提交时按「当前可见的是哪一个」决定同步方向。绝不能像旧版那样
+      // 无条件用 CodeMirror 的旧值覆盖 textarea —— 那会把用户刚写的代码清空。
+      ta.addEventListener('input', () => { if (plainMode()) toEditor(); });
+      ta.addEventListener('change', () => { if (plainMode()) toEditor(); });
+      const form = ta.closest('form');
+      if (form && inst) {
+        form.addEventListener('submit', () => {
+          if (plainMode()) toEditor(); else fromEditor();
+          try { inst.save && inst.save(); } catch (e) { /* ignore */ }
+        }, true);
+      }
     }
 
-    cmHost.parentNode.insertBefore(btn, cmHost.nextSibling);
-
-    const form = ta.closest('form');
-    if (form && inst) form.addEventListener('submit', () => { ta.value = inst.getValue(); }, true);
+    // 必须在编辑器适配之后再填，避免被上面的 ta.value = inst.getValue() 覆盖
+    fillPendingSubmit();
   }
 
   /* ---- 8.6b 题面末尾的内联提交面板 -------------------------------------- */
 
-  /** 当前题目的提交入口（比赛 / gym / 小组比赛 / 题库各有一套路由） */
+  /** 当前题目的提交入口（比赛 / gym / 小组比赛 / 题库 / acmsguru 各有一套路由） */
   function problemSubmitTarget() {
     let m = PATH.match(/^\/(group\/[^/]+)\/contest\/(\d+)\/problem\/([^/?#]+)/);
-    if (m) return { url: '/' + m[1] + '/contest/' + m[2] + '/submit', cid: m[2], index: dec(m[3]) };
+    if (m) return { url: '/' + m[1] + '/contest/' + m[2] + '/submit', cid: m[2], index: dec(m[3]), kind: 'contest' };
     m = PATH.match(/^\/(contest|gym)\/(\d+)\/problem\/([^/?#]+)/);
-    if (m) return { url: '/' + m[1] + '/' + m[2] + '/submit', cid: m[2], index: dec(m[3]) };
-    m = PATH.match(/^\/problemset\/(?:acmsguru\/)?problem\/(\d+)\/([^/?#]+)/);
-    if (m) return { url: '/problemset/submit', cid: m[1], index: dec(m[2]) };
+    if (m) return { url: '/' + m[1] + '/' + m[2] + '/submit', cid: m[2], index: dec(m[3]), kind: m[1] };
+    m = PATH.match(/^\/problemsets\/acmsguru\/problem\/(\d+)\/([^/?#]+)/);
+    if (m) return { url: '/problemsets/acmsguru/submit', cid: m[1], index: dec(m[2]), kind: 'acmsguru' };
+    m = PATH.match(/^\/problemset\/problem\/(\d+)\/([^/?#]+)/);
+    if (m) return { url: '/problemset/submit', cid: m[1], index: dec(m[2]), kind: 'problemset' };
     return null;
   }
   function dec(s) {
@@ -2794,26 +3207,47 @@
     return v.toUpperCase();
   }
 
-  /** 不猜字段：抓一次官方 Submit 页，把它 <form> 里的 hidden 字段和语言列表原样搬过来。
-   *  同源 fetch 会带上 cookie，登录态和官方表单一致。 */
-  function parseSubmitForm(html) {
+  /** 不猜字段：抓一次官方 Submit 页，把它的字段原样搬过来。
+   *  关键：/problemset/submit 用的是 <input name="submittedProblemCode">（1520A），
+   *  而不是 <select name="submittedProblemIndex">。老版本只统计 hidden 字段，
+   *  于是把题库题当成比赛题发 submittedProblemIndex=A，CF 直接踢回主页。 */
+  function parseSubmitForm(html, targetUrl) {
     const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
     const forms = Array.prototype.slice.call(doc.querySelectorAll('form'));
-    const form = forms.filter((f) => f.querySelector('[name="source"], [name="programTypeId"]'))[0];
+    const form = forms.filter((f) => f.querySelector('[name="source"], [name="programTypeId"], #sourceCodeTextarea'))[0] ||
+      forms.filter((f) => /(^|\s)submit-form(\s|$)/.test(f.className || ''))[0];
     if (!form) return null;
+
     const fields = [];
-    Array.prototype.forEach.call(form.querySelectorAll('input[type="hidden"]'), (inp) => {
+    Array.prototype.forEach.call(form.querySelectorAll('input[name]'), (inp) => {
+      const type = (inp.getAttribute('type') || 'text').toLowerCase();
+      if (type === 'submit' || type === 'button' || type === 'file' || type === 'image' || type === 'reset') return;
       const n = inp.getAttribute('name');
-      if (n) fields.push([n, inp.getAttribute('value') || '']);
+      if (!n || n === 'source' || n === 'programTypeId' ||
+          n === 'submittedProblemIndex' || n === 'submittedProblemCode' ||
+          n === 'cf-turnstile-response') return;
+      fields.push([n, inp.getAttribute('value') || inp.value || '']);
     });
+
     const sel = form.querySelector('select[name="programTypeId"]');
     const langs = sel ? Array.prototype.map.call(sel.options, (o) =>
       [o.value, (o.textContent || '').replace(/\s+/g, ' ').trim()]) : [];
+    const hasProblemCode = !!form.querySelector('[name="submittedProblemCode"]');
+    const hasProblemIndex = !!form.querySelector('[name="submittedProblemIndex"]');
+    const hasTurnstile = !!(form.querySelector('.cf-turnstile, [data-sitekey], input[name="cf-turnstile-response"]') ||
+      doc.querySelector('.cf-turnstile, [data-sitekey]'));
+
+    let action = form.getAttribute('action') || '';
+    try { action = new URL(action || '', new URL(targetUrl || location.href, location.origin).href).href; } catch (e) { action = ''; }
+
     return {
-      action: form.getAttribute('action') || '',
+      action: action,
       enctype: form.getAttribute('enctype') || '',
       fields: fields,
-      langs: langs
+      langs: langs,
+      hasProblemCode: hasProblemCode,
+      hasProblemIndex: hasProblemIndex,
+      hasTurnstile: hasTurnstile
     };
   }
 
@@ -2825,13 +3259,13 @@
     if (!pc || !target) return;
 
     const titleEl = $('.problem-statement .header .title');
-    const label = titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim() : target.index;
+    const label = titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim() : (target.cid + target.index);
 
     const card = h(
       '<section class="cfm-prof-card cfm-submit-card" id="cfmSubmitPanel" data-cfm-own="1">' +
         '<div class="hd"><h3>提交代码</h3><span class="meta">' + esc(label) + '</span></div>' +
         '<div class="bd">' +
-          '<form method="post" action="' + esc(target.url) + '">' +
+          '<form method="post" enctype="multipart/form-data" action="' + esc(target.url) + '">' +
             '<div class="cfm-submit-row">' +
               '<span class="k">语言</span>' +
               '<select class="cfm-lang" name="programTypeId" aria-label="选择语言">' +
@@ -2863,141 +3297,205 @@
       msg.innerHTML = html;
     };
     if (!HANDLE) {
-      say('还没登录：提交会被跳到登录页。 <a href="/enter">去登录</a>', true);
+      say('还没登录：请先 <a href="/enter">登录 Codeforces</a> 再提交。', true);
     }
 
     let meta = null;
+    let metaAt = 0;
     let preparing = null;
 
-    const prep = () => {
-      if (meta) return Promise.resolve(meta);
+    const officialLink = (text) =>
+      '<a href="' + esc(target.url) + '" data-cfm-official="1">' + esc(text || '去官方提交页') + '</a>';
+
+    const saveForOfficial = () => savePendingSubmit({
+      v: 1, at: Date.now(), code: String(ta.value || ''), lang: String(langSel.value || ''),
+      cid: target.cid, index: target.index, kind: target.kind, label: label,
+      problemUrl: location.href
+    });
+
+    const goOfficial = (why) => {
+      saveForOfficial();
+      say(esc(why || '正在打开官方提交页…') + ' 代码和题目已经带入，完成人机验证后点提交即可。', false);
+      try { btn.disabled = true; btn.textContent = '打开提交页…'; } catch (e) { /* ignore */ }
+      location.href = target.url;
+    };
+
+    const applyMeta = (m) => {
+      if (m.langs.length) {
+        langSel.innerHTML = m.langs.map(([v, t]) =>
+          '<option value="' + esc(v) + '">' + esc(t) + '</option>').join('');
+        const last = kv.get('sub:lang', '');
+        if (last && m.langs.some(([v]) => String(v) === String(last))) langSel.value = String(last);
+      } else {
+        langSel.innerHTML = '<option value="">默认语言</option>';
+      }
+
+      // hidden 字段全部换成刚抓到的那一份（csrf_token / action / _tta / tabSize …）
+      $$('input[type="hidden"]', form).forEach((n) => n.remove());
+      const has = {};
+      m.fields.forEach(([n, v]) => {
+        has[n] = 1;
+        const inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = n;
+        inp.value = v;
+        form.appendChild(inp);
+      });
+
+      // 题号字段按路由决定，不能按「有没有 hidden」猜：
+      //   problemset / acmsguru → submittedProblemCode（1900A / 100）
+      //   contest / gym / group → submittedProblemIndex（A）
+      const p = document.createElement('input');
+      p.type = 'hidden';
+      p.dataset.cfmProblem = '1';
+      if (target.kind === 'problemset') {
+        p.name = 'submittedProblemCode';
+        p.value = target.cid + target.index;
+      } else if (target.kind === 'acmsguru') {
+        p.name = 'submittedProblemCode';
+        p.value = target.index;
+      } else if (m.hasProblemIndex || !m.hasProblemCode) {
+        p.name = 'submittedProblemIndex';
+        p.value = target.index;
+      } else {
+        p.name = 'submittedProblemCode';
+        p.value = target.cid + target.index;
+      }
+      form.appendChild(p);
+      if (!has.action) {
+        const act = document.createElement('input');
+        act.type = 'hidden';
+        act.name = 'action';
+        act.value = 'submitSolutionFormSubmitted';
+        form.appendChild(act);
+      }
+      if (!has.tabSize) {
+        const ts = document.createElement('input');
+        ts.type = 'hidden';
+        ts.name = 'tabSize';
+        ts.value = '4';
+        form.appendChild(ts);
+      }
+
+      // action 保留官方表单里的 ?csrf_token=…（Codeforces Better 同款取法），
+      // 但只接受与当前目标同路径的地址，避免投错场。没有 query 时退回 target.url。
+      let act = new URL(target.url, location.origin).href;
+      try {
+        const base = new URL(target.url, location.origin).href;
+        const u = new URL(m.action || '', base);
+        const t = new URL(target.url, location.origin);
+        if (u.origin === location.origin && u.pathname === t.pathname) act = u.href;
+      } catch (e) { /* ignore */ }
+      form.setAttribute('action', act);
+      if (m.enctype) form.setAttribute('enctype', m.enctype);
+    };
+
+    const loadMeta = (force) => {
+      if (!force && meta && Date.now() - metaAt < 3 * 60 * 1000) return Promise.resolve(meta);
       if (preparing) return preparing;
-      btn.disabled = true;
-      preparing = fetch(target.url, { credentials: 'same-origin' })
-        .then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
+      // 注意：这里不要把提交按钮禁掉。抓表单可能慢（尤其手机），按钮一灰
+      // 用户就以为坏了；真正的「提交中」状态由 send() 负责。
+      const loadErr = (msg) => Object.assign(new Error(msg), { cfmLoad: true });
+      preparing = fetch(target.url, { credentials: 'same-origin', cache: 'no-store' })
+        .then((r) => {
+          if (!r.ok) throw loadErr('HTTP ' + r.status);
+          if (isHomePageUrl(r.url)) throw loadErr('redirect-home');
+          return r.text();
+        })
         .then((html) => {
-          const m = parseSubmitForm(html);
-          if (!m) throw new Error('no-form');
+          const m = parseSubmitForm(html, target.url);
+          if (!m) throw loadErr('no-form');
           meta = m;
-
-          // 提交地址始终用我们按路由拼出来的 target.url，不采用抓来的 m.action：
-          // 官方提交页在未指定题目时 action 可能指向别的路由，覆盖后会投错场。
-          // 写成绝对 URL 还有一层作用：站点若插了 <base href="/">，相对 action 会被解析到站点根。
-          // 注意官方表单里有 <input name="action">，它会遮蔽 form.action 这个 IDL 属性
-          // （读出来是 input 元素），所以必须 setAttribute 而不是 form.action = ...
-          try { form.setAttribute('action', new URL(target.url, location.origin).href); } catch (e) { /* ignore */ }
-          if (m.enctype) form.setAttribute('enctype', m.enctype);
-
-          if (m.langs.length) {
-            langSel.innerHTML = m.langs.map(([v, t]) =>
-              '<option value="' + esc(v) + '">' + esc(t) + '</option>').join('');
-            const last = kv.get('sub:lang', '');
-            if (last && m.langs.some(([v]) => String(v) === last)) langSel.value = last;
-          } else {
-            langSel.innerHTML = '<option value="">默认语言</option>';
-          }
-
-          // hidden 字段原样搬（csrf_token / action / tabSize …），题号按当前题覆盖
-          Array.prototype.forEach.call(form.querySelectorAll('input[type="hidden"]'), (n) => n.remove());
-          const has = {};
-          m.fields.forEach(([n, v]) => {
-            has[n] = 1;
-            if (n === 'source' || n === 'programTypeId') return;
-            if (n === 'submittedProblemIndex' || n === 'submittedProblemCode') return;
-            const inp = document.createElement('input');
-            inp.type = 'hidden';
-            inp.name = n;
-            inp.value = v;
-            form.appendChild(inp);
-          });
-
-          const idx = document.createElement('input');
-          idx.type = 'hidden';
-          if (has.submittedProblemCode && !has.submittedProblemIndex) {
-            idx.name = 'submittedProblemCode';
-            idx.value = target.cid + target.index;
-          } else {
-            idx.name = 'submittedProblemIndex';
-            idx.value = target.index;
-          }
-          form.appendChild(idx);
-
-          // 老版本表单把 action 放在 submit 按钮的 name 上，兜底补一个
-          if (!has.action) {
-            const act = document.createElement('input');
-            act.type = 'hidden';
-            act.name = 'action';
-            act.value = 'submitSolutionFormSubmitted';
-            form.appendChild(act);
-          }
-          if (!has.tabSize && !has.source) {
-            const ts = document.createElement('input');
-            ts.type = 'hidden';
-            ts.name = 'tabSize';
-            ts.value = '4';
-            form.appendChild(ts);
-          }
-          btn.disabled = false;
+          metaAt = Date.now();
+          applyMeta(m);
           return m;
         })
         .catch((e) => {
-          preparing = null;
-          btn.disabled = false;
-          langSel.innerHTML = '<option value="">语言列表没取到</option>';
-          say('没取到官方提交表单（未登录、网络被墙或页面改版）。' +
-            '<a href="' + esc(target.url) + '">去官方提交页</a>', true);
+          meta = null;
+          metaAt = 0;
           throw e;
-        });
+        })
+        .finally(() => { preparing = null; });
       return preparing;
     };
 
-    /* 提交统一走 fetch（原生 POST 一旦被 CF 判为校验失败会 302 到站点根，
-     * 把用户整页踢回主页 —— 见 fixShowUnofficial 里的实测说明）。
-     * 流程：拦截 submit → 确保 meta → 用 Codeforces.getCsrfToken()（Codeforces
-     * Better 同款）刷新 csrf → fetch multipart POST → 看落点：
-     *   落点是主页 = CF 校验失败，留在本页提示，绝不跟着跳；
-     *   落点是别处 = CF 已受理，location.href 过去（提交记录页）。 */
     let busy = false;
+    const invalidateMeta = () => { meta = null; metaAt = 0; };
     const restoreBtn = () => { busy = false; btn.disabled = false; btn.textContent = '提交'; };
+
     const send = () => {
       if (busy) return;
+      const code = String(ta.value || '');
+      if (!code.trim()) {
+        say('代码是空的，先粘贴一段。', true);
+        ta.focus();
+        return;
+      }
       busy = true;
       btn.disabled = true;
       btn.textContent = '提交中…';
       say('正在提交…');
-      Promise.resolve(meta ? null : prep())
-        .then(() => fixCsrf(form, target.url))
-        .then(() => {
-          try { kv.set('sub:lang', String(langSel.value)); } catch (err) { /* ignore */ }
-          return fetch(form.getAttribute('action'), {
-            method: 'POST', body: new FormData(form), credentials: 'same-origin'
-          });
+      const needFresh = !meta || Date.now() - metaAt > 3 * 60 * 1000;
+      loadMeta(needFresh)
+        .then((m) => {
+          if (m.hasTurnstile) {
+            goOfficial('这个提交页启用了人机验证，');
+            return null;
+          }
+          try { kv.set('sub:lang', String(langSel.value)); } catch (e) { /* ignore */ }
+          return submitFormInFrame(form, 25000);
         })
-        .then((r) => {
-          if (isHomePageUrl(r.url)) {
-            say('提交没有送达：登录会话可能过期了，请刷新页面后再试，或' +
-              '<a href="' + esc(target.url) + '">去官方提交页</a>。', true);
+        .then((res) => {
+          if (!res) return; // goOfficial 已经导航
+          if (!res.ok || !res.url) {
+            invalidateMeta();
+            saveForOfficial();
+            say('没有收到 CF 的响应。可以重试，或' + officialLink('去官方提交页（代码已保留）') + '。', true);
+            restoreBtn();
+            return;
+          }
+          if (res.challenge) {
+            invalidateMeta();
+            goOfficial('这个提交需要先完成人机验证，');
+            return;
+          }
+          if (isHomePageUrl(res.url)) {
+            invalidateMeta();
+            saveForOfficial();
+            say('提交没有送达：可能是人机验证没通过或登录会话过期。' +
+              officialLink('去官方提交页（代码已保留）') + '。', true);
+            restoreBtn();
+            return;
+          }
+          if (pathOf(res.url) === pathOf(target.url)) {
+            invalidateMeta();
+            const err = (res.text.match(/error[^<\n]{0,160}/i) || [])[0] || '';
+            saveForOfficial();
+            say('CF 没有接受这次提交' + (err ? '：' + esc(err) : '') + '。' +
+              officialLink('去官方提交页（代码已保留）') + '。', true);
             restoreBtn();
             return;
           }
           say('已提交，正在打开提交记录…');
-          location.href = r.url;
+          location.href = res.url;
         })
-        .catch(() => {
-          say('网络出错，提交没有送达。可重试，或' +
-            '<a href="' + esc(target.url) + '">去官方提交页</a>。', true);
-          restoreBtn();
+        .catch((e) => {
+          if (e && e.cfmLoad) {
+            // 连官方提交页都抓不到（未登录 / 会话过期 / 被墙）：不要导航，
+            // 否则 target.url 又会 302 回主页，看起来就像「点提交跳主页」。
+            say('没取到官方提交表单（未登录、网络被墙或页面改版）。' +
+              '<a href="/enter">去登录</a> · ' + officialLink('手动打开提交页') + '。', true);
+            restoreBtn();
+            return;
+          }
+          // 绝不 form.submit() 跟着 CF 的 302 回主页；统一退到官方提交页，
+          // 在那里完成人机验证后提交（代码 / 题目 / 语言已经带入）。
+          goOfficial('提交没有直接送达，');
         });
     };
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!String(ta.value || '').trim()) {
-        say('代码是空的，先粘贴一段。', true);
-        ta.focus();
-        return;
-      }
-      if (!meta) say('正在准备提交…');
       send();
     });
 
@@ -3009,10 +3507,17 @@
       }
     });
 
+    msg.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[data-cfm-official]');
+      if (!a) return;
+      e.preventDefault();
+      goOfficial('正在打开官方提交页…');
+    });
+
     // 别在打开题面时就多打一次请求：滚到附近 / 聚焦到面板时再去拿表单
     const kick = () => {
       if (meta || preparing) return;
-      prep().catch(() => { /* ignore */ });
+      loadMeta(false).catch(() => { /* 用户还没点提交，静默 */ });
     };
     if (typeof IntersectionObserver === 'function') {
       const io = new IntersectionObserver((ents) => {
@@ -3024,17 +3529,25 @@
     langSel.addEventListener('pointerdown', kick);
   }
 
-  /** 8.7 表单页包一层卡片 */
+  /** 8.7 表单页包一层卡片
+   *  提交页 / 登录页的官方表单里有 Cloudflare Turnstile。把 <form> 搬到新
+   *  的卡片 <div> 里会连带重载验证 iframe，验证状态直接丢，提交按钮就会
+   *  一直转圈。所以这两类页面只在原表单上加类，不搬 DOM。 */
   function wrapForms() {
     if (!isAuthPage && !isSubmitPage) return;
     document.body.classList.add('cfm-form-page');
     $$('#pageContent form').forEach((f) => {
-      if (f.closest('.cfm-card')) return;
+      if (f.closest('.cfm-card') || f.classList.contains('cfm-card')) return;
       if (f.querySelector('input[name="csrf_token"]') && f.children.length < 2) return;
-      const card = document.createElement('div');
-      card.className = 'cfm-card';
-      f.parentNode.insertBefore(card, f);
-      card.appendChild(f);
+      const risky = isSubmitPage || !!f.querySelector('iframe, .cf-turnstile, [data-sitekey]');
+      if (risky) {
+        f.classList.add('cfm-card');
+      } else {
+        const card = document.createElement('div');
+        card.className = 'cfm-card';
+        f.parentNode.insertBefore(card, f);
+        card.appendChild(f);
+      }
       $$('input[type="submit"], button', f).forEach((b) => {
         b.classList.add('cfm-btn', 'primary');
       });
@@ -3058,55 +3571,64 @@
     });
   }
 
-  /** 8.8b 榜单的「show unofficial」开关：别让它跳回主页
-   *  两个坑叠在一起：
-   *   ① 表单是 <form action="">，空 action 在有 <base> / 移动 WebView 上会被解析成
-   *      站点根 /，POST 打到 / 后 CF 直接 302 回首页；
-   *   ② 表单里有个 <input name="action" value="toggleShowUnofficial">，
-   *      它会遮蔽 form.action 这个 IDL 属性（读出来是 input 元素而不是 URL），
-   *      任何用 form.action = ... 的修正都会静默失效 —— 必须 setAttribute。
-   *  所以显式把 action 写成当前页面的绝对 URL，并且只压平浮层样式、不搬 DOM。 */
-  /* ---- 8.8b 榜单的「show unofficial」开关：别让它跳回主页 ------------------
-   *  实测（curl 对照实验）：CF 对校验失败的表单 POST（页面开太久 csrf/session
-   *  过期是最常见场景）直接返回 302 Location: /，把用户踢回主页；合法 POST 则
-   *  302 回本页。原生表单提交拦不住这个跳转，所以必须 fetch 接管：发完之后
-   *  无论 CF 往哪跳，都留在本页 —— 「跳主页」从机制上不可能发生。 */
-  function isHomePageUrl(u) {
-    try { return new URL(u, location.origin).pathname === '/'; } catch (e) { return false; }
-  }
-  /** 最新 csrf：优先页面全局 Codeforces.getCsrfToken()（Codeforces Better 同款，
-   *  页面 JS 里现成的、跟着当前 session 走）；拿不到再重新 GET 页面从 HTML 抓。 */
-  function freshCsrfToken(pageUrl) {
-    return new Promise((resolve) => {
-      try {
-        if (window.Codeforces && typeof window.Codeforces.getCsrfToken === 'function') {
-          const t = window.Codeforces.getCsrfToken();
-          if (t) { resolve(String(t)); return; }
-        }
-      } catch (e) { /* ignore */ }
-      fetch(pageUrl || location.href, { credentials: 'same-origin' })
-        .then((r) => r.text())
-        .then((html) => {
-          const m = String(html).match(/csrf_token['"]\s*value=['"]([0-9a-fA-F]{16,64})/);
-          resolve(m ? m[1] : null);
-        })
-        .catch(() => resolve(null));
-    });
-  }
-  function fixCsrf(form, pageUrl) {
-    return freshCsrfToken(pageUrl).then((tok) => {
-      if (!tok) return;
-      const hid = form.querySelector('input[name="csrf_token"]');
-      if (hid) hid.value = tok;
-    });
-  }
-
+  /** 8.8b 榜单的「show unofficial」开关：别让它跳回主页，也别「假刷新」
+   *  CF 的绑定是 $(".toggle-show-unofficial input[name=showUnofficial]").change(...)
+   *  然后 .submit()。我们截住 change / submit，改用自己的流程：
+   *    · 用**顶层原生 form POST**（和 CF 自己点一样）——实测隐藏 iframe 的
+   *      Sec-Fetch-Dest=iframe 会让 CF 忽略「取消勾选」，只有顶层 document
+   *      语义两个方向都生效；
+   *    · POST 前把目标状态写进 sessionStorage；刷新后读真实勾选状态对账：
+   *      没生效就自动再提交一次（新页面 + 新 token，最多 2 次）；
+   *    · 第一次 POST 被 CF 302 回主页时，带着标记回到榜单再对账，
+   *      不会把用户留在主页；
+   *    · 两次都不行才停下就地提示，不再无限刷新。 */
   function fixShowUnofficial() {
+    const UNO_KEY = 'cfm:uno-pending';
+    const readUno = () => {
+      try {
+        const raw = sessionStorage.getItem(UNO_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    };
+    const writeUno = (want, tries, from, recovered, failed) => {
+      try {
+        sessionStorage.setItem(UNO_KEY, JSON.stringify({
+          want: !!want, tries: tries, from: from || location.href,
+          recovered: !!recovered, failed: !!failed, at: Date.now()
+        }));
+      } catch (e) { /* ignore */ }
+    };
+    const clearUno = () => {
+      try { sessionStorage.removeItem(UNO_KEY); } catch (e) { /* ignore */ }
+    };
+
+    // 原生顶层 POST 失败时 CF 会 302 回主页。用户看到主页不是终点：
+    // 带着标记回榜单（只回一次，避免会话失效时来回弹），刷新后由表单对账重试。
+    const pendingGlobal = readUno();
+    if (pendingGlobal) {
+      if (!pendingGlobal.at || Date.now() - pendingGlobal.at > 60 * 1000) {
+        clearUno();
+      } else if (isHomePageUrl(location.href)) {
+        if (pendingGlobal.from) {
+          // 第一次被踢回主页：回榜单对账并重试；
+          // 重试后又被踢：标记 failed 再回榜单，在榜单上就地提示，不把用户留在主页。
+          const tries = pendingGlobal.tries || 1;
+          writeUno(pendingGlobal.want, tries, pendingGlobal.from, true, tries >= 2);
+          location.replace(pendingGlobal.from);
+          return;
+        }
+        clearUno();
+        try { toast('show unofficial 没有生效：登录会话可能过期了。'); } catch (e) { /* ignore */ }
+        return;
+      }
+    }
+
     $$('form.toggle-show-unofficial').forEach((form) => {
       if (form.dataset.cfmUno) return;
       form.dataset.cfmUno = '1';
       form.setAttribute('action', location.origin + location.pathname + location.search);
       form.setAttribute('method', 'post');
+
       const holder = form.parentElement;
       if (holder) {
         holder.style.setProperty('float', 'none', 'important');
@@ -3117,7 +3639,6 @@
         holder.style.setProperty('font-size', '13px', 'important');
         holder.style.setProperty('color', 'var(--tx2)', 'important');
       }
-      // 勾选框/文字要真的能点：某些 CF 皮肤给 label 挂了偏移，压回正常基线
       const box = form.querySelector('input[name="showUnofficial"]');
       const label = form.querySelector('label[for="showUnofficial"]');
       if (box) {
@@ -3134,41 +3655,92 @@
         label.style.setProperty('cursor', 'pointer', 'important');
       }
 
-      // 提交接管（CF 的 jQuery change → .submit() 会触发本监听）：
-      // ① 提交前刷新 csrf_token（页面开太久 token 过期正是 302 主页的根因）；
-      // ② fetch POST —— fetch 会跟随 CF 的 302，但我们只看落点，从不导航；
-      // ③ 落点是本页（合法）→ reload 让开关生效；落点是主页（校验失败）→
-      //    留在原地给出提示，绝不跟着跳。
+      const say = (text, bad) => {
+        let tip = holder && holder.querySelector('.cfm-uno-tip');
+        if (!tip) {
+          tip = document.createElement('div');
+          tip.className = 'cfm-uno-tip';
+          (holder || form.parentNode).appendChild(tip);
+        }
+        tip.textContent = text;
+        tip.style.color = bad ? 'var(--bad)' : 'var(--tx3)';
+      };
+
+      let busy = false;
+
+      /** show unofficial 用**顶层原生提交**，和 CF 自己 change → .submit() 一样：
+       *  Sec-Fetch-Dest 是 document，禁用方向的 POST 也能被服务端接受
+       *  （隐藏 iframe 的 iframe 语义会让 CF 忽略「取消勾选」）。
+       *  POST 之前把目标状态写进 sessionStorage；刷新后由下面这段对账：
+       *    · 已生效 → 清标记；
+       *    · 没生效 → 从这张全新页面再提交一次（最多 2 次）；
+       *    · 仍然没生效 → 停下提示，不再无限刷新。 */
+      const postAndGo = (tries) => {
+        const want = box ? !!box.checked : true;
+        writeUno(want, tries, location.href, false, false);
+        busy = true;
+        say('正在切换…', false);
+        form.removeAttribute('target');
+        form.setAttribute('action', location.origin + location.pathname + location.search);
+        try {
+          // 原型上的 submit：不触发 submit 事件，避免被本函数的拦截器再拦一次
+          HTMLFormElement.prototype.submit.call(form);
+        } catch (e) {
+          busy = false;
+          say('提交失败，请刷新页面后重试。', true);
+        }
+      };
+
+      const toggle = () => {
+        if (busy) {
+          if (box) box.checked = !box.checked;
+          return;
+        }
+        postAndGo(1);
+      };
+
+      // 刷新后对账：上一次到底生效没有？
+      const pending = readUno();
+      if (pending && pending.failed) {
+        clearUno();
+        say('开关没有生效：登录会话可能过期了，刷新页面或重新登录后再试。', true);
+      } else if (pending && box && typeof pending.want === 'boolean') {
+        if (!!box.checked === !!pending.want) {
+          clearUno();
+        } else if ((pending.tries || 0) >= 2) {
+          clearUno();
+          say('开关没有生效：可能是会话过期或页面太旧，请刷新页面后再试。', true);
+        } else {
+          // 从这张全新页面自动重试一次
+          box.checked = !!pending.want;
+          const next = (pending.tries || 1) + 1;
+          setTimeout(() => postAndGo(next), 0);
+        }
+      } else if (pending) {
+        clearUno();
+      }
+
+      // 两条路都接住：
+      //  · CF 的 change → jQuery .submit() 会触发 submit 事件（测试 / 键盘也走这条）；
+      //  · 某些皮肤直接改 checkbox 再原生提交，change 先到。
+      // 用 400ms 去重，避免一次点击触发两次 toggle（第二次会把勾选状态又翻回去）。
+      let lastKick = 0;
+      const kick = () => {
+        const now = Date.now();
+        if (now - lastKick < 400) return;
+        lastKick = now;
+        toggle();
+      };
       form.addEventListener('submit', (e) => {
-        if (form.dataset.cfmUnoBusy) { e.preventDefault(); return; }
         e.preventDefault();
-        form.dataset.cfmUnoBusy = '1';
-        const finish = () => { delete form.dataset.cfmUnoBusy; };
-        fixCsrf(form)
-          .then(() => fetch(form.getAttribute('action'), {
-            method: 'POST', body: new FormData(form), credentials: 'same-origin'
-          }))
-          .then((r) => {
-            finish();
-            if (isHomePageUrl(r.url)) {
-              let tip = form.parentElement.querySelector('.cfm-uno-tip');
-              if (!tip) {
-                tip = document.createElement('div');
-                tip.className = 'cfm-uno-tip';
-                form.parentElement.appendChild(tip);
-              }
-              tip.textContent = '开关没有生效：登录会话可能过期了，刷新页面或重新登录后再试。';
-              return;
-            }
-            location.reload();
-          })
-          .catch(() => {
-            // fetch 本身失败（断网 / 被墙）：退回原生提交（form.submit() 不触发
-            // submit 事件，不会被本拦截器再拦一次），与官方行为一致
-            finish();
-            form.submit();
-          });
-      });
+        e.stopImmediatePropagation();
+        kick();
+      }, true);
+      form.addEventListener('change', (e) => {
+        if (!e.target || e.target.name !== 'showUnofficial') return;
+        e.stopImmediatePropagation();
+        kick();
+      }, true);
     });
   }
 
@@ -4003,6 +4575,7 @@
   }
 
   function runAll() {
+    if (CFM_ABORT) return;
     safe(normalizeDataTables, 'normalizeDataTables');
     safe(hoistCornerNotices, 'hoistCornerNotices');
     safe(fixDblClickOnly, 'fixDblClickOnly');
@@ -4062,10 +4635,16 @@
     mo.observe(document.body, { childList: true, subtree: true });
   }
 
-  /* ---- document-start 阶段：立刻生效 ---- */
-  // @run-at document-start 时 <html> 可能都还不存在，
-  // 所有早期操作都必须等到 documentElement 出现，否则会抛异常让整个脚本静默失效。
+  /* ---- document-start 阶段：先认页，再接管 --------------------------------
+   * 见 00-head.js 的 isCloudflareChallengePage：CF 的 Cloudflare 验证页也
+   * 命中 @match，如果照常删样式 / 插顶栏，验证组件会消失，之后所有 POST 都
+   * 被 CF 当成机器人踢回主页。所以这里必须先等到「真正的 CF 页面」标记
+   * （X-Csrf-Token / #pageContent / #body）才启动；认出挑战页就直接放弃。
+   * 最多等 3.6s，等不到也不接管，宁可少一点样式，也不能弄坏验证流程。 */
+  let CFM_ABORT = false;
   let earlyDone = false;
+  let started = false;
+
   function earlyPhase() {
     if (earlyDone || !document.documentElement) return;
     earlyDone = true;
@@ -4076,20 +4655,10 @@
     safe(stripLegacyCSS, 'stripLegacyCSS');
     safe(watchLegacyCSS, 'watchLegacyCSS');
   }
-  earlyPhase();
-  if (!earlyDone) {
-    const earlyMo = new MutationObserver(() => {
-      if (document.documentElement) { earlyMo.disconnect(); earlyPhase(); }
-    });
-    try { earlyMo.observe(document, { childList: true, subtree: true }); } catch (e) { /* ignore */ }
-    const poll = setInterval(() => {
-      if (document.documentElement) { clearInterval(poll); earlyPhase(); }
-    }, 8);
-    setTimeout(() => clearInterval(poll), 5000);
-  }
 
   /* ---- DOM 就绪 ---- */
   function boot() {
+    if (CFM_ABORT || !earlyDone) return;
     injectCSS();
     fixViewport();
     applyScheme();
@@ -4103,18 +4672,14 @@
     });
     // 页面标题可能被 CF 的 JS 后置修改
     setTimeout(() => {
+      if (CFM_ABORT) return;
       setBarTitle(pageTitle());
       runAll();
     }, 600);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot, { once: true });
-  } else {
-    boot();
-  }
-
-  window.addEventListener('load', () => {
+  function onLoad() {
+    if (CFM_ABORT) return;
     fixViewport();
     stripLegacyCSS();
     safe(runAll, 'runAll@load');
@@ -4123,12 +4688,39 @@
     if (IS_SETTINGS && !location.hash) {
       try { history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
     }
-  });
+  }
 
-  let vt = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(vt);
-    vt = setTimeout(fixViewport, 120);
-  }, { passive: true });
+  function start() {
+    if (started || CFM_ABORT) return;
+    started = true;
+    earlyPhase();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
+    }
+    window.addEventListener('load', onLoad);
+    let vt = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(vt);
+      vt = setTimeout(fixViewport, 120);
+    }, { passive: true });
+  }
+
+  function decideStart() {
+    if (CFM_ABORT) return true;
+    if (isCloudflareChallengePage()) { CFM_ABORT = true; return true; }
+    if (!isRealCodeforcesPage()) return false;
+    start();
+    return true;
+  }
+
+  if (!decideStart()) {
+    let tries = 0;
+    const poll = setInterval(() => {
+      tries++;
+      if (decideStart() || tries > 450) clearInterval(poll);
+    }, 8);
+  }
 
 })();

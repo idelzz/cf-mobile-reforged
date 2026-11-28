@@ -1,5 +1,8 @@
 node_modules/
 shots/
+# 测试会生成大量截图，只保留发布用拼图
+preview/*
+!preview/banner.png
 .workbuddy/
 *.log
 .DS_Store

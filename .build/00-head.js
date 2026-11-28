@@ -2,7 +2,7 @@
 // @name         Codeforces Mobile · Reforged (CF 移动端重构)
 // @name:zh-CN   Codeforces 移动端 · 重构版
 // @namespace    https://github.com/idelzz/cf-mobile-reforged
-// @version      3.2.0
+// @version      3.3.1
 // @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板（仅翻译 / 重新翻译都不会弄丢代码框）、比赛列表与「我的比赛」卡片化、榜单表头表体严格同对齐且取消冻结列、show unofficial 不再跳主页、设置页不再跳页底且头像居中、官方角落通知接管，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // @author       CFM
 // @match        https://codeforces.com/*
@@ -92,6 +92,39 @@
   const esc = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  0b. Cloudflare 安全验证页：一律不接管
+   * ══════════════════════════════════════════════════════════════════════════
+   * CF 现在把提交 / 登录放在 Cloudflare 的 managed challenge 后面。挑战页
+   * 本身也是 codeforces.com 的 URL（/problemset/submit?__cf_chl_rt_tk=...），
+   * 所以 @match 会把它一起命中。如果我们照常「删掉全部官方 <style>、把
+   * 自绘的顶栏/抽屉插进 body」，云朵的验证组件会直接从页面上消失（实测截图），
+   * 用户永远过不了验证，也拿不到 cf_clearance —— 之后所有 POST 都会被
+   * CF 判定为机器人并 302 回主页。这正是「提交按钮转圈 / 退回主页」的根因。
+   *
+   * 因此 document-start 先认页：只有确认是真正的 CF 页面（有 X-Csrf-Token
+   * 或 #pageContent / #body）才启动；认出挑战页则整个脚本静默退出。 */
+  function isCloudflareChallengePage() {
+    try {
+      if (/[?&]__cf_chl_/.test(location.search)) return true;
+      if (document.querySelector('meta[http-equiv="content-security-policy"][content*="challenges.cloudflare.com"]')) return true;
+      if (document.querySelector('#challenge-stage, #cf-challenge-running, #challenge-body-text, #challenge-error-text')) return true;
+      if (document.querySelector('script[src*="/cdn-cgi/challenge-platform/"][src*="orchestrate/chl_page"]')) return true;
+      if (/Just a moment|请稍候|Verifying you are human|正在进行安全验证/i.test(document.title || '')) return true;
+      if (document.querySelector('.main-wrapper .main-content') &&
+        document.querySelector('body > .footer') &&
+        !document.querySelector('meta[name="X-Csrf-Token"]') &&
+        !document.querySelector('#pageContent')) return true;
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+  function isRealCodeforcesPage() {
+    try {
+      return !!(document.querySelector('meta[name="X-Csrf-Token"]') ||
+        document.querySelector('#pageContent') || document.querySelector('#body'));
+    } catch (e) { return false; }
+  }
 
   /** 从 HTML 字符串造元素（只用于脚本内置的静态模板） */
   function h(html) {
@@ -197,23 +230,39 @@
    * 唯一要保留的是 MathJax 自己注入的样式：MathJax 2 注入的无 id <style> 里带 MJX_xxx / MathJax 字样
    * （丢了它，.MJX_Assistive_MathML 里那份 MathML 会当正文渲染出来 —— 就是「公式显示两遍」的原因）。
    */
-  const STYLE_KEEP = /mjx-container|MJX|MathJax/i;
+  const STYLE_KEEP = /mjx-container|MJX|MathJax|turnstile|cf-turnstile|cf-chl|challenge-platform|challenges\.cloudflare|ace_editor|ace_gutter|ace_layer|ace_scroll|\.CodeMirror|cm-s-|monaco-editor/i;
 
   function isOurs(node) {
     return !!node && node.hasAttribute && node.hasAttribute('data-cfm');
   }
+  /** Cloudflare / Turnstile 自己的节点（验证 iframe、隐藏 input、挑战容器）。
+   *  这些节点和它们的 <style> 绝不能碰：删掉以后验证组件会直接消失，
+   *  用户过不了 managed challenge，POST 就永远被踢回主页。 */
+  function isCfOwned(node) {
+    if (!node || !node.closest) return false;
+    try {
+      return !!node.closest('.cf-turnstile, #cf-chl-widget, [data-sitekey], #challenge-stage, #cf-challenge-running, #cf-chl-widget-response');
+    } catch (e) { return false; }
+  }
   function isMathJaxStyle(node) {
     if (!node) return false;
     if ((node.id || '').indexOf('MJX') === 0) return true;
-    const txt = (node.textContent || '').slice(0, 300);
+    const txt = (node.textContent || '').slice(0, 500);
     return STYLE_KEEP.test(txt);
   }
 
   function stripOne(node) {
     if (!node || node.nodeType !== 1) return;
+    if (isCfOwned(node)) return;
     const tag = node.nodeName;
     if (tag === 'LINK') {
       const rel = (node.getAttribute('rel') || '').toLowerCase();
+      const href = node.getAttribute('href') || '';
+      if (/challenges\.cloudflare\.com|\/cdn-cgi\/|turnstile/i.test(href)) return;
+      // 编辑器的主题/布局 CSS 必须留：提交页的 Ace / CodeMirror 靠它撑高度，
+      // 删掉以后 #editor 会变成 0 高，用户以为表单坏了。
+      if (/\/js\/(?:ace|codemirror|monaco)\//i.test(href)) return;
+      if (/(?:^|\/)(?:ace|codemirror|monaco|editor)[^/]*\.css(?:\?|$)/i.test(href)) return;
       if (rel.indexOf('stylesheet') >= 0 || rel.indexOf('preload') >= 0) {
         if (!isOurs(node)) node.remove();
       }

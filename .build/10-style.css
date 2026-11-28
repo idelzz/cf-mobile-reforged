@@ -1614,6 +1614,25 @@ html body #cfmSubmitPanel textarea.cfm-code {
 .cfm-submit-msg { font-size: 11.5px; line-height: 1.5; color: var(--tx3); }
 .cfm-submit-msg.bad { color: var(--bad); }
 .cfm-submit-msg a { color: var(--ac); }
+/* 提交页的官方 Ace / CodeMirror 在官方 CSS 被剥离后要保持可见高度 */
+html body #editor,
+html body .ace_editor { min-height: 320px !important; width: 100% !important; font-size: 13px !important; }
+html body .CodeMirror { min-height: 320px !important; }
+/* 从题面带到官方提交页的代码提示 */
+.cfm-submit-banner {
+  margin: 0 0 12px; padding: 10px 12px;
+  border: 1px solid var(--ln2); background: var(--sf2);
+  font-size: 12px; line-height: 1.65; color: var(--tx2);
+}
+.cfm-submit-banner b { color: var(--tx); font-weight: 600; }
+.cfm-submit-banner a { color: var(--ac); margin-left: 6px; }
+/* 提交页人机验证卡住时的提示 */
+.cfm-verify-tip {
+  margin: 12px 0 0; padding: 10px 12px;
+  border: 1px solid var(--bad); background: var(--sf2);
+  font-size: 12px; line-height: 1.7; color: var(--tx2);
+}
+.cfm-verify-tip .cfm-btn { margin: 0 4px; padding: 0 10px; min-height: 30px; font-size: 12px; }
 /* 榜单 show unofficial 开关失效提示（fetch 接管后 CF 校验失败不再跳主页，就地提示） */
 .cfm-uno-tip { margin-top: 6px; font-size: 11.5px; line-height: 1.5; color: var(--bad); }
 

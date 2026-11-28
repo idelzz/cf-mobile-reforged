@@ -790,6 +790,7 @@
   }
 
   function runAll() {
+    if (CFM_ABORT) return;
     safe(normalizeDataTables, 'normalizeDataTables');
     safe(hoistCornerNotices, 'hoistCornerNotices');
     safe(fixDblClickOnly, 'fixDblClickOnly');
@@ -849,10 +850,16 @@
     mo.observe(document.body, { childList: true, subtree: true });
   }
 
-  /* ---- document-start 阶段：立刻生效 ---- */
-  // @run-at document-start 时 <html> 可能都还不存在，
-  // 所有早期操作都必须等到 documentElement 出现，否则会抛异常让整个脚本静默失效。
+  /* ---- document-start 阶段：先认页，再接管 --------------------------------
+   * 见 00-head.js 的 isCloudflareChallengePage：CF 的 Cloudflare 验证页也
+   * 命中 @match，如果照常删样式 / 插顶栏，验证组件会消失，之后所有 POST 都
+   * 被 CF 当成机器人踢回主页。所以这里必须先等到「真正的 CF 页面」标记
+   * （X-Csrf-Token / #pageContent / #body）才启动；认出挑战页就直接放弃。
+   * 最多等 3.6s，等不到也不接管，宁可少一点样式，也不能弄坏验证流程。 */
+  let CFM_ABORT = false;
   let earlyDone = false;
+  let started = false;
+
   function earlyPhase() {
     if (earlyDone || !document.documentElement) return;
     earlyDone = true;
@@ -863,20 +870,10 @@
     safe(stripLegacyCSS, 'stripLegacyCSS');
     safe(watchLegacyCSS, 'watchLegacyCSS');
   }
-  earlyPhase();
-  if (!earlyDone) {
-    const earlyMo = new MutationObserver(() => {
-      if (document.documentElement) { earlyMo.disconnect(); earlyPhase(); }
-    });
-    try { earlyMo.observe(document, { childList: true, subtree: true }); } catch (e) { /* ignore */ }
-    const poll = setInterval(() => {
-      if (document.documentElement) { clearInterval(poll); earlyPhase(); }
-    }, 8);
-    setTimeout(() => clearInterval(poll), 5000);
-  }
 
   /* ---- DOM 就绪 ---- */
   function boot() {
+    if (CFM_ABORT || !earlyDone) return;
     injectCSS();
     fixViewport();
     applyScheme();
@@ -890,18 +887,14 @@
     });
     // 页面标题可能被 CF 的 JS 后置修改
     setTimeout(() => {
+      if (CFM_ABORT) return;
       setBarTitle(pageTitle());
       runAll();
     }, 600);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot, { once: true });
-  } else {
-    boot();
-  }
-
-  window.addEventListener('load', () => {
+  function onLoad() {
+    if (CFM_ABORT) return;
     fixViewport();
     stripLegacyCSS();
     safe(runAll, 'runAll@load');
@@ -910,12 +903,39 @@
     if (IS_SETTINGS && !location.hash) {
       try { history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
     }
-  });
+  }
 
-  let vt = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(vt);
-    vt = setTimeout(fixViewport, 120);
-  }, { passive: true });
+  function start() {
+    if (started || CFM_ABORT) return;
+    started = true;
+    earlyPhase();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
+    }
+    window.addEventListener('load', onLoad);
+    let vt = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(vt);
+      vt = setTimeout(fixViewport, 120);
+    }, { passive: true });
+  }
+
+  function decideStart() {
+    if (CFM_ABORT) return true;
+    if (isCloudflareChallengePage()) { CFM_ABORT = true; return true; }
+    if (!isRealCodeforcesPage()) return false;
+    start();
+    return true;
+  }
+
+  if (!decideStart()) {
+    let tries = 0;
+    const poll = setInterval(() => {
+      tries++;
+      if (decideStart() || tries > 450) clearInterval(poll);
+    }, 8);
+  }
 
 })();

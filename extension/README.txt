@@ -1,4 +1,4 @@
-Codeforces Mobile · Reforged（插件版 v2.5.0）
+Codeforces Mobile · Reforged（插件版 v3.3.1）
 ==============================================
 
 一、安装（Edge / Chrome 桌面版，解压后加载）
@@ -19,6 +19,8 @@ Codeforces Mobile · Reforged（插件版 v2.5.0）
      colorbox / jgrowl / clear / mobile）——少 15 个请求、少约 150KB
   · 只拦「纯样式」的文件；prettify / markitup / autocomplete / datepick 这些
     编辑器用的样式表刻意放行，避免提交页和博客编辑器被搞坏
+  · Cloudflare 的「正在进行安全验证」页不会被接管：脚本先认页，认不出真正的
+    Codeforces 页面就静默退出，Turnstile 组件和它的样式原样保留
 
 三、题面翻译
   题目页题面顶部有阅读工具栏：原文 / 双语 / 译文、沉浸模式、右侧设置。
