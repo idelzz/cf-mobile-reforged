@@ -751,6 +751,7 @@
     safe(compactProblemMeta, 'compactProblemMeta');
     safe(initBarAutoHide, 'initBarAutoHide');
     safe(initContestStatus, 'initContestStatus');
+    if (isProblemPage && !isSubmitPage) safe(initInlineSubmit, 'initInlineSubmit');
     safe(initUserBadge, 'initUserBadge');
     if (isProfilePage) safe(adaptProfile, 'adaptProfile');
     if (isSubmitPage) safe(adaptSubmitPage, 'adaptSubmitPage');
@@ -823,8 +824,7 @@
     safe(watchMutations, 'watchMutations');
     // 页面标题可能被 CF 的 JS 后置修改
     setTimeout(() => {
-      const t = $('#cfmBarTitle');
-      if (t) t.textContent = pageTitle();
+      setBarTitle(pageTitle());
       runAll();
     }, 600);
   }

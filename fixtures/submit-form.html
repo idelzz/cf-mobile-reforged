@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Submit - Codeforces</title>
+</head>
+<body>
+<div id="pageContent">
+  <div class="roundbox">
+    <div class="caption titled">Submit</div>
+    <form action="/contest/1900/submit" method="post" enctype="multipart/form-data" class="submit-form">
+      <input type="hidden" name="csrf_token" value="tok123">
+      <input type="hidden" name="action" value="submitSolutionFormSubmitted">
+      <input type="hidden" name="submittedProblemIndex" value="">
+      <input type="hidden" name="tabSize" value="4">
+      <input type="hidden" name="_tta" value="abc">
+      <table>
+        <tr>
+          <td>Problem</td>
+          <td><select name="programTypeId">
+            <option value="54">GNU G++17 7.3.0</option>
+            <option value="73">GNU G++20 11.2.0 (64 bit, winlibs)</option>
+            <option value="89">GNU G++23 14.2 (64 bit, winlibs)</option>
+          </select></td>
+        </tr>
+        <tr>
+          <td>Source code</td>
+          <td><textarea name="source" id="sourceCodeTextarea"></textarea></td>
+        </tr>
+      </table>
+      <input type="submit" value="Submit">
+      <input type="file" name="sourceFile">
+    </form>
+  </div>
+</div>
+</body>
+</html>

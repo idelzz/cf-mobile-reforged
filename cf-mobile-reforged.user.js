@@ -2,8 +2,8 @@
 // @name         Codeforces Mobile · Reforged (CF 移动端重构)
 // @name:zh-CN   Codeforces 移动端 · 重构版
 // @namespace    https://github.com/idelzz/cf-mobile-reforged
-// @version      2.6.0
-// @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选），桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
+// @version      2.7.0
+// @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // @author       CFM
 // @match        https://codeforces.com/*
 // @match        https://www.codeforces.com/*
@@ -503,6 +503,23 @@ html body #pageContent .content { margin: 0; padding: 0; width: auto; float: non
   color: var(--tx);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   padding: 0 4px 0 6px;
+}
+/* 原版 Codeforces 标识（/images/codeforces-logo.png，自带透明通道，深色下也干净） */
+.cfm-bar-logo {
+  flex: 0 0 auto;
+  display: block;
+  margin: 0 2px 0 4px;
+  line-height: 0;
+}
+.cfm-bar-logo img {
+  display: block; height: 15px; width: auto;
+  max-width: none;
+}
+/* 官方 logo 是白底 PNG（不是透明底）：深色下直接放会是一块白板。
+   invert + 反相色相把白底打成黑（screen 混合后等于消失），字色回到原来的色相。 */
+html[data-cfm-scheme="dark"] .cfm-bar-logo img {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
 }
 .cfm-icon-btn {
   flex: 0 0 auto;
@@ -1330,6 +1347,16 @@ html body .input-output-copier {
 }
 html body .input-output-copier:active { background: var(--ac-soft) !important; color: var(--ac) !important; }
 
+/* CF 的行号标记：原版靠页面内联 <style> 给它 position:absolute，而那份内联样式被我们
+   剥掉了 —— 它退化成普通块级 div，插进文档流把高度顶开；指针在样例行上进进出出，
+   hover 反复触发「加标记 / 去标记」，就成了疯狂闪烁 + 高度跳变。
+   这里钉死成绝对定位且常隐（高亮本身是行背景色，不依赖它）。 */
+html body .testCaseMarker {
+  position: absolute !important;
+  display: none !important;
+  pointer-events: none !important;
+}
+
 /* 代码 */
 html body #pageContent pre {
   font-family: var(--mono);
@@ -1434,14 +1461,6 @@ html body #pageContent .problem-statement .header .cfm-pstat {
   vertical-align: 5px;
   font-size: 11px;
 }
-html body table.problems td.id > a.cfm-has-ok {
-  background: var(--ok-soft) !important; color: var(--ok) !important;
-  box-shadow: inset 2px 0 0 var(--ok);
-}
-html body table.problems td.id > a.cfm-has-try {
-  background: var(--warn-soft) !important; color: var(--warn) !important;
-  box-shadow: inset 2px 0 0 var(--warn);
-}
 
 /* ══════════════════════════════════════════════════════════════════════════
  *  12. 题面翻译
@@ -1529,27 +1548,49 @@ html body #pageContent table.problems tbody { display: block; }
 html body #pageContent table.problems thead,
 html body #pageContent table.problems th { display: none; }
 html body #pageContent table.problems tr {
+  position: relative;
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   align-items: center;
   column-gap: 10px;
-  padding: 11px 12px 11px 0;
+  row-gap: 2px;
+  padding: 12px 14px 12px 15px;
   border: 0;
+  border-left: 3px solid transparent;
   border-bottom: 1px solid var(--ln);
+  overflow: hidden;
 }
 html body #pageContent table.problems tr:last-child { border-bottom: 0; }
+/* 解决状态：和提交记录同一条左侧色条，状态色也同一套 */
+html body #pageContent table.problems tr[data-cfm-pstat="ok"] {
+  border-left-color: var(--ok);
+  background: linear-gradient(90deg, var(--ok-soft) 0%, transparent 36%);
+}
+html body #pageContent table.problems tr[data-cfm-pstat="try"] {
+  border-left-color: var(--warn);
+  background: linear-gradient(90deg, var(--warn-soft) 0%, transparent 36%);
+}
 html body #pageContent table.problems td {
   display: block; padding: 0 !important; border: 0 !important; min-width: 0;
   background: transparent !important;
 }
-html body #pageContent table.problems td.id { grid-area: 1 / 1 / 3 / 2; text-align: center; }
-html body #pageContent table.problems td.id > a {
-  display: inline-block; min-width: 26px; padding: 3px 0;
-  font-size: 13px !important; font-weight: 700; letter-spacing: .02em;
-  background: var(--sf3); color: var(--tx2) !important;
+/* 题号不再占一格：放大加粗当水印，压在整行背景里 */
+html body #pageContent table.problems td.id {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
 }
-html body #pageContent table.problems td:nth-child(2) { grid-area: 1 / 2 / 2 / 3; }
+html body #pageContent table.problems td.id > a {
+  position: absolute; right: 10px; top: 50%;
+  transform: translateY(-50%);
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--tx) !important;
+  font-size: 62px; font-weight: 800; line-height: .78;
+  letter-spacing: -.05em;
+  opacity: .07;
+  pointer-events: none;
+}
+html body #pageContent table.problems td:nth-child(2) { grid-area: 1 / 1 / 2 / 2; position: relative; z-index: 1; }
 html body #pageContent table.problems td:nth-child(2) > div,
 html body #pageContent table.problems td:nth-child(2) > div > div {
   position: static !important; float: none !important;
@@ -1563,23 +1604,65 @@ html body #pageContent table.problems .notice,
 html body #pageContent table.problems td:nth-child(2) div[style*="absolute"] {
   position: static !important;
   right: auto !important; top: auto !important;
-  margin: 2px 0 0 !important; padding: 0 !important;
+  margin: 3px 0 0 !important; padding: 0 !important;
   font-size: 11.5px !important; line-height: 1.5;
   color: var(--tx3) !important; text-align: left !important;
   white-space: normal !important;
 }
 html body #pageContent table.problems .notice > div { display: inline; }
 html body #pageContent table.problems .notice > div::after { content: " · "; }
-html body #pageContent table.problems td.act { grid-area: 1 / 3 / 2 / 4; text-align: right; }
+html body #pageContent table.problems td.act {
+  grid-area: 1 / 2 / 2 / 3; position: relative; z-index: 1; text-align: right;
+}
 html body #pageContent table.problems td.act > span { display: inline-flex; gap: 6px; }
 html body #pageContent table.problems td.act img { width: 17px; height: 17px; opacity: .55; display: block; }
 html body #pageContent table.problems td:last-child {
-  grid-area: 2 / 3 / 3 / 4;
+  grid-area: 2 / 2 / 3 / 3;
+  position: relative; z-index: 1;
   text-align: right;
   font-size: 11.5px !important; color: var(--tx3) !important;
 }
 html body #pageContent table.problems td:last-child img { width: 11px; height: 11px; opacity: .5; vertical-align: -1px; }
 html body #pageContent table.problems td:last-child a { color: var(--tx3) !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  12c. 题面末尾的内联提交面板（粘贴代码 → 直接提交本题）
+ * ══════════════════════════════════════════════════════════════════════════ */
+.cfm-submit-card { margin: 14px 0 0; }
+.cfm-submit-card > .bd { display: flex; flex-direction: column; gap: 10px; }
+.cfm-submit-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cfm-submit-row > .k {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--tx3);
+}
+html body .cfm-lang {
+  flex: 1 1 160px; width: auto !important; max-width: 100%; min-width: 0;
+  height: 34px !important; min-height: 0 !important;
+  font-size: 12.5px !important; font-weight: 600;
+  padding: 0 26px 0 9px !important;
+  appearance: none; -webkit-appearance: none;
+  background: var(--sf) url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M1 1l3 3 3-3' fill='none' stroke='%2380868b' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 9px center !important;
+  border: 1px solid var(--ln2) !important;
+  color: var(--tx) !important;
+  font-family: var(--font) !important;
+  line-height: 1 !important;
+  cursor: pointer;
+}
+html body textarea.cfm-src {
+  width: 100% !important; min-height: 200px; max-height: 64vh;
+  font-family: var(--mono) !important;
+  font-size: 12.5px !important; line-height: 1.6 !important;
+  padding: 10px 12px !important; tab-size: 4;
+  background: var(--sf2) !important; color: var(--tx) !important;
+  border: 1px solid var(--ln2) !important;
+  resize: vertical;
+}
+.cfm-submit-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cfm-submit-foot .hint { font-size: 11px; color: var(--tx3); line-height: 1.5; }
+.cfm-submit-foot .cfm-btn { margin-left: auto; }
+.cfm-submit-msg { font-size: 11.5px; line-height: 1.5; color: var(--tx3); }
+.cfm-submit-msg.bad { color: var(--bad); }
+.cfm-submit-msg a { color: var(--ac); }
 
 /* ══════════════════════════════════════════════════════════════════════════
  *  13. 题库卡片 / 提交卡片
@@ -1773,6 +1856,24 @@ html body .roundbox > div:not(.caption) { padding: 12px 14px; }
 .cfm-acc > .cfm-acc-body { padding: 0 14px 14px; }
 .cfm-acc .roundbox .caption.titled { display: none !important; }
 .cfm-sidebar-wrap { margin-top: 0; }
+
+/* 官方算法标签：每颗胶囊外面那层 div.roundbox 带内联 background:#f0f0f0，
+   官方 CSS 一剥，暗色模式下就变成「浅灰底 + 浅色字」，等于看不见。
+   直接接管胶囊的底色和字色（:has 只命中真正包着 .tag-box 的那层）。 */
+html body .roundbox:has(> .tag-box) {
+  background: var(--sf3) !important;
+  border: 1px solid var(--ln) !important;
+  margin: 0 4px 4px 0 !important;
+  padding: 0 6px 1px !important;
+}
+html body .tag-box {
+  color: var(--tx) !important;
+  font-size: 11.5px !important;
+  line-height: 1.7;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+html body .tag-box img { vertical-align: -2px; }
 
 html body .topic {
   background: var(--sf);
@@ -2282,6 +2383,9 @@ html body .diff-notifier {
 
   .cfm-bar { padding-left: 20px; padding-right: 20px; }
   .cfm-bar-title { font-size: 20px; padding-left: 14px; }
+  .cfm-bar-logo { margin-left: 6px; }
+  .cfm-bar-logo img { height: 18px; }
+  html body textarea.cfm-src { min-height: 260px; }
   .cfm-fab { display: none; }
   #cfmMenuBtn { display: none; }        /* 左栏常驻，汉堡键没有意义了 */
 
@@ -2336,6 +2440,21 @@ html body .diff-notifier {
   }
   #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc > summary::after { display: none; }
   #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc > .cfm-acc-body { padding: 10px 14px 12px; }
+
+  /* 右栏字号统一：官方侧栏里混着 1rem / 1.1rem / 1.2rem 内联字号（标签胶囊 19px、
+     「No tag edit access」17.6px…），一列看下来忽大忽小。这里只留三档：
+     正文 13px、次要 11.5px、标题 11px（summary 已经固定）。 */
+  #body.cfm-cols > .cfm-sidebar-wrap { font-size: 13px; line-height: 1.7; color: var(--tx2); }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body * { font-size: 13px !important; line-height: 1.7; }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body .notice,
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body small,
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body .tag-box,
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body td,
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body th { font-size: 11.5px !important; }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body a { color: var(--ac); }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body ul,
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body ol { margin: 0; padding-left: 1.2em; }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body li { margin: 2px 0; }
 
   /* ── 左栏：常驻导航（同样平铺，不吸顶、不内滚） ──────────── */
   .cfm-rail {
@@ -2700,6 +2819,15 @@ html body .diff-notifier {
   let elBar = null, elDrawer = null, elRail = null, elBackdrop = null, elFab = null, elToast = null, elLightbox = null;
   let elSheet = null, elSheetBack = null;
 
+  /** 顶栏标题：只剩品牌名时把文字藏掉，左边已经有原版 logo 了 */
+  function setBarTitle(txt) {
+    const el = $('#cfmBarTitle');
+    if (!el) return;
+    const t = String(txt || '');
+    el.textContent = t;
+    el.style.display = (!t || t === 'Codeforces') ? 'none' : '';
+  }
+
   function isActiveHref(href) {
     if (href === '/') return PATH === '/' || PATH === '';
     if (href === '/problemset') return /^\/problemset(\/|$)/.test(PATH) && !/^\/problemset\/status/.test(PATH);
@@ -2749,12 +2877,15 @@ html body .diff-notifier {
     elBar = h(
       '<header class="cfm-bar">' +
         '<button class="cfm-icon-btn" id="cfmMenuBtn" aria-label="打开菜单">' + svg('menu', 22) + '</button>' +
+        '<a class="cfm-bar-logo" href="/" aria-label="Codeforces 首页">' +
+          '<img src="/images/codeforces-logo.png" alt="Codeforces">' +
+        '</a>' +
         '<div class="cfm-bar-title" id="cfmBarTitle"></div>' +
         '<button class="cfm-icon-btn" id="cfmThemeBtn" aria-label="切换主题"></button>' +
       '</header>'
     );
     document.body.appendChild(elBar);
-    $('#cfmBarTitle', elBar).textContent = pageTitle();
+    setBarTitle(pageTitle());
 
     const handle = detectHandle();
     HANDLE = handle;
@@ -2796,7 +2927,7 @@ html body .diff-notifier {
           '<button class="cfm-icon-btn" id="cfmDrawerClose" aria-label="关闭菜单" style="margin-left:auto">' + svg('close', 20) + '</button>' +
         '</div>' +
         navHTML +
-        '<div class="cfm-drawer-foot">Codeforces Mobile · Reforged v2.5<br>官方样式已剥离 · 全站自绘</div>' +
+        '<div class="cfm-drawer-foot">Codeforces Mobile · Reforged v' + CFM_VER + '<br>官方样式已剥离 · 全站自绘</div>' +
       '</aside>'
     );
 
@@ -2805,7 +2936,7 @@ html body .diff-notifier {
       '<aside class="cfm-rail" id="cfmRail" aria-label="站点导航">' +
         '<div class="cfm-drawer-head">' + userCardHTML(handle, initial).replace(/\sid="[^"]*"/g, '') + '</div>' +
         '<div class="cfm-rail-nav">' + navHTML + '</div>' +
-        '<div class="cfm-rail-foot">Codeforces · Reforged v2.5<br>官方样式已剥离</div>' +
+        '<div class="cfm-rail-foot">Codeforces · Reforged v' + CFM_VER + '<br>官方样式已剥离</div>' +
       '</aside>'
     );
 
@@ -3593,6 +3724,7 @@ html body .diff-notifier {
    * ══════════════════════════════════════════════════════════════════════════ */
 
   const PROF_RE = /^\/profile\/([^/?#]+)\/?$/;
+  const CFM_VER = '2.7';
   const DAY_MS = 86400000;
   const RATING_BANDS = [1200, 1400, 1600, 1900, 2100, 2400];
   const MONTH_CN = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
@@ -4757,6 +4889,220 @@ html body .diff-notifier {
     if (form && inst) form.addEventListener('submit', () => { ta.value = inst.getValue(); }, true);
   }
 
+  /* ---- 8.6b 题面末尾的内联提交面板 -------------------------------------- */
+
+  /** 当前题目的提交入口（比赛 / gym / 小组比赛 / 题库各有一套路由） */
+  function problemSubmitTarget() {
+    let m = PATH.match(/^\/(group\/[^/]+)\/contest\/(\d+)\/problem\/([^/?#]+)/);
+    if (m) return { url: '/' + m[1] + '/contest/' + m[2] + '/submit', cid: m[2], index: dec(m[3]) };
+    m = PATH.match(/^\/(contest|gym)\/(\d+)\/problem\/([^/?#]+)/);
+    if (m) return { url: '/' + m[1] + '/' + m[2] + '/submit', cid: m[2], index: dec(m[3]) };
+    m = PATH.match(/^\/problemset\/(?:acmsguru\/)?problem\/(\d+)\/([^/?#]+)/);
+    if (m) return { url: '/problemset/submit', cid: m[1], index: dec(m[2]) };
+    return null;
+  }
+  function dec(s) {
+    let v = String(s || '');
+    try { v = decodeURIComponent(v); } catch (e) { /* ignore */ }
+    return v.toUpperCase();
+  }
+
+  /** 不猜字段：抓一次官方 Submit 页，把它 <form> 里的 hidden 字段和语言列表原样搬过来。
+   *  同源 fetch 会带上 cookie，登录态和官方表单一致。 */
+  function parseSubmitForm(html) {
+    const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    const forms = Array.prototype.slice.call(doc.querySelectorAll('form'));
+    const form = forms.filter((f) => f.querySelector('[name="source"], [name="programTypeId"]'))[0];
+    if (!form) return null;
+    const fields = [];
+    Array.prototype.forEach.call(form.querySelectorAll('input[type="hidden"]'), (inp) => {
+      const n = inp.getAttribute('name');
+      if (n) fields.push([n, inp.getAttribute('value') || '']);
+    });
+    const sel = form.querySelector('select[name="programTypeId"]');
+    const langs = sel ? Array.prototype.map.call(sel.options, (o) =>
+      [o.value, (o.textContent || '').replace(/\s+/g, ' ').trim()]) : [];
+    return {
+      action: form.getAttribute('action') || '',
+      enctype: form.getAttribute('enctype') || '',
+      fields: fields,
+      langs: langs
+    };
+  }
+
+  function initInlineSubmit() {
+    if (!isProblemPage || isSubmitPage) return;
+    if ($('#cfmSubmitPanel')) return;
+    const pc = $('#pageContent');
+    const target = problemSubmitTarget();
+    if (!pc || !target) return;
+
+    const titleEl = $('.problem-statement .header .title');
+    const label = titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim() : target.index;
+
+    const card = h(
+      '<section class="cfm-prof-card cfm-submit-card" id="cfmSubmitPanel" data-cfm-own="1">' +
+        '<div class="hd"><h3>提交代码</h3><span class="meta">' + esc(label) + '</span></div>' +
+        '<div class="bd">' +
+          '<form method="post" action="' + esc(target.url) + '">' +
+            '<div class="cfm-submit-row">' +
+              '<span class="k">语言</span>' +
+              '<select class="cfm-lang" name="programTypeId" aria-label="选择语言">' +
+                '<option value="">正在读取语言列表…</option>' +
+              '</select>' +
+            '</div>' +
+            '<textarea class="cfm-src" name="source" spellcheck="false" autocomplete="off" ' +
+              'autocapitalize="off" autocorrect="off" ' +
+              'placeholder="把代码粘贴到这里，然后点提交（Ctrl / ⌘ + Enter 也可以）"></textarea>' +
+            '<div class="cfm-submit-foot">' +
+              '<span class="hint">提交后跳到本场的提交记录页</span>' +
+              '<button class="cfm-btn primary" type="submit">提交</button>' +
+            '</div>' +
+          '</form>' +
+          '<div class="cfm-submit-msg" data-cfm-msg></div>' +
+        '</div>' +
+      '</section>'
+    );
+    pc.appendChild(card);
+
+    const form = $('form', card);
+    const langSel = $('.cfm-lang', card);
+    const ta = $('.cfm-src', card);
+    const msg = $('[data-cfm-msg]', card);
+    const btn = $('button[type="submit"]', card);
+
+    const say = (html, bad) => {
+      msg.className = 'cfm-submit-msg' + (bad ? ' bad' : '');
+      msg.innerHTML = html;
+    };
+    if (!HANDLE) {
+      say('还没登录：提交会被跳到登录页。 <a href="/enter">去登录</a>', true);
+    }
+
+    let meta = null;
+    let preparing = null;
+
+    const prep = () => {
+      if (meta) return Promise.resolve(meta);
+      if (preparing) return preparing;
+      btn.disabled = true;
+      preparing = fetch(target.url, { credentials: 'same-origin' })
+        .then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
+        .then((html) => {
+          const m = parseSubmitForm(html);
+          if (!m) throw new Error('no-form');
+          meta = m;
+
+          if (m.action) {
+            try { form.action = new URL(m.action, location.origin).href; } catch (e) { /* ignore */ }
+          }
+          if (m.enctype) form.setAttribute('enctype', m.enctype);
+
+          if (m.langs.length) {
+            langSel.innerHTML = m.langs.map(([v, t]) =>
+              '<option value="' + esc(v) + '">' + esc(t) + '</option>').join('');
+            const last = kv.get('sub:lang', '');
+            if (last && m.langs.some(([v]) => String(v) === last)) langSel.value = last;
+          } else {
+            langSel.innerHTML = '<option value="">默认语言</option>';
+          }
+
+          // hidden 字段原样搬（csrf_token / action / tabSize …），题号按当前题覆盖
+          Array.prototype.forEach.call(form.querySelectorAll('input[type="hidden"]'), (n) => n.remove());
+          const has = {};
+          m.fields.forEach(([n, v]) => {
+            has[n] = 1;
+            if (n === 'source' || n === 'programTypeId') return;
+            if (n === 'submittedProblemIndex' || n === 'submittedProblemCode') return;
+            const inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = n;
+            inp.value = v;
+            form.appendChild(inp);
+          });
+
+          const idx = document.createElement('input');
+          idx.type = 'hidden';
+          if (has.submittedProblemCode && !has.submittedProblemIndex) {
+            idx.name = 'submittedProblemCode';
+            idx.value = target.cid + target.index;
+          } else {
+            idx.name = 'submittedProblemIndex';
+            idx.value = target.index;
+          }
+          form.appendChild(idx);
+
+          // 老版本表单把 action 放在 submit 按钮的 name 上，兜底补一个
+          if (!has.action) {
+            const act = document.createElement('input');
+            act.type = 'hidden';
+            act.name = 'action';
+            act.value = 'submitSolutionFormSubmitted';
+            form.appendChild(act);
+          }
+          if (!has.tabSize && !has.source) {
+            const ts = document.createElement('input');
+            ts.type = 'hidden';
+            ts.name = 'tabSize';
+            ts.value = '4';
+            form.appendChild(ts);
+          }
+          btn.disabled = false;
+          return m;
+        })
+        .catch((e) => {
+          preparing = null;
+          btn.disabled = false;
+          langSel.innerHTML = '<option value="">语言列表没取到</option>';
+          say('没取到官方提交表单（未登录、网络被墙或页面改版）。' +
+            '<a href="' + esc(target.url) + '">去官方提交页</a>', true);
+          throw e;
+        });
+      return preparing;
+    };
+
+    form.addEventListener('submit', (e) => {
+      if (!String(ta.value || '').trim()) {
+        e.preventDefault();
+        say('代码是空的，先粘贴一段。', true);
+        ta.focus();
+        return;
+      }
+      if (!meta) {
+        // 还没拿到 csrf_token：先准备，然后走原生提交（不会再触发本监听）
+        e.preventDefault();
+        say('正在准备提交…');
+        prep().then(() => { form.submit(); }).catch(() => { /* 提示已经在 prep 里给了 */ });
+        return;
+      }
+      try { kv.set('sub:lang', String(langSel.value)); } catch (err) { /* ignore */ }
+      btn.disabled = true;
+      btn.textContent = '提交中…';
+    });
+
+    ta.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        if (form.requestSubmit) form.requestSubmit();
+        else form.submit();
+      }
+    });
+
+    // 别在打开题面时就多打一次请求：滚到附近 / 聚焦到面板时再去拿表单
+    const kick = () => {
+      if (meta || preparing) return;
+      prep().catch(() => { /* ignore */ });
+    };
+    if (typeof IntersectionObserver === 'function') {
+      const io = new IntersectionObserver((ents) => {
+        if (ents.some((en) => en.isIntersecting)) { io.disconnect(); kick(); }
+      }, { rootMargin: '600px 0px' });
+      io.observe(card);
+    }
+    card.addEventListener('focusin', kick);
+    langSel.addEventListener('pointerdown', kick);
+  }
+
   /** 8.7 表单页包一层卡片 */
   function wrapForms() {
     if (!isAuthPage && !isSubmitPage) return;
@@ -5587,6 +5933,7 @@ html body .diff-notifier {
     safe(compactProblemMeta, 'compactProblemMeta');
     safe(initBarAutoHide, 'initBarAutoHide');
     safe(initContestStatus, 'initContestStatus');
+    if (isProblemPage && !isSubmitPage) safe(initInlineSubmit, 'initInlineSubmit');
     safe(initUserBadge, 'initUserBadge');
     if (isProfilePage) safe(adaptProfile, 'adaptProfile');
     if (isSubmitPage) safe(adaptSubmitPage, 'adaptSubmitPage');
@@ -5659,8 +6006,7 @@ html body .diff-notifier {
     safe(watchMutations, 'watchMutations');
     // 页面标题可能被 CF 的 JS 后置修改
     setTimeout(() => {
-      const t = $('#cfmBarTitle');
-      if (t) t.textContent = pageTitle();
+      setBarTitle(pageTitle());
       runAll();
     }, 600);
   }

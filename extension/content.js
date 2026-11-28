@@ -32,8 +32,8 @@
 // [油猴头部]  @name         Codeforces Mobile · Reforged (CF 移动端重构)
 // [油猴头部]  @name:zh-CN   Codeforces 移动端 · 重构版
 // [油猴头部]  @namespace    https://github.com/idelzz/cf-mobile-reforged
-// [油猴头部]  @version      2.6.0
-// [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选），桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
+// [油猴头部]  @version      2.7.0
+// [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // [油猴头部]  @author       CFM
 // [油猴头部]  @match        https://codeforces.com/*
 // [油猴头部]  @match        https://www.codeforces.com/*
@@ -589,6 +589,15 @@
   let elBar = null, elDrawer = null, elRail = null, elBackdrop = null, elFab = null, elToast = null, elLightbox = null;
   let elSheet = null, elSheetBack = null;
 
+  /** 顶栏标题：只剩品牌名时把文字藏掉，左边已经有原版 logo 了 */
+  function setBarTitle(txt) {
+    const el = $('#cfmBarTitle');
+    if (!el) return;
+    const t = String(txt || '');
+    el.textContent = t;
+    el.style.display = (!t || t === 'Codeforces') ? 'none' : '';
+  }
+
   function isActiveHref(href) {
     if (href === '/') return PATH === '/' || PATH === '';
     if (href === '/problemset') return /^\/problemset(\/|$)/.test(PATH) && !/^\/problemset\/status/.test(PATH);
@@ -638,12 +647,15 @@
     elBar = h(
       '<header class="cfm-bar">' +
         '<button class="cfm-icon-btn" id="cfmMenuBtn" aria-label="打开菜单">' + svg('menu', 22) + '</button>' +
+        '<a class="cfm-bar-logo" href="/" aria-label="Codeforces 首页">' +
+          '<img src="/images/codeforces-logo.png" alt="Codeforces">' +
+        '</a>' +
         '<div class="cfm-bar-title" id="cfmBarTitle"></div>' +
         '<button class="cfm-icon-btn" id="cfmThemeBtn" aria-label="切换主题"></button>' +
       '</header>'
     );
     document.body.appendChild(elBar);
-    $('#cfmBarTitle', elBar).textContent = pageTitle();
+    setBarTitle(pageTitle());
 
     const handle = detectHandle();
     HANDLE = handle;
@@ -685,7 +697,7 @@
           '<button class="cfm-icon-btn" id="cfmDrawerClose" aria-label="关闭菜单" style="margin-left:auto">' + svg('close', 20) + '</button>' +
         '</div>' +
         navHTML +
-        '<div class="cfm-drawer-foot">Codeforces Mobile · Reforged v2.5<br>官方样式已剥离 · 全站自绘</div>' +
+        '<div class="cfm-drawer-foot">Codeforces Mobile · Reforged v' + CFM_VER + '<br>官方样式已剥离 · 全站自绘</div>' +
       '</aside>'
     );
 
@@ -694,7 +706,7 @@
       '<aside class="cfm-rail" id="cfmRail" aria-label="站点导航">' +
         '<div class="cfm-drawer-head">' + userCardHTML(handle, initial).replace(/\sid="[^"]*"/g, '') + '</div>' +
         '<div class="cfm-rail-nav">' + navHTML + '</div>' +
-        '<div class="cfm-rail-foot">Codeforces · Reforged v2.5<br>官方样式已剥离</div>' +
+        '<div class="cfm-rail-foot">Codeforces · Reforged v' + CFM_VER + '<br>官方样式已剥离</div>' +
       '</aside>'
     );
 
@@ -1482,6 +1494,7 @@
    * ══════════════════════════════════════════════════════════════════════════ */
 
   const PROF_RE = /^\/profile\/([^/?#]+)\/?$/;
+  const CFM_VER = '2.7';
   const DAY_MS = 86400000;
   const RATING_BANDS = [1200, 1400, 1600, 1900, 2100, 2400];
   const MONTH_CN = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
@@ -2646,6 +2659,220 @@
     if (form && inst) form.addEventListener('submit', () => { ta.value = inst.getValue(); }, true);
   }
 
+  /* ---- 8.6b 题面末尾的内联提交面板 -------------------------------------- */
+
+  /** 当前题目的提交入口（比赛 / gym / 小组比赛 / 题库各有一套路由） */
+  function problemSubmitTarget() {
+    let m = PATH.match(/^\/(group\/[^/]+)\/contest\/(\d+)\/problem\/([^/?#]+)/);
+    if (m) return { url: '/' + m[1] + '/contest/' + m[2] + '/submit', cid: m[2], index: dec(m[3]) };
+    m = PATH.match(/^\/(contest|gym)\/(\d+)\/problem\/([^/?#]+)/);
+    if (m) return { url: '/' + m[1] + '/' + m[2] + '/submit', cid: m[2], index: dec(m[3]) };
+    m = PATH.match(/^\/problemset\/(?:acmsguru\/)?problem\/(\d+)\/([^/?#]+)/);
+    if (m) return { url: '/problemset/submit', cid: m[1], index: dec(m[2]) };
+    return null;
+  }
+  function dec(s) {
+    let v = String(s || '');
+    try { v = decodeURIComponent(v); } catch (e) { /* ignore */ }
+    return v.toUpperCase();
+  }
+
+  /** 不猜字段：抓一次官方 Submit 页，把它 <form> 里的 hidden 字段和语言列表原样搬过来。
+   *  同源 fetch 会带上 cookie，登录态和官方表单一致。 */
+  function parseSubmitForm(html) {
+    const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    const forms = Array.prototype.slice.call(doc.querySelectorAll('form'));
+    const form = forms.filter((f) => f.querySelector('[name="source"], [name="programTypeId"]'))[0];
+    if (!form) return null;
+    const fields = [];
+    Array.prototype.forEach.call(form.querySelectorAll('input[type="hidden"]'), (inp) => {
+      const n = inp.getAttribute('name');
+      if (n) fields.push([n, inp.getAttribute('value') || '']);
+    });
+    const sel = form.querySelector('select[name="programTypeId"]');
+    const langs = sel ? Array.prototype.map.call(sel.options, (o) =>
+      [o.value, (o.textContent || '').replace(/\s+/g, ' ').trim()]) : [];
+    return {
+      action: form.getAttribute('action') || '',
+      enctype: form.getAttribute('enctype') || '',
+      fields: fields,
+      langs: langs
+    };
+  }
+
+  function initInlineSubmit() {
+    if (!isProblemPage || isSubmitPage) return;
+    if ($('#cfmSubmitPanel')) return;
+    const pc = $('#pageContent');
+    const target = problemSubmitTarget();
+    if (!pc || !target) return;
+
+    const titleEl = $('.problem-statement .header .title');
+    const label = titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim() : target.index;
+
+    const card = h(
+      '<section class="cfm-prof-card cfm-submit-card" id="cfmSubmitPanel" data-cfm-own="1">' +
+        '<div class="hd"><h3>提交代码</h3><span class="meta">' + esc(label) + '</span></div>' +
+        '<div class="bd">' +
+          '<form method="post" action="' + esc(target.url) + '">' +
+            '<div class="cfm-submit-row">' +
+              '<span class="k">语言</span>' +
+              '<select class="cfm-lang" name="programTypeId" aria-label="选择语言">' +
+                '<option value="">正在读取语言列表…</option>' +
+              '</select>' +
+            '</div>' +
+            '<textarea class="cfm-src" name="source" spellcheck="false" autocomplete="off" ' +
+              'autocapitalize="off" autocorrect="off" ' +
+              'placeholder="把代码粘贴到这里，然后点提交（Ctrl / ⌘ + Enter 也可以）"></textarea>' +
+            '<div class="cfm-submit-foot">' +
+              '<span class="hint">提交后跳到本场的提交记录页</span>' +
+              '<button class="cfm-btn primary" type="submit">提交</button>' +
+            '</div>' +
+          '</form>' +
+          '<div class="cfm-submit-msg" data-cfm-msg></div>' +
+        '</div>' +
+      '</section>'
+    );
+    pc.appendChild(card);
+
+    const form = $('form', card);
+    const langSel = $('.cfm-lang', card);
+    const ta = $('.cfm-src', card);
+    const msg = $('[data-cfm-msg]', card);
+    const btn = $('button[type="submit"]', card);
+
+    const say = (html, bad) => {
+      msg.className = 'cfm-submit-msg' + (bad ? ' bad' : '');
+      msg.innerHTML = html;
+    };
+    if (!HANDLE) {
+      say('还没登录：提交会被跳到登录页。 <a href="/enter">去登录</a>', true);
+    }
+
+    let meta = null;
+    let preparing = null;
+
+    const prep = () => {
+      if (meta) return Promise.resolve(meta);
+      if (preparing) return preparing;
+      btn.disabled = true;
+      preparing = fetch(target.url, { credentials: 'same-origin' })
+        .then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
+        .then((html) => {
+          const m = parseSubmitForm(html);
+          if (!m) throw new Error('no-form');
+          meta = m;
+
+          if (m.action) {
+            try { form.action = new URL(m.action, location.origin).href; } catch (e) { /* ignore */ }
+          }
+          if (m.enctype) form.setAttribute('enctype', m.enctype);
+
+          if (m.langs.length) {
+            langSel.innerHTML = m.langs.map(([v, t]) =>
+              '<option value="' + esc(v) + '">' + esc(t) + '</option>').join('');
+            const last = kv.get('sub:lang', '');
+            if (last && m.langs.some(([v]) => String(v) === last)) langSel.value = last;
+          } else {
+            langSel.innerHTML = '<option value="">默认语言</option>';
+          }
+
+          // hidden 字段原样搬（csrf_token / action / tabSize …），题号按当前题覆盖
+          Array.prototype.forEach.call(form.querySelectorAll('input[type="hidden"]'), (n) => n.remove());
+          const has = {};
+          m.fields.forEach(([n, v]) => {
+            has[n] = 1;
+            if (n === 'source' || n === 'programTypeId') return;
+            if (n === 'submittedProblemIndex' || n === 'submittedProblemCode') return;
+            const inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = n;
+            inp.value = v;
+            form.appendChild(inp);
+          });
+
+          const idx = document.createElement('input');
+          idx.type = 'hidden';
+          if (has.submittedProblemCode && !has.submittedProblemIndex) {
+            idx.name = 'submittedProblemCode';
+            idx.value = target.cid + target.index;
+          } else {
+            idx.name = 'submittedProblemIndex';
+            idx.value = target.index;
+          }
+          form.appendChild(idx);
+
+          // 老版本表单把 action 放在 submit 按钮的 name 上，兜底补一个
+          if (!has.action) {
+            const act = document.createElement('input');
+            act.type = 'hidden';
+            act.name = 'action';
+            act.value = 'submitSolutionFormSubmitted';
+            form.appendChild(act);
+          }
+          if (!has.tabSize && !has.source) {
+            const ts = document.createElement('input');
+            ts.type = 'hidden';
+            ts.name = 'tabSize';
+            ts.value = '4';
+            form.appendChild(ts);
+          }
+          btn.disabled = false;
+          return m;
+        })
+        .catch((e) => {
+          preparing = null;
+          btn.disabled = false;
+          langSel.innerHTML = '<option value="">语言列表没取到</option>';
+          say('没取到官方提交表单（未登录、网络被墙或页面改版）。' +
+            '<a href="' + esc(target.url) + '">去官方提交页</a>', true);
+          throw e;
+        });
+      return preparing;
+    };
+
+    form.addEventListener('submit', (e) => {
+      if (!String(ta.value || '').trim()) {
+        e.preventDefault();
+        say('代码是空的，先粘贴一段。', true);
+        ta.focus();
+        return;
+      }
+      if (!meta) {
+        // 还没拿到 csrf_token：先准备，然后走原生提交（不会再触发本监听）
+        e.preventDefault();
+        say('正在准备提交…');
+        prep().then(() => { form.submit(); }).catch(() => { /* 提示已经在 prep 里给了 */ });
+        return;
+      }
+      try { kv.set('sub:lang', String(langSel.value)); } catch (err) { /* ignore */ }
+      btn.disabled = true;
+      btn.textContent = '提交中…';
+    });
+
+    ta.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        if (form.requestSubmit) form.requestSubmit();
+        else form.submit();
+      }
+    });
+
+    // 别在打开题面时就多打一次请求：滚到附近 / 聚焦到面板时再去拿表单
+    const kick = () => {
+      if (meta || preparing) return;
+      prep().catch(() => { /* ignore */ });
+    };
+    if (typeof IntersectionObserver === 'function') {
+      const io = new IntersectionObserver((ents) => {
+        if (ents.some((en) => en.isIntersecting)) { io.disconnect(); kick(); }
+      }, { rootMargin: '600px 0px' });
+      io.observe(card);
+    }
+    card.addEventListener('focusin', kick);
+    langSel.addEventListener('pointerdown', kick);
+  }
+
   /** 8.7 表单页包一层卡片 */
   function wrapForms() {
     if (!isAuthPage && !isSubmitPage) return;
@@ -3476,6 +3703,7 @@
     safe(compactProblemMeta, 'compactProblemMeta');
     safe(initBarAutoHide, 'initBarAutoHide');
     safe(initContestStatus, 'initContestStatus');
+    if (isProblemPage && !isSubmitPage) safe(initInlineSubmit, 'initInlineSubmit');
     safe(initUserBadge, 'initUserBadge');
     if (isProfilePage) safe(adaptProfile, 'adaptProfile');
     if (isSubmitPage) safe(adaptSubmitPage, 'adaptSubmitPage');
@@ -3548,8 +3776,7 @@
     safe(watchMutations, 'watchMutations');
     // 页面标题可能被 CF 的 JS 后置修改
     setTimeout(() => {
-      const t = $('#cfmBarTitle');
-      if (t) t.textContent = pageTitle();
+      setBarTitle(pageTitle());
       runAll();
     }, 600);
   }

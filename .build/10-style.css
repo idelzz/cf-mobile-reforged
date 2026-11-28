@@ -235,6 +235,23 @@ html body #pageContent .content { margin: 0; padding: 0; width: auto; float: non
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   padding: 0 4px 0 6px;
 }
+/* 原版 Codeforces 标识（/images/codeforces-logo.png，自带透明通道，深色下也干净） */
+.cfm-bar-logo {
+  flex: 0 0 auto;
+  display: block;
+  margin: 0 2px 0 4px;
+  line-height: 0;
+}
+.cfm-bar-logo img {
+  display: block; height: 15px; width: auto;
+  max-width: none;
+}
+/* 官方 logo 是白底 PNG（不是透明底）：深色下直接放会是一块白板。
+   invert + 反相色相把白底打成黑（screen 混合后等于消失），字色回到原来的色相。 */
+html[data-cfm-scheme="dark"] .cfm-bar-logo img {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+}
 .cfm-icon-btn {
   flex: 0 0 auto;
   width: 44px; height: 44px;
@@ -1061,6 +1078,16 @@ html body .input-output-copier {
 }
 html body .input-output-copier:active { background: var(--ac-soft) !important; color: var(--ac) !important; }
 
+/* CF 的行号标记：原版靠页面内联 <style> 给它 position:absolute，而那份内联样式被我们
+   剥掉了 —— 它退化成普通块级 div，插进文档流把高度顶开；指针在样例行上进进出出，
+   hover 反复触发「加标记 / 去标记」，就成了疯狂闪烁 + 高度跳变。
+   这里钉死成绝对定位且常隐（高亮本身是行背景色，不依赖它）。 */
+html body .testCaseMarker {
+  position: absolute !important;
+  display: none !important;
+  pointer-events: none !important;
+}
+
 /* 代码 */
 html body #pageContent pre {
   font-family: var(--mono);
@@ -1165,14 +1192,6 @@ html body #pageContent .problem-statement .header .cfm-pstat {
   vertical-align: 5px;
   font-size: 11px;
 }
-html body table.problems td.id > a.cfm-has-ok {
-  background: var(--ok-soft) !important; color: var(--ok) !important;
-  box-shadow: inset 2px 0 0 var(--ok);
-}
-html body table.problems td.id > a.cfm-has-try {
-  background: var(--warn-soft) !important; color: var(--warn) !important;
-  box-shadow: inset 2px 0 0 var(--warn);
-}
 
 /* ══════════════════════════════════════════════════════════════════════════
  *  12. 题面翻译
@@ -1260,27 +1279,49 @@ html body #pageContent table.problems tbody { display: block; }
 html body #pageContent table.problems thead,
 html body #pageContent table.problems th { display: none; }
 html body #pageContent table.problems tr {
+  position: relative;
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   align-items: center;
   column-gap: 10px;
-  padding: 11px 12px 11px 0;
+  row-gap: 2px;
+  padding: 12px 14px 12px 15px;
   border: 0;
+  border-left: 3px solid transparent;
   border-bottom: 1px solid var(--ln);
+  overflow: hidden;
 }
 html body #pageContent table.problems tr:last-child { border-bottom: 0; }
+/* 解决状态：和提交记录同一条左侧色条，状态色也同一套 */
+html body #pageContent table.problems tr[data-cfm-pstat="ok"] {
+  border-left-color: var(--ok);
+  background: linear-gradient(90deg, var(--ok-soft) 0%, transparent 36%);
+}
+html body #pageContent table.problems tr[data-cfm-pstat="try"] {
+  border-left-color: var(--warn);
+  background: linear-gradient(90deg, var(--warn-soft) 0%, transparent 36%);
+}
 html body #pageContent table.problems td {
   display: block; padding: 0 !important; border: 0 !important; min-width: 0;
   background: transparent !important;
 }
-html body #pageContent table.problems td.id { grid-area: 1 / 1 / 3 / 2; text-align: center; }
-html body #pageContent table.problems td.id > a {
-  display: inline-block; min-width: 26px; padding: 3px 0;
-  font-size: 13px !important; font-weight: 700; letter-spacing: .02em;
-  background: var(--sf3); color: var(--tx2) !important;
+/* 题号不再占一格：放大加粗当水印，压在整行背景里 */
+html body #pageContent table.problems td.id {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
 }
-html body #pageContent table.problems td:nth-child(2) { grid-area: 1 / 2 / 2 / 3; }
+html body #pageContent table.problems td.id > a {
+  position: absolute; right: 10px; top: 50%;
+  transform: translateY(-50%);
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--tx) !important;
+  font-size: 62px; font-weight: 800; line-height: .78;
+  letter-spacing: -.05em;
+  opacity: .07;
+  pointer-events: none;
+}
+html body #pageContent table.problems td:nth-child(2) { grid-area: 1 / 1 / 2 / 2; position: relative; z-index: 1; }
 html body #pageContent table.problems td:nth-child(2) > div,
 html body #pageContent table.problems td:nth-child(2) > div > div {
   position: static !important; float: none !important;
@@ -1294,23 +1335,65 @@ html body #pageContent table.problems .notice,
 html body #pageContent table.problems td:nth-child(2) div[style*="absolute"] {
   position: static !important;
   right: auto !important; top: auto !important;
-  margin: 2px 0 0 !important; padding: 0 !important;
+  margin: 3px 0 0 !important; padding: 0 !important;
   font-size: 11.5px !important; line-height: 1.5;
   color: var(--tx3) !important; text-align: left !important;
   white-space: normal !important;
 }
 html body #pageContent table.problems .notice > div { display: inline; }
 html body #pageContent table.problems .notice > div::after { content: " · "; }
-html body #pageContent table.problems td.act { grid-area: 1 / 3 / 2 / 4; text-align: right; }
+html body #pageContent table.problems td.act {
+  grid-area: 1 / 2 / 2 / 3; position: relative; z-index: 1; text-align: right;
+}
 html body #pageContent table.problems td.act > span { display: inline-flex; gap: 6px; }
 html body #pageContent table.problems td.act img { width: 17px; height: 17px; opacity: .55; display: block; }
 html body #pageContent table.problems td:last-child {
-  grid-area: 2 / 3 / 3 / 4;
+  grid-area: 2 / 2 / 3 / 3;
+  position: relative; z-index: 1;
   text-align: right;
   font-size: 11.5px !important; color: var(--tx3) !important;
 }
 html body #pageContent table.problems td:last-child img { width: 11px; height: 11px; opacity: .5; vertical-align: -1px; }
 html body #pageContent table.problems td:last-child a { color: var(--tx3) !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  12c. 题面末尾的内联提交面板（粘贴代码 → 直接提交本题）
+ * ══════════════════════════════════════════════════════════════════════════ */
+.cfm-submit-card { margin: 14px 0 0; }
+.cfm-submit-card > .bd { display: flex; flex-direction: column; gap: 10px; }
+.cfm-submit-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cfm-submit-row > .k {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--tx3);
+}
+html body .cfm-lang {
+  flex: 1 1 160px; width: auto !important; max-width: 100%; min-width: 0;
+  height: 34px !important; min-height: 0 !important;
+  font-size: 12.5px !important; font-weight: 600;
+  padding: 0 26px 0 9px !important;
+  appearance: none; -webkit-appearance: none;
+  background: var(--sf) url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M1 1l3 3 3-3' fill='none' stroke='%2380868b' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 9px center !important;
+  border: 1px solid var(--ln2) !important;
+  color: var(--tx) !important;
+  font-family: var(--font) !important;
+  line-height: 1 !important;
+  cursor: pointer;
+}
+html body textarea.cfm-src {
+  width: 100% !important; min-height: 200px; max-height: 64vh;
+  font-family: var(--mono) !important;
+  font-size: 12.5px !important; line-height: 1.6 !important;
+  padding: 10px 12px !important; tab-size: 4;
+  background: var(--sf2) !important; color: var(--tx) !important;
+  border: 1px solid var(--ln2) !important;
+  resize: vertical;
+}
+.cfm-submit-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cfm-submit-foot .hint { font-size: 11px; color: var(--tx3); line-height: 1.5; }
+.cfm-submit-foot .cfm-btn { margin-left: auto; }
+.cfm-submit-msg { font-size: 11.5px; line-height: 1.5; color: var(--tx3); }
+.cfm-submit-msg.bad { color: var(--bad); }
+.cfm-submit-msg a { color: var(--ac); }
 
 /* ══════════════════════════════════════════════════════════════════════════
  *  13. 题库卡片 / 提交卡片
@@ -1504,6 +1587,24 @@ html body .roundbox > div:not(.caption) { padding: 12px 14px; }
 .cfm-acc > .cfm-acc-body { padding: 0 14px 14px; }
 .cfm-acc .roundbox .caption.titled { display: none !important; }
 .cfm-sidebar-wrap { margin-top: 0; }
+
+/* 官方算法标签：每颗胶囊外面那层 div.roundbox 带内联 background:#f0f0f0，
+   官方 CSS 一剥，暗色模式下就变成「浅灰底 + 浅色字」，等于看不见。
+   直接接管胶囊的底色和字色（:has 只命中真正包着 .tag-box 的那层）。 */
+html body .roundbox:has(> .tag-box) {
+  background: var(--sf3) !important;
+  border: 1px solid var(--ln) !important;
+  margin: 0 4px 4px 0 !important;
+  padding: 0 6px 1px !important;
+}
+html body .tag-box {
+  color: var(--tx) !important;
+  font-size: 11.5px !important;
+  line-height: 1.7;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+html body .tag-box img { vertical-align: -2px; }
 
 html body .topic {
   background: var(--sf);
@@ -2013,6 +2114,9 @@ html body .diff-notifier {
 
   .cfm-bar { padding-left: 20px; padding-right: 20px; }
   .cfm-bar-title { font-size: 20px; padding-left: 14px; }
+  .cfm-bar-logo { margin-left: 6px; }
+  .cfm-bar-logo img { height: 18px; }
+  html body textarea.cfm-src { min-height: 260px; }
   .cfm-fab { display: none; }
   #cfmMenuBtn { display: none; }        /* 左栏常驻，汉堡键没有意义了 */
 
@@ -2067,6 +2171,21 @@ html body .diff-notifier {
   }
   #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc > summary::after { display: none; }
   #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc > .cfm-acc-body { padding: 10px 14px 12px; }
+
+  /* 右栏字号统一：官方侧栏里混着 1rem / 1.1rem / 1.2rem 内联字号（标签胶囊 19px、
+     「No tag edit access」17.6px…），一列看下来忽大忽小。这里只留三档：
+     正文 13px、次要 11.5px、标题 11px（summary 已经固定）。 */
+  #body.cfm-cols > .cfm-sidebar-wrap { font-size: 13px; line-height: 1.7; color: var(--tx2); }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body * { font-size: 13px !important; line-height: 1.7; }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body .notice,
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body small,
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body .tag-box,
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body td,
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body th { font-size: 11.5px !important; }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body a { color: var(--ac); }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body ul,
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body ol { margin: 0; padding-left: 1.2em; }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc-body li { margin: 2px 0; }
 
   /* ── 左栏：常驻导航（同样平铺，不吸顶、不内滚） ──────────── */
   .cfm-rail {
