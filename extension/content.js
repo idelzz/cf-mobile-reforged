@@ -32,8 +32,8 @@
 // [油猴头部]  @name         Codeforces Mobile · Reforged (CF 移动端重构)
 // [油猴头部]  @name:zh-CN   Codeforces 移动端 · 重构版
 // [油猴头部]  @namespace    https://github.com/idelzz/cf-mobile-reforged
-// [油猴头部]  @version      2.5.0
-// [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘，桌面端左中右三栏。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
+// [油猴头部]  @version      2.6.0
+// [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选），桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // [油猴头部]  @author       CFM
 // [油猴头部]  @match        https://codeforces.com/*
 // [油猴头部]  @match        https://www.codeforces.com/*
@@ -1524,68 +1524,151 @@
 
   /* ---- 8.4a 把官方那两张图整块摘掉 -------------------------------------- */
 
-  // 标题文案命中这些词的侧栏盒 / roundbox，基本就是官方图表（rating 折线、贡献热力图）
-  const CHART_CAPTION_RE = /(rating\s*(graph|change)|contest\s*rating|contribution|activity|heat-?map|calendar|graph)/i;
+  /* 上一版为什么漏？
+     1. 旧判定里 `box.querySelector('form, input, textarea, select')` 一票否决 ——
+        官方贡献图自带「choose year」的年头下拉，于是整块永远判不出来；
+     2. 只扫 #pageContent 的直接子节点，图要是被包了一层壳就逃掉了；
+     3. 只给 8 次补扫机会，图在 load 之后才注入时就再也不管了。
+     现在改成：按「图的画法」认图（canvas / 稠密 svg / 年头下拉 / 几百个底色块 / 标题），
+     最内层优先删，再把只剩标题的空壳一起清掉。 */
 
-  function looksLikeChartBlock(box) {
-    if (!box || box.nodeType !== 1 || box.tagName !== 'DIV') return false;
-    if (box.matches('.userbox, .second-level-menu, .cfm-prof-card, .cfm-prof-stats')) return false;
-    if (box.closest('.cfm-prof-card, .cfm-prof-stats, .cfm-sidebar-wrap')) return false;
-    if (box.querySelector('form, input, textarea, select')) return false;
-    if (box.querySelector('canvas')) return true;
-    if (box.querySelector('svg') && box.querySelectorAll('svg *').length > 12) return true;
-    // 几百个内联背景色的小方块 / td —— 各个版本的热力图都是这么画的
-    const cells = box.querySelectorAll('[style*="background"], .day, .cell, td[class*="cell"]');
-    if (cells.length > 40) return true;
-    const cap = box.querySelector('.caption, .titled, h3');
-    const capTxt = cap ? cap.textContent.replace(/\s+/g, ' ').trim() : '';
-    if (capTxt) {
-      // 「贡献 / 热力图 / 日历」这种标题只可能是官方图，不用再看内容
-      if (/contribution|heat-?map|calendar|activity/i.test(capTxt)) return true;
-      if (/rating|graph/i.test(capTxt) && !box.querySelector('a[href*="/contest/"]')) return true;
-    }
-    return false;
+  const YEAR_OPT_RE = /^(19|20)\d{2}$|^(all|last)\b|year/i;
+  const OWN_SEL = '.cfm-prof-card,.cfm-prof-stats,.cfm-prof-hero,.cfm-rail,.cfm-sidebar-wrap,' +
+    '.cfm-drawer,.cfm-bar,.cfm-sheet,#cfmRail,.cfm-hscroll,.cfm-hrt-tip';
+
+  // 官方侧栏里的东西哪怕被我们包了一层，也还是「官方内容」，不能当成自己的 UI 放过
+  function isOwnUI(el) {
+    if (!el || !el.closest) return false;
+    if (el.closest('#sidebar')) return false;
+    return !!el.closest(OWN_SEL);
   }
 
-  /** 官方图在 #pageContent 里是独立的直接子 div（userbox 后面那两块）。
-   *  旧版只是给它们打 data-cfm-legacy 隐藏，roundbox 的标题壳却会留下来，
-   *  用户看到的就是「没删干净」。这里直接 remove，DOM 也干净。 */
+  function depthOf(el) {
+    let d = 0;
+    let n = el;
+    while ((n = n.parentElement)) d += 1;
+    return d;
+  }
+
+  /** 这一块里有没有「官方图表」的特征，返回命中的特征名（空串 = 不是图） */
+  function chartKindIn(box) {
+    if (!box || box.nodeType !== 1) return '';
+    if (isOwnUI(box)) return '';
+    // 包着我们自己卡片的壳别碰：里面的 .cfm-heat 会被下面的色块计数误判
+    if (box.querySelector('[data-cfm-own]')) return '';
+    if (box.querySelector('canvas')) return 'canvas';
+
+    const svg = box.querySelector('svg');
+    if (svg && svg.querySelectorAll('*').length > 12) return 'svg';
+
+    // 「choose year」——官方热力图独有的年头下拉，比数方块可靠得多
+    const sel = box.querySelector('select');
+    if (sel) {
+      const years = Array.prototype.filter.call(sel.options || [], (o) =>
+        YEAR_OPT_RE.test((o.textContent || '').trim()));
+      if (years.length >= 2) return 'year-select';
+    }
+
+    // 各个版本的热力图都是画成一堆小方块：内联底色 / .day / .cell / 日历格
+    // （再加一条「几乎没字」的条件，免得把带斑马纹的正文表格当成热力图端走）
+    const cells = box.querySelectorAll(
+      '[style*="background"],.day,.cell,td[class*="cell"],[class*="calendar"],[class*="heat"]');
+    if (cells.length > 40 && (box.textContent || '').replace(/\s+/g, '').length < 120) return 'cells';
+
+    const cap = box.querySelector('.caption,.titled,h3,h2');
+    const txt = cap ? cap.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (txt) {
+      if (/contribution|heat-?map|calendar|activity/i.test(txt)) return 'caption';
+      if (/rating|graph/i.test(txt) && !box.querySelector('a[href*="/contest/"]')) return 'caption';
+    }
+    return '';
+  }
+
+  /** 图被摘走之后，CF 那个「只剩一个标题」的 roundbox 空壳 */
+  function isGhostBlock(box) {
+    if (!box || box.nodeType !== 1) return false;
+    if (box.matches('#pageContent,#sidebar,.userbox,.second-level-menu,.content-with-sidebar')) return false;
+    if (isOwnUI(box)) return false;
+    if (box.querySelector('img,canvas,svg,a,input,button,textarea,table,li,pre,code,iframe')) return false;
+    return (box.textContent || '').replace(/\s+/g, '').length <= 40;
+  }
+
+  function legacyRoots() {
+    const out = [];
+    ['#pageContent', '#sidebar', '.content-with-sidebar'].forEach((s) => {
+      const el = $(s);
+      if (el && out.indexOf(el) < 0) out.push(el);
+    });
+    return out;
+  }
+
+  /** 重活：删图。只有个人页才有官方图表，其他页面直接不碰（比赛页的 rating 变化图是有用的） */
   function stripLegacyCharts() {
-    const pc = $('#pageContent');
-    if (!pc) return 0;
+    if (!profilePageHandle()) return 0;
+    const roots = legacyRoots();
+    if (!roots.length) return 0;
+
     let n = 0;
-    Array.prototype.slice.call(pc.children).forEach((box) => {
-      if (!looksLikeChartBlock(box)) return;
+    const cands = [];
+    roots.forEach((root) => {
+      Array.prototype.forEach.call(root.children, (b) => cands.push(b));
+      $$('.roundbox, .titled, table', root).forEach((b) => cands.push(b));
+    });
+
+    // 最内层优先：先摘真正的图块，外层才不会连带把正文一起端走
+    cands.sort((a, b) => depthOf(b) - depthOf(a));
+    const seen = new Set();
+    cands.forEach((box) => {
+      if (seen.has(box) || !document.contains(box)) return;
+      seen.add(box);
+      if (box.matches('.userbox,.info,.second-level-menu')) return;
+      if (!chartKindIn(box)) return;
       box.remove();
       n += 1;
     });
-    // 有的版本把图塞在更深的 .roundbox 里，按标题再补一刀
-    $$('#pageContent .roundbox', pc).forEach((box) => {
-      if (!document.contains(box) || box.closest('.cfm-prof-card')) return;
-      const cap = box.querySelector('.caption');
-      if (cap && /contribution|heat-?map|calendar/i.test(cap.textContent)) { box.remove(); n += 1; }
-    });
-    // canvas 在个人页只有一种用途：画图（万一挂在我们没预料到的壳里）
-    $$('canvas', pc).forEach((c) => {
-      if (c.closest('.cfm-prof-card')) return;
-      const host = c.closest('div');
-      (host || c).remove();
-      n += 1;
+
+    // 空壳补刀：删完之后只剩「Contribution」一行字的 roundbox
+    roots.forEach((root) => {
+      Array.prototype.slice.call(root.children).forEach((box) => {
+        if (!document.contains(box) || !isGhostBlock(box)) return;
+        box.remove();
+        n += 1;
+      });
     });
     return n;
   }
 
-  // 图是页面后期注入的，光靠一次扫描拦不住；但也不能无限扫 ——
-  // 每次全量扫描都要读 layout（getBoundingClientRect），很贵。
-  let lastStrip = 0;
-  let stripPasses = 0;
-  function sweepLegacyCharts() {
-    if (stripPasses >= 8) return;
-    if (Date.now() - lastStrip < 1500) return;
-    lastStrip = Date.now();
-    stripPasses += 1;
-    stripLegacyCharts();
+  /** 廉价预检：没有图元就不用跑全量判定（观察器每次攒批都会调一次） */
+  function legacyProbe() {
+    const roots = legacyRoots();
+    for (const root of roots) {
+      const hits = root.querySelectorAll('canvas,svg,select');
+      for (const el of hits) if (!isOwnUI(el)) return true;
+      let c = 0;
+      const tinted = root.querySelectorAll('[style*="background"],[class*="calendar"],[class*="heat"]');
+      for (const el of tinted) { if (!isOwnUI(el) && ++c > 40) return true; }
+    }
+    return false;
   }
+
+  // 图是页面后期注入的，一次扫描拦不住；但也不能无限扫 —— 1.2s 一次 + 廉价预检足够
+  let lastStrip = 0;
+  function sweepLegacyCharts() {
+    if (!profilePageHandle()) return 0;
+    const now = Date.now();
+    if (now - lastStrip < 1200) return 0;
+    lastStrip = now;
+    if (!legacyProbe()) return 0;
+    return stripLegacyCharts();
+  }
+
+  // 排查用：控制台里 cfmClean() 可以手动再清一次，返回删掉的块数
+  try {
+    window.cfmClean = () => {
+      lastStrip = 0;
+      return stripLegacyCharts();
+    };
+  } catch (e) { /* ignore */ }
 
   /* ---- 8.4b 数字：优先 API，读不到就退回去解析 .info --------------------- */
 

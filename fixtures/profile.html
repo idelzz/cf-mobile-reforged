@@ -58,37 +58,46 @@
       </div>
     </div>
 
-    <!-- 官方贡献热力图（旧版）：既没有 chart 类名，也不是 canvas / svg，
-         只有一堆内联背景色的方块 —— 只能靠「密度 + 标题」认出来 -->
-    <div class="roundbox">
-      <div class="caption titled">Contribution</div>
-      <div class="persgraph">
-        <div style="display:flex;gap:2px">
-          <i style="width:10px;height:10px;background:#ebedf0"></i><i style="width:10px;height:10px;background:#9be9a8"></i><i style="width:10px;height:10px;background:#40c463"></i>
-          <i style="width:10px;height:10px;background:#30a14e"></i><i style="width:10px;height:10px;background:#216e39"></i><i style="width:10px;height:10px;background:#ebedf0"></i>
-        </div>
-        <div class="cal-grid">
-          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
-          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
-          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
-          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
-          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
-          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
-          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
-          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
-          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
-          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
-          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
-          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
-          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
-          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
-          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
-          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
-          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
-          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
-          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
-          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
-          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+    <!-- 官方贡献热力图（真实结构）：外面还套了一层壳，而且自带 choose year 的
+         年头下拉（<form><select>）。上一版判定里「有 select 就跳过」正是漏删的原因 -->
+    <div class="persgraph-wrap" style="margin-top: 2em">
+      <div class="roundbox">
+        <div class="caption titled">Contribution</div>
+        <div class="persgraph">
+          <form method="get" action="/profile/tourist">
+            <select name="year">
+              <option value="2026" selected="">2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+            </select>
+          </form>
+          <div style="display:flex;gap:2px">
+            <i style="width:10px;height:10px;background:#ebedf0"></i><i style="width:10px;height:10px;background:#9be9a8"></i><i style="width:10px;height:10px;background:#40c463"></i>
+            <i style="width:10px;height:10px;background:#30a14e"></i><i style="width:10px;height:10px;background:#216e39"></i><i style="width:10px;height:10px;background:#ebedf0"></i>
+          </div>
+          <div class="cal-grid">
+            <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+            <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+            <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+            <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+            <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+            <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+            <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+            <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+            <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+            <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+            <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+            <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+            <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+            <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+            <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+            <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+            <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+            <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+            <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+            <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+            <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+          </div>
         </div>
       </div>
     </div>

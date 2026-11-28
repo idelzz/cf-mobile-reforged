@@ -180,6 +180,7 @@ async function main() {
     captions: Array.from(document.querySelectorAll('#pageContent .caption'))
       .map((n) => n.textContent.trim()).filter((t) => /rating|contribution/i.test(t)),
     bodyDivs: document.querySelectorAll('#pageContent > div').length,
+    divCls: Array.from(document.querySelectorAll('#pageContent > div')).map((d) => d.className || d.tagName),
     bell: !!document.querySelector('.side-bell'),
     header: !!document.getElementById('header'),
     footer: !!document.getElementById('footer'),
@@ -317,6 +318,10 @@ async function main() {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(ROOT, 'preview', '26-个人页深色.png') });
+  // 深色下的难度热力图得单独看一眼（浅配色是这次的重点）
+  await page.locator('.cfm-prof-rateheat').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(ROOT, 'preview', '29-难度热力图-深色.png') });
   out.dark = await page.evaluate(() => {
     const sub = document.querySelector('.cfm-prof-heat .cfm-heat-c.lv4');
     const rate = Array.from(document.querySelectorAll('.cfm-prof-rateheat .cfm-heat-c[data-n]'))
@@ -364,6 +369,24 @@ async function main() {
       rail: rect(rail),
       pc: rect(pc),
       wrap: rect(wrap),
+      /* 三栏平铺：两列都不能有自己的滚动条 */
+      railBox: rail ? {
+        pos: getComputedStyle(rail).position,
+        oy: getComputedStyle(rail).overflowY,
+        h: rail.clientHeight,
+        sh: rail.scrollHeight
+      } : null,
+      wrapBox: wrap ? {
+        pos: getComputedStyle(wrap).position,
+        oy: getComputedStyle(wrap).overflowY,
+        h: wrap.clientHeight,
+        sh: wrap.scrollHeight
+      } : null,
+      pageScroll: {
+        h: document.documentElement.scrollHeight,
+        iw: window.innerWidth,
+        ih: window.innerHeight
+      },
       railVisible: rail ? getComputedStyle(rail).display !== 'none' : false,
       menuBtn: getComputedStyle(document.getElementById('cfmMenuBtn')).display,
       accOpen: Array.from(document.querySelectorAll('.cfm-sidebar-wrap > .cfm-acc'))

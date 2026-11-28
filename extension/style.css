@@ -49,6 +49,16 @@
   --rk-orange: #ff8c00;
   --rk-red: #e02a1e;
 
+  /* 热力图格子用的「褪色版」段位色：同一色相、明度高一截。
+     原来的 #008000 / #aa00aa 铺满一格是色块墙，看久了很脏 */
+  --rks-gray: #b9c0ca;
+  --rks-green: #82c79a;
+  --rks-cyan: #6cc6c6;
+  --rks-blue: #97b2e2;
+  --rks-violet: #cba1d9;
+  --rks-orange: #f3b876;
+  --rks-red: #e2948b;
+
   color-scheme: light;
 }
 
@@ -88,6 +98,15 @@ html[data-cfm-scheme="dark"] {
   --rk-violet: #c77dff;
   --rk-orange: #ffa726;
   --rk-red: #ff6b60;
+
+  /* 深色下「浅」= 降饱和 + 抬明度，别让格子变成一片发光点 */
+  --rks-gray: #6f757c;
+  --rks-green: #579c6a;
+  --rks-cyan: #529d9b;
+  --rks-blue: #627fb5;
+  --rks-violet: #9765aa;
+  --rks-orange: #c2924f;
+  --rks-red: #b9675f;
 
   color-scheme: dark;
 }
@@ -1787,14 +1806,22 @@ html body .cfm-year {
 .cfm-heat--rating { position: relative; }
 .cfm-heat--rating .cfm-heat-c { background: var(--heat0); }
 .cfm-heat--rating .cfm-heat-c.out { background: transparent; }
-.cfm-heat--rating .cfm-heat-c.rk-gray { background: var(--rk-gray); }
-.cfm-heat--rating .cfm-heat-c.rk-green { background: var(--rk-green); }
-.cfm-heat--rating .cfm-heat-c.rk-cyan { background: var(--rk-cyan); }
-.cfm-heat--rating .cfm-heat-c.rk-blue { background: var(--rk-blue); }
-.cfm-heat--rating .cfm-heat-c.rk-violet { background: var(--rk-violet); }
-.cfm-heat--rating .cfm-heat-c.rk-orange { background: var(--rk-orange); }
-.cfm-heat--rating .cfm-heat-c.rk-red { background: var(--rk-red); }
+.cfm-heat--rating .cfm-heat-c.rk-gray { background: var(--rks-gray); }
+.cfm-heat--rating .cfm-heat-c.rk-green { background: var(--rks-green); }
+.cfm-heat--rating .cfm-heat-c.rk-cyan { background: var(--rks-cyan); }
+.cfm-heat--rating .cfm-heat-c.rk-blue { background: var(--rks-blue); }
+.cfm-heat--rating .cfm-heat-c.rk-violet { background: var(--rks-violet); }
+.cfm-heat--rating .cfm-heat-c.rk-orange { background: var(--rks-orange); }
+.cfm-heat--rating .cfm-heat-c.rk-red { background: var(--rks-red); }
 .cfm-heat--rating .cfm-heat-c { cursor: pointer; }
+/* 图例的圆点跟着格子走同一套颜色（原来漏了规则，全都掉回 heat0 的浅灰） */
+.cfm-heat-legend i.rk-gray { background: var(--rks-gray); }
+.cfm-heat-legend i.rk-green { background: var(--rks-green); }
+.cfm-heat-legend i.rk-cyan { background: var(--rks-cyan); }
+.cfm-heat-legend i.rk-blue { background: var(--rks-blue); }
+.cfm-heat-legend i.rk-violet { background: var(--rks-violet); }
+.cfm-heat-legend i.rk-orange { background: var(--rks-orange); }
+.cfm-heat-legend i.rk-red { background: var(--rks-red); }
 
 /* 悬浮窗：一天过掉的题目 */
 .cfm-hrt-tip {
@@ -1819,15 +1846,15 @@ html body .cfm-year {
 }
 .cfm-hrt-tip li i {
   flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%;
-  background: var(--rk-gray); transform: translateY(-1px);
+  background: var(--rks-gray); transform: translateY(-1px);
 }
-.cfm-hrt-tip li i.rk-gray { background: var(--rk-gray); }
-.cfm-hrt-tip li i.rk-green { background: var(--rk-green); }
-.cfm-hrt-tip li i.rk-cyan { background: var(--rk-cyan); }
-.cfm-hrt-tip li i.rk-blue { background: var(--rk-blue); }
-.cfm-hrt-tip li i.rk-violet { background: var(--rk-violet); }
-.cfm-hrt-tip li i.rk-orange { background: var(--rk-orange); }
-.cfm-hrt-tip li i.rk-red { background: var(--rk-red); }
+.cfm-hrt-tip li i.rk-gray { background: var(--rks-gray); }
+.cfm-hrt-tip li i.rk-green { background: var(--rks-green); }
+.cfm-hrt-tip li i.rk-cyan { background: var(--rks-cyan); }
+.cfm-hrt-tip li i.rk-blue { background: var(--rks-blue); }
+.cfm-hrt-tip li i.rk-violet { background: var(--rks-violet); }
+.cfm-hrt-tip li i.rk-orange { background: var(--rks-orange); }
+.cfm-hrt-tip li i.rk-red { background: var(--rks-red); }
 .cfm-hrt-tip li a {
   color: var(--tx) !important; text-decoration: none !important;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -1981,6 +2008,8 @@ html body .diff-notifier {
 @media (min-width: 1000px) {
   html body { font-size: 15.5px; }
   html body.cfm-font-lg { font-size: 16.5px; }
+  /* 整页一条滚动条：预留槽位，滚动条出现时三栏不会横向抖一下 */
+  html { scrollbar-gutter: stable; }
 
   .cfm-bar { padding-left: 20px; padding-right: 20px; }
   .cfm-bar-title { font-size: 20px; padding-left: 14px; }
@@ -2019,14 +2048,13 @@ html body .diff-notifier {
   #body.cfm-cols > #pageContent { grid-area: main; min-width: 0; }
   #body.cfm-cols > .cfm-rail { grid-area: nav; }
   #body.cfm-cols > .cfm-sidebar-wrap { grid-area: rail; }
-  /* 侧栏在栅格里是独立列，粘性定位改到这一列上 */
+  /* 三栏平铺：两列都不做粘性/独立滚动，整页只用浏览器那一条大滚动条。
+     （原来给了 max-height + overflow-y:auto，鼠标停在侧栏上滚不动正文，很割裂） */
   #body.cfm-cols > .cfm-sidebar-wrap {
     margin: 0;
-    position: sticky;
-    top: calc(var(--bar) + 16px);
-    max-height: calc(100vh - var(--bar) - 32px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    position: static;
+    max-height: none;
+    overflow: visible;
   }
   /* 官方侧栏折叠块在桌面上默认展开，标题当 caption 用 */
   #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc { margin-bottom: 12px; }
@@ -2040,12 +2068,9 @@ html body .diff-notifier {
   #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc > summary::after { display: none; }
   #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc > .cfm-acc-body { padding: 10px 14px 12px; }
 
-  /* ── 左栏：常驻导航 ─────────────────────────────────────── */
+  /* ── 左栏：常驻导航（同样平铺，不吸顶、不内滚） ──────────── */
   .cfm-rail {
     display: flex; flex-direction: column;
-    position: sticky; top: calc(var(--bar) + 16px);
-    max-height: calc(100vh - var(--bar) - 32px);
-    overflow-y: auto; overscroll-behavior: contain;
     background: var(--sf);
     border: 1px solid var(--ln);
   }

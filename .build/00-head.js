@@ -2,8 +2,8 @@
 // @name         Codeforces Mobile · Reforged (CF 移动端重构)
 // @name:zh-CN   Codeforces 移动端 · 重构版
 // @namespace    https://github.com/idelzz/cf-mobile-reforged
-// @version      2.5.0
-// @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘，桌面端左中右三栏。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
+// @version      2.6.0
+// @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选），桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // @author       CFM
 // @match        https://codeforces.com/*
 // @match        https://www.codeforces.com/*
