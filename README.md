@@ -1,10 +1,10 @@
 # Codeforces Mobile · Reforged
 
-**把 Codeforces 的移动端从零重画一遍。** 油猴脚本 + 浏览器扩展，同一份源码，当前版本 **v3.3.2**。
+**把 Codeforces 的移动端从零重画一遍。** 油猴脚本 + 浏览器扩展，同一份源码，当前版本 **v3.3.3**。
 
 [安装](#安装) · [特性](#特性) · [截图](#截图) · [开发](#开发) · [更新日志](#更新日志)
 
-[Greasy Fork](https://greasyfork.org/scripts/607920) · [GitHub Release v3.3.2](https://github.com/idelzz/cf-mobile-reforged/releases/tag/v3.3.2) · [油猴直装](https://raw.githubusercontent.com/idelzz/cf-mobile-reforged/main/cf-mobile-reforged.user.js) · [扩展 zip](https://github.com/idelzz/cf-mobile-reforged/releases/download/v3.3.2/cf-mobile-reforged-extension.zip)
+[Greasy Fork](https://greasyfork.org/scripts/607920) · [GitHub Release v3.3.2](https://github.com/idelzz/cf-mobile-reforged/releases/tag/v3.3.3) · [油猴直装](https://raw.githubusercontent.com/idelzz/cf-mobile-reforged/main/cf-mobile-reforged.user.js) · [扩展 zip](https://github.com/idelzz/cf-mobile-reforged/releases/download/v3.3.3/cf-mobile-reforged-extension.zip)
 
 ![Codeforces Mobile · Reforged 截图总览](preview/banner.png)
 
@@ -142,8 +142,9 @@ node test-extension.mjs    # Edge 无头加载真扩展
 
 ## 更新日志
 
+- **v3.3.3**：补充 `@license MIT`，让 Greasy Fork 更新版本时能通过许可证校验（功能同 v3.3.2）。
 - **v3.3.2**：修复 status 页面查看代码时测试详情模板的 `Time: ? ms / Input ? / 复制` 占位块直接露出；不再提前增强 CF 的隐藏测试模板与克隆体，避免重复复制按钮。
-- **v3.3.1**：show unofficial 改为顶层原生 POST + 刷新后对账重试；修复隐藏 iframe 无法取消勾选、失败也刷新、302 回主页后不恢复的问题。已发布到 [Greasy Fork](https://greasyfork.org/scripts/607920) 与 [GitHub Releases](https://github.com/idelzz/cf-mobile-reforged/releases/tag/v3.3.2)。
+- **v3.3.1**：show unofficial 改为顶层原生 POST + 刷新后对账重试；修复隐藏 iframe 无法取消勾选、失败也刷新、302 回主页后不恢复的问题。已发布到 [Greasy Fork](https://greasyfork.org/scripts/607920) 与 [GitHub Releases](https://github.com/idelzz/cf-mobile-reforged/releases/tag/v3.3.3)。
 - **v3.3.0**：Cloudflare 挑战页不再被接管；题库题号字段修正；Turnstile 提交改为带入官方页；提交页不再搬 DOM、不再重载 Turnstile；Ace / CodeMirror 同步修复。
 - **v3.2.0**：CF 表单提交改 fetch 接管（已被 v3.3 替代）、csrf 自愈、通知空占位清理。
 - 更早版本见 [Releases](https://github.com/idelzz/cf-mobile-reforged/releases)。
