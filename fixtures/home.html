@@ -1,0 +1,2964 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html lang="en">
+<head>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-743380-5"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'UA-743380-5');
+        </script>
+
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta name="X-Csrf-Token" content="dd0028b98cb930774938cf04155eb19a"/>
+    <meta id="viewport" name="viewport" content="width=device-width, initial-scale=0.01"/>
+    <meta name="robots" content="noai">
+    <meta name="robots" content="noimageai">
+
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery-1.8.3.js"></script>
+    <script type="application/javascript">
+        window.locale = "en";
+        window.standaloneContest = false;
+        function adjustViewport() {
+            var screenWidthPx = Math.min($(window).width(), window.screen.width);
+            var siteWidthPx = 900; // min width of site
+            var ratio = Math.min(screenWidthPx / siteWidthPx, 1.0);
+            var viewport = "width=device-width, initial-scale=" + ratio;
+            $('#viewport').attr('content', viewport);
+            var style = $('<style>html * { max-height: 1000000px; }</style>');
+            $('html > head').append(style);
+        }
+
+        if ( /Android|webOS|iPhone|iPad|iPod|BlackBerry/i.test(navigator.userAgent) ) {
+            adjustViewport();
+        }
+
+        /* Protection against trailing dot in domain. */
+        let hostLength = window.location.host.length;
+        if (hostLength > 1 && window.location.host[hostLength - 1] === '.') {
+            window.location = window.location.protocol + "//" + window.location.host.substring(0, hostLength - 1);
+        }
+    </script>
+
+    <meta http-equiv="pragma" content="no-cache">
+    <meta http-equiv="expires" content="-1">
+    <meta http-equiv="profileName" content="k1">
+    <meta name="google-site-verification" content="OTd2dN5x4nS4OPknPI9JFg36fKxjqY0i1PSfFPv_J90"/>
+    <meta property="fb:admins" content="100001352546622" />
+    <meta property="og:image" content="https://codeforces.com/codeforces.org/s/26451/images/codeforces-telegram-square-1024x1024.png" />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1024" />
+        <meta property="og:image:height" content="1024" />
+        <meta property="og:image:alt" content="Codeforces" />
+    <link rel="image_src" href="https://codeforces.com/codeforces.org/s/26451/images/codeforces-telegram-square-1024x1024.png" />
+    <meta property="og:title" content="Codeforces"/>
+    <meta property="og:description" content=""/>
+    
+    <meta property="og:site_name" content="Codeforces"/>
+    
+    
+    
+    
+    
+    
+    <meta name="utc_offset" content="+03:00"/>
+    <meta name="verify-reformal" content="f56f99fd7e087fb6ccb48ef2" />
+    <title>Codeforces</title>
+        <meta name="description" content="Codeforces. Programming competitions and contests, programming community" />
+        <meta name="keywords" content="programming algorithm contest competition informatics olympiads c++ java graphs vkcup" />
+    <meta name="robots" content="index, follow" />
+
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/font-awesome.min.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/line-awesome.min.css" type="text/css" charset="utf-8" />
+
+        <link rel="preconnect" href="https://challenges.cloudflare.com">
+        <link rel="dns-prefetch" href="https://challenges.cloudflare.com">
+        <style type="text/css">@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:400;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/cyrillic/400/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:400;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/latin/400/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:400;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/latin-ext/400/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:400;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/cyrillic-ext/400/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:700;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/cyrillic-ext/700/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:700;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/cyrillic/700/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:700;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/latin/700/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:700;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/latin-ext/700/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}</style>
+        <style type="text/css">@font-face {font-family:'Cuprum';font-style:normal;font-weight:400;src:url(/cf-fonts/s/cuprum/5.2.8/cyrillic/400/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'Cuprum';font-style:normal;font-weight:400;src:url(/cf-fonts/s/cuprum/5.2.8/cyrillic-ext/400/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Cuprum';font-style:normal;font-weight:400;src:url(/cf-fonts/s/cuprum/5.2.8/latin/400/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Cuprum';font-style:normal;font-weight:400;src:url(/cf-fonts/s/cuprum/5.2.8/latin-ext/400/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'Cuprum';font-style:normal;font-weight:400;src:url(/cf-fonts/s/cuprum/5.2.8/vietnamese/400/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}</style>
+
+
+    <link rel="apple-touch-icon" sizes="57x57" href="//codeforces.com/codeforces.org/s/26451/apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="//codeforces.com/codeforces.org/s/26451/apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="//codeforces.com/codeforces.org/s/26451/apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="//codeforces.com/codeforces.org/s/26451/apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="//codeforces.com/codeforces.org/s/26451/apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="//codeforces.com/codeforces.org/s/26451/apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="//codeforces.com/codeforces.org/s/26451/apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="//codeforces.com/codeforces.org/s/26451/apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="//codeforces.com/codeforces.org/s/26451/apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192"  href="//codeforces.com/codeforces.org/s/26451/android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="//codeforces.com/codeforces.org/s/26451/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="//codeforces.com/codeforces.org/s/26451/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="//codeforces.com/codeforces.org/s/26451/favicon-16x16.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="//codeforces.com/codeforces.org/s/26451/ms-icon-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+
+    <!--CombineResourcesFilter-->
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/prettify.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/clear.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/style.css" type="text/css" charset="utf-8" />
+        <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/mobile.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/ttypography.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/problem-statement.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/second-level-menu.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/roundbox.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/datatable.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/table-form.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/topic.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/jquery.jgrowl.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/facebox.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/jquery.wysiwyg.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/jquery.autocomplete.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/codeforces.datepick.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/colorbox.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/jquery.drafts.css" type="text/css" charset="utf-8" />
+        <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/community.css" type="text/css" charset="utf-8" />
+
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      tex2jax: {inlineMath: [['$$$','$$$']], displayMath: [['$$$$$$','$$$$$$']]}
+    });
+    MathJax.Hub.Register.StartupHook("End", function () {
+        Codeforces.runMathJaxListeners();
+    });
+    </script>
+    <script type="text/javascript" async
+            src="https://codeforces.com/mathjax.codeforces.org/MathJax.js?config=TeX-AMS_HTML-full"
+    >
+    </script>
+    <!-- /MathJax -->
+
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/prettify/prettify.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/moment-with-locales.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/pushstream.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.easing.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.lavalamp.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.jgrowl.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.swipe.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.hotkeys.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/facebox.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.wysiwyg.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/controls/wysiwyg.colorpicker.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/controls/wysiwyg.table.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/controls/wysiwyg.image.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/controls/wysiwyg.link.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.autocomplete.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.datepick.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.ie6blocker.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.colorbox-min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.ba-bbq.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.drafts.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/clipboard.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/autosize.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/sjcl.js"></script>
+    <script type="text/javascript" src="/scripts/0a5bc203759af317e8c7ee8b0451e8b1/en/codeforces-options.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/codeforces.js?v=20160131"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/EventCatcher.js?v=20160131"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/preparedVerdictFormats-en.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/confetti.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/purify.min.js"></script>
+    <!--/CombineResourcesFilter-->
+
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/markitup/skins/markitup/style.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/markitup/sets/markdown/style.css" type="text/css" charset="utf-8" />
+
+
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/markitup/jquery.markitup.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/markitup/sets/markdown/set.js"></script>
+
+    <!--[if IE]>
+    <style>
+        #sidebar {
+            padding-left: 1em;
+            margin: 1em 1em 1em 0;
+        }
+    </style>
+    <![endif]-->
+
+
+
+
+</head>
+<body class=" "><span style='display:none;' class='csrf-token' data-csrf='dd0028b98cb930774938cf04155eb19a'>&nbsp;</span>
+
+<!-- .notificationTextCleaner used in Codeforces.showAnnouncements() -->
+<div class="notificationTextCleaner" style="font-size: 0"></div>
+<div class="button-up" style="display: none; opacity: 0.7; width: 50px; height:100%; position: fixed; left: 0; top: 0; cursor: pointer; text-align: center; line-height: 35px; color: #d3dbe4; font-weight: bold; font-size: 3.0rem;"><i class="icon-circle-arrow-up"></i></div>
+<div class="verdictPrototypeDiv" style="display: none;"></div>
+
+<!-- Codeforces JavaScripts. -->
+<script type="text/javascript">
+    String.prototype.hashCode = function() {
+        var hash = 0, i, chr;
+        if (this.length === 0) return hash;
+        for (i = 0; i < this.length; i++) {
+            chr   = this.charCodeAt(i);
+            hash  = ((hash << 5) - hash) + chr;
+            hash |= 0; // Convert to 32bit integer
+        }
+        return hash;
+    };
+
+    var queryMobile = Codeforces.queryString.mobile;
+    if (queryMobile === "true" || queryMobile === "false") {
+        Codeforces.putToStorage("useMobile", queryMobile === "true");
+    } else {
+        var useMobile = Codeforces.getFromStorage("useMobile");
+        if (useMobile === true || useMobile === false) {
+            if (useMobile != true) {
+                Codeforces.redirect(Codeforces.updateUrlParameter(document.location.href, "mobile", useMobile));
+            }
+        }
+    }
+</script>
+
+<script type="text/javascript">
+    if (window.parent.frames.length > 0) {
+        window.stop();
+    }
+</script>
+
+
+
+
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+    (function () {
+        jQuery.expr[':'].containsCI = function(elem, index, match) {
+            return !match || !match.length || match.length < 4 || !match[3] || (
+                    elem.textContent || elem.innerText || jQuery(elem).text() || ''
+            ).toLowerCase().indexOf(match[3].toLowerCase()) >= 0;
+        }
+    }(jQuery));
+
+    $.ajaxPrefilter(function(options, originalOptions, xhr) {
+        var csrf = Codeforces.getCsrfToken();
+
+        if (csrf) {
+            var data = originalOptions.data;
+            if (originalOptions.data !== undefined) {
+                if (Object.prototype.toString.call(originalOptions.data) === '[object String]') {
+                    data = $.deparam(originalOptions.data);
+                }
+            } else {
+                data = {};
+            }
+            options.data = $.param($.extend(data, { csrf_token: csrf }));
+        }
+    });
+
+    window.getCodeforcesServerTime = function(callback) {
+        $.post("/data/time", {}, callback, "json");
+    }
+
+    window.updateTypography = function () {
+        $("div.ttypography code").addClass("tt");
+        $("div.ttypography pre>code").addClass("prettyprint").removeClass("tt");
+        $("div.ttypography table").addClass("bordertable");
+        prettyPrint();
+    }
+
+    $.ajaxSetup({ scriptCharset: "utf-8" ,contentType: "application/x-www-form-urlencoded; charset=UTF-8", headers: {
+        'X-Csrf-Token': Codeforces.getCsrfToken()
+    }, beforeSend: function(jqXHR, settings) {
+        const url = new URL(settings.url, window.location.href);
+        const urlHref = url.href;
+        url.searchParams.set('rv', Math.random().toString(36).substr(2, 9)); // Generate a random value
+        settings.url = url.href;
+    }});
+
+    window.updateTypography();
+    Codeforces.signForms();
+    Codeforces.applyDatatableJs("Hold Ctrl+Alt and click to hide column. Also, you can drag&drop columns to reorder them.");
+
+    setTimeout(function() {
+        $(".second-level-menu-list").lavaLamp({
+            fx: "backout",
+            speed: 700
+        });
+    }, 100);
+
+
+    Codeforces.countdown();
+    $("a[rel='photobox']").colorbox();
+
+
+    function showAnnouncements(json) {
+        if (json.t === "a") {
+            setTimeout(function() {
+               Codeforces.showAnnouncements(json.d, "en");
+            }, Math.random() * 500);
+        }
+    }
+
+    function showEventCatcherUserMessage(json) {
+        if (json.t === "s") {
+            var points = json.d[5];
+            var passedTestCount = json.d[7];
+            var judgedTestCount = json.d[8];
+            var verdict = preparedVerdictFormats[json.d[12]];
+            var verdictPrototypeDiv = $(".verdictPrototypeDiv");
+            verdictPrototypeDiv.html(verdict);
+            if (judgedTestCount != null && judgedTestCount != undefined) {
+                verdictPrototypeDiv.find(".verdict-format-judged").text(judgedTestCount);
+            }
+            if (passedTestCount != null && passedTestCount != undefined) {
+                verdictPrototypeDiv.find(".verdict-format-passed").text(passedTestCount);
+            }
+            if (points != null && points != undefined) {
+                verdictPrototypeDiv.find(".verdict-format-points").text(points);
+            }
+            Codeforces.showMessage(verdictPrototypeDiv.text());
+        }
+    }
+
+    $(".clickable-title").each(function() {
+        var title = $(this).attr("data-title");
+        if (title) {
+            var tmp = document.createElement("DIV");
+            tmp.innerHTML = title;
+            $(this).attr("title", tmp.textContent || tmp.innerText || "");
+        }
+    });
+
+    $(".clickable-title").click(function() {
+        const title = $(this).attr("data-title");
+        const clazz = $(this).attr("data-clazz");
+        const props = {};
+        if (typeof (clazz) !== 'undefined') {
+            props['clazz'] = clazz;
+        }
+        if (title) {
+            Codeforces.alert(title, null, null, props);
+        } else {
+            Codeforces.alert($(this).attr("title"), null, null, props);
+        }
+    }).css("position", "relative").css("bottom", "3px");
+
+        Codeforces.showDelayedMessage();
+
+    Codeforces.reformatTimes();
+
+    //Codeforces.initializePubSub();
+    if (window.codeforcesOptions.subscribeServerUrl) {
+        window.eventCatcher = new EventCatcher(
+            window.codeforcesOptions.subscribeServerUrl,
+            [
+                Codeforces.getGlobalChannel(),
+                Codeforces.getUserChannel(),
+                Codeforces.getUserShowMessageChannel(),
+                Codeforces.getContestChannel(),
+                Codeforces.getParticipantChannel(),
+                Codeforces.getTalkChannel()
+            ]
+        );
+
+        if (Codeforces.getParticipantChannel()) {
+            window.eventCatcher.subscribe(Codeforces.getParticipantChannel(), function(json) {
+                showAnnouncements(json);
+            });
+        }
+
+        if (Codeforces.getContestChannel()) {
+            window.eventCatcher.subscribe(Codeforces.getContestChannel(), function(json) {
+                showAnnouncements(json);
+            });
+        }
+
+        if (Codeforces.getGlobalChannel()) {
+            window.eventCatcher.subscribe(Codeforces.getGlobalChannel(), function(json) {
+                showAnnouncements(json);
+            });
+        }
+
+        if (Codeforces.getUserChannel()) {
+            window.eventCatcher.subscribe(Codeforces.getUserChannel(), function(json) {
+                showAnnouncements(json);
+            });
+        }
+
+        if (Codeforces.getUserShowMessageChannel()) {
+            window.eventCatcher.subscribe(Codeforces.getUserShowMessageChannel(), function(json) {
+                showEventCatcherUserMessage(json);
+            });
+        }
+    }
+
+    Codeforces.setupContestTimes("/data/contests");
+    Codeforces.setupSpoilers();
+    Codeforces.setupTutorials("/data/problemTutorial");
+        });
+    </script>
+
+
+<style type="text/css">
+    .mobile-toolbar {
+        background-color: #eeeeef;
+        border-bottom: 1px solid #C6C7CC;
+        margin: 0 auto 10px auto;
+    }
+
+    .mobile-toolbar-internals {
+        width: 885px;
+        height: 100%;
+    }
+
+    .mobile-toolbar-menu {
+        float:left;
+    }
+
+    .mobile-toolbar-sidebar {
+        float:right;
+    }
+</style>
+<div class="mobile-toolbar">
+    <div class="mobile-toolbar-internals">
+        <img src="//codeforces.com/codeforces.org/s/26451/images/icons/icon-bars.png" class="mobile-toolbar-menu"/>
+        <img src="//codeforces.com/codeforces.org/s/26451/images/icons/icons-ellipsis-v.png" class="mobile-toolbar-sidebar"/>
+    </div>
+</div>
+<div id="body">
+        
+
+<div class="side-bell" style="visibility: hidden; display: none; opacity: 0.7; width: 40px; position: fixed; right: 0; top: 0; cursor: pointer; text-align: center; line-height: 35px; color: #d3dbe4; font-weight: bold; font-size: 1.5rem;">
+    <span class="icon-stack" style="width: 100%;">
+        <i class="icon-circle icon-stack-base"></i>
+        <i class="icon-bell-alt icon-light"></i>
+    </span>
+    <br/>
+    <span class="side-bell__count" style="position: relative; top: -10px;"></span>
+</div>
+
+
+<div id="header" style="position: relative;">
+
+    <div style="float:left; max-height: 60px;">
+                <a href="/"><img height="65" style="height: 65px;" alt="Codeforces"
+                                                         title="Codeforces"
+                                                         src="//codeforces.com/codeforces.org/s/26451/images/codeforces-logo-with-telegram-555x130.png"/></a>
+    </div>
+    <div class="lang-chooser">
+            <div style="text-align: right;">
+                <a href="?locale=en"><img src="//codeforces.com/codeforces.org/s/26451/images/flags/24/gb.png" title="In English"
+                                                         alt="In English"/></a>
+                <a href="?locale=ru"><img src="//codeforces.com/codeforces.org/s/26451/images/flags/24/ru.png" title="По-русски"
+                                                         alt="По-русски"/></a>
+            </div>
+
+        <div >
+                        <a href="/enter?back=%2F">Enter</a>
+                     | 
+                        <a href="/register">Register</a>
+                    
+        </div>
+
+    </div>
+    <br style="clear: both;"/>
+</div>
+
+        
+
+    <div class="menu-box">
+    <div class="menu-list-container">
+    <ul class="menu-list main-menu-list">
+                <li class="current"><a href="/">Home</a></li>
+                <li class=""><a href="/top">Top</a></li>
+                <li class=""><a href="/catalog">Catalog</a></li>
+                <li class=""><a href="/contests">Contests</a></li>
+                <li class=""><a href="/gyms">Gym</a></li>
+                <li class=""><a href="/problemset">Problemset</a></li>
+                <li class=""><a href="/groups">Groups</a></li>
+                <li class=""><a href="/ratings">Rating</a></li>
+                <li class=""><a href="/edu/courses"><span class="edu-menu-item">Edu</span></a></li>
+                <li class=""><a href="/apiHelp">API</a></li>
+                <li class=""><a href="/calendar">Calendar</a></li>
+                <li class=""><a href="/help">Help</a></li>
+    </ul>
+        <form method="post" action="/search"><input type='hidden' name='csrf_token' value='dd0028b98cb930774938cf04155eb19a'/>
+            <input class="search" name="query" data-isPlaceholder="true" value=""/>
+        </form>
+    <br style="clear: both;"/>
+</div>
+
+    </div>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("input.search").focus(function () {
+                if ($(this).attr("data-isPlaceholder") === "true") {
+                    $(this).val("");
+                    $(this).removeAttr("data-isPlaceholder");
+                }
+            });
+        });
+    </script>
+        
+
+        <div style="position: relative;margin-top: 1em;">
+                <script type="text/javascript">
+                    $(function(){
+                        function openSidebar() {
+                            $("#swipe-sidebar").animate({right: 0}, 200, function() {
+                                $("html").addClass("swipe-sidebar-opened");
+                            });
+                        }
+
+                        function closeSidebar() {
+                            $("#swipe-sidebar").animate({right: "-600px"}, 200, function() {
+                                $(this).scrollTop(0);
+                                $("html").removeClass("swipe-sidebar-opened");
+                            });
+                        }
+
+                        function openMenuBox() {
+                            $(".menu-box").animate({left: "-40px"}, 200, function() {
+                                $("html").addClass("menu-box-opened");
+                            });
+                        }
+
+                        function closeMenuBox() {
+                            $(".menu-box").animate({left: "-450px"}, 200, function() {
+                                $("html").removeClass("menu-box-opened");
+                            });
+                        }
+
+                        $("html").swipe({
+                            left: function () {
+                                if ($("html").hasClass("menu-box-opened"))
+                                    closeMenuBox();
+                                else
+                                    openSidebar();
+                            },
+                            right: function () {
+                                if ($("html").hasClass("swipe-sidebar-opened"))
+                                    closeSidebar();
+                                else
+                                    openMenuBox();
+                            }
+                        });
+
+                        $("#pageContent").swipe({
+                            touch: function () {
+                                if ($("html").hasClass("menu-box-opened"))
+                                    closeMenuBox();
+                                if ($("html").hasClass("swipe-sidebar-opened"))
+                                    closeSidebar();
+                            }
+                        });
+
+                        $(".mobile-toolbar-menu").click(function() {
+                            if ($("html").hasClass("menu-box-opened"))
+                                closeMenuBox();
+                            else
+                                openMenuBox();
+                        });
+
+                        $(".mobile-toolbar-sidebar").click(function() {
+                            if ($("html").hasClass("swipe-sidebar-opened"))
+                                closeSidebar();
+                            else
+                                openSidebar();
+                        });
+
+                        //openSidebar();
+                        //openMenuBox();
+                    });
+                </script>
+
+                <div id="pageContent">
+<div style="margin-bottom:2em;">
+
+
+<div class="has-topic-id topic" topicId="159810">
+    <div class="title">
+            <a href="/blog/entry/159163">            <p>Codeforces Round 1138 (Div. 3)</p>
+</a>
+    </div>
+
+        <div class="info" style="position:relative;">
+                By&nbsp;<a href="/profile/sunbrey" title="Expert sunbrey" class="rated-user user-blue">sunbrey</a>,
+                    <span class="format-humantime" title="Nov/24/2026 13:00">3 days ago</span>,
+                
+                <img style="position: relative;top: 5px;" src="//codeforces.com/codeforces.org/s/26451/images/flags/24/gb.png" alt="In English" title="In English"/>
+
+
+
+            <div class="topic-actions smaller">
+                <ul>
+
+
+                </ul>
+            </div>
+        </div>
+
+    <div class="content">
+        <div class="ttypography"><h1>Hello, Codeforces :3</h1><p>I am thrilled to invite you to <a href="/contest/2292" title="Codeforces Round 1138 (Div. 3)">Codeforces Round 1138 (Div. 3)</a>, which will start at <a class="contest-time" contestid="2292" href="https://www.timeanddate.com/worldclock/fixedtime.html?day=27&amp;month=11&amp;year=2026&amp;hour=17&amp;min=35&amp;sec=0&amp;p1=166"><span class="format-time-with-dow">Nov/27/2026 17:35 (Moscow time)</span></a>.</p><p>Then round will last <strong>2 hours and 15 minutes</strong> and you will be given <strong>7-8 problems</strong> to solve. The round will be rated for participants with a rating lower than <strong>1600</strong>.</p><p><a href="https://codeforces.com/blog/entry/59228">Remember</a> that only the trusted participants of the third division will be included in the official standings table. As it is written by link, this is a compulsory measure for combating unsporting behavior. To qualify as a <em>trusted participant of the third division</em>, you must:</p> <ul>   <li>take part in at least five rated rounds (and solve at least one problem in each of them)</li>   <li>do not have a point of 1900 or higher in the rating.</li> </ul><p><strong>Regardless of whether you are a trusted participant of the third division or not, if your rating is less than 1600, then the round will be rated for you.</strong></p><p>I put a lot of effort into preparing this round, and I hope you’ll enjoy reading the problem statements as much as I enjoyed writing them. Each problem picks up where the previous one left off. I hope you’ll make it to the last problem and read the story all the way to the end.</p><p>I would like to thank <a class="rated-user user-blue" href="/profile/Vladosiya" title="Expert Vladosiya">Vladosiya</a> for the helpful feedback and assistance with preparing the problems. Special thanks to:</p> <ol>   <li><p><a class="rated-user user-admin" href="/profile/MikeMirzayanov" title="Headquarters, MikeMirzayanov">MikeMirzayanov</a> for Polygon and Codeforces platforms.</p></li>   <li><p><a class="rated-user user-red" href="/profile/Friendiks" title="Grandmaster Friendiks">Friendiks</a>, <a class="rated-user user-orange" href="/profile/KotlechkovEgor" title="Master KotlechkovEgor">KotlechkovEgor</a>, <a class="rated-user user-blue" href="/profile/semwin2008" title="Expert semwin2008">semwin2008</a> for helping me improve the problems.</p></li>   <li><p><a class="rated-user user-admin" href="/profile/MikeMirzayanov" title="Headquarters, MikeMirzayanov">MikeMirzayanov</a>, <a class="rated-user user-orange" href="/profile/zhichenlin" title="Master zhichenlin">zhichenlin</a>, <a class="rated-user user-orange" href="/profile/Timosh" title="Master Timosh">Timosh</a>, <a class="rated-user user-violet" href="/profile/wery0" title="Candidate Master wery0">wery0</a>, <a class="rated-user user-blue" href="/profile/JedbyKey999" title="Expert JedbyKey999">JedbyKey999</a>, <a class="rated-user user-blue" href="/profile/itz_pabloo" title="Expert itz_pabloo">itz_pabloo</a>, <a class="rated-user user-blue" href="/profile/vanta5n" title="Expert vanta5n">vanta5n</a>, <a class="rated-user user-cyan" href="/profile/grigalex40" title="Specialist grigalex40">grigalex40</a>, <a class="rated-user user-green" href="/profile/xinerx" title="Pupil xinerx">xinerx</a> for colorful and wonderful testing.</p></li> </ol><p>The round will be hosted by rules of educational rounds (extended ICPC). Thus, solutions will be judged on preliminary tests during the round, and after the round, it will be a 12-hour phase of <strong>open hacks</strong>. After open hacks all accepted solutions will be rejudged on successful hacks.</p><p>Good luck and have fun!</p><p><img alt=" " src="/predownloaded/c5/2b/c52bee5445e99d2c3b1c628707b662646761e4ec.png" style="max-width: 100.0%;max-height: 100.0%;" /></p></div>
+
+            <p class="topic-options">
+                <a class="topic-read-more" href="/blog/entry/159163">Full text and comments »</a>
+            </p>
+    </div>
+
+
+        <div style="font-size: 1.1rem;line-height: 1.1rem;padding-bottom: 0.5em;">
+            <img src="//codeforces.com/codeforces.org/s/26451/images/icons/paperclip-16x16.png" style="vertical-align: middle;"/> <span style="padding: 0 0.35em;">Announcement of <a href="/contest/2292" class="notice" style="text-decoration: none;">Codeforces Round 1138 (Div. 3)</a> </span>
+        </div>
+        
+            <script type="text/javascript">
+    $(document).ready(function () {
+        $(".delete-resource-link-418820-159810").click(function() {
+            var that = this;
+            Codeforces.confirm("Are you sure you want to detach a contest?", function () {
+                $.post("/data/blogAndContest", {
+                    action: "detachBlogFromContest",
+                    blogId: "418820",
+                    blogEntryId: "159163",
+                    contestId: $(that).attr("data-contestId"),
+                    resourceIds: $(that).attr("data-resourceIds")
+                }, function(json) {        
+                    Codeforces.reloadAndShowMessageOrShowError(json, "Contest detached");
+                });
+            }, function () {}, "Yes", "No");
+        });
+    });
+</script>
+        
+
+
+
+    <div class="roundbox meta borderTopRound borderBottomRound" style="">
+        <div class="left-meta">
+            <ul>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-up-159810"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/voteup-gray.png"
+            alt="Vote: I like it" title="Vote: I like it"
+        /></a>
+
+
+</li>
+                    <li style="line-height: 1.6em;">
+
+        
+        <span class="topic-rating topic-rating-159810" title="Topic rating" data-topicId=159810 data-rawRating=206 style='font-size:larger;position:relative;bottom:1px;font-weight:bold;color:green'>+206</span>
+        
+</li>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-down-159810"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/votedown-gray.png"
+            alt="Vote: I do not like it" title="Vote: I do not like it"
+        /></a>
+
+
+</li>
+            </ul>
+        </div>
+
+            <div style="position: relative; float: left; left: -1.5rem; top: 1rem;">
+
+<style data-nocturne="true" type="text/css">
+.ComplaintFrame {
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  right: -1.4em;
+}
+.ComplaintFrame a {
+  text-decoration: none;
+  color: #ff8c00;
+  opacity: 0.5;
+}
+.ComplaintFrame a:hover {
+  opacity: 1;
+}
+._ComplaintFrame_popup p,
+._ComplaintFrame_popup button {
+  margin-top: 1rem;
+}
+._ComplaintFrame_popup input[type=submit] {
+  padding: 0.25rem 2rem;
+}
+._ComplaintFrame_popup ul {
+  margin-top: 1em !important;
+  margin-bottom: 1em !important;
+}
+</style>
+
+
+<script data-nocturne="true"> $(function () {
+    $(".ComplaintFrame a").click(function () {
+        const $complaintFrame = $(this).closest(".ComplaintFrame");
+        const targetId = $complaintFrame.attr("data-targetId");
+        const targetClass = $complaintFrame.attr("data-targetClass");
+
+        Codeforces.facebox("._ComplaintFrame_popup", "//codeforces.com/codeforces.org/s/26451");
+
+        $.post("/data/complaint", {
+            action: "findComplaintReasons",
+            targetClass: $complaintFrame.attr("data-targetClass"),
+            targetId: $complaintFrame.attr("data-targetId")
+        }, function (response) {
+            if (response.success === "true") {
+                const complaintReasons = response.complaintReasons;
+                const complaint = response.complaint;
+
+                const $popup = $("#facebox ._ComplaintFrame_popup");
+                for (const complaintReason of complaintReasons) {
+                    let $li = $("#facebox ._ComplaintFrame_complaintReasonItemProto li").clone();
+                    $li.find("input[name=complaintReasonId]").attr("value", complaintReason.id);
+                    $li.find("span")
+                        .html(getLocalizedName(complaintReason)
+                            + " <i class=\"icon-question-sign clickable-title\" title=\""
+                            + getLocalizedDescription(complaintReason)
+                            + "\"></i>")
+                        .attr("title", getLocalizedDescription(complaintReason));
+                    $li.show();
+                    $li.appendTo($popup.find("ul"));
+                    if (complaint && complaint.complaintReasonId === complaintReason.id) {
+                        $li.find("input[name=complaintReasonId]").attr("checked", "checked");
+                    }
+                    $li.find(".clickable-title").click(function () {
+                        alert(getLocalizedDescription(complaintReason));
+                        return false;
+                    }).css("position", "relative").css("bottom", "1px").css("font-size", "12px");
+                }
+
+                if (complaint) {
+                    let $li = $("#facebox ._ComplaintFrame_complaintReasonItemProto li").clone();
+                    $li.find("input[name=complaintReasonId]").attr("value", 0);
+                    $li.find("span").html("Delete complaint");
+                    $li.show();
+                    $li.appendTo($popup.find("ul"));
+                }
+
+                $popup.find("._ComplaintFrame_submitForm").submit(function () {
+                    const complaintReasonId = $popup.find("input[name=complaintReasonId]:checked").val();
+                    if (complaintReasonId === undefined) {
+                        alert("Please select complaint reason");
+                        return false;
+                    }
+
+                    $.post("/data/complaint", {
+                        action: "newComplaint",
+                        targetClass: targetClass,
+                        targetId: targetId,
+                        complaintReasonId: complaintReasonId
+                    }, function (response) {
+                        if (response.success === "true") {
+                            Codeforces.showMessage("Complaint has been created");
+                            $.facebox.close();
+                        }
+                    }, "json");
+
+                    return false;
+                });
+            }
+        }, "json");
+
+        return false;
+    });
+}); </script>
+
+            </div>
+
+            <span style="position: relative; line-height: 1.65em; top: 0.75rem; left: 0.8em;">
+            </span>
+
+        <div class="right-meta">
+            <ul>
+                    <li>        <a href="/profile/sunbrey"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/user_16x16.png"
+            alt="Author" title="Author"
+        /></a>
+
+
+        <a href="/profile/sunbrey">
+        sunbrey
+        </a>
+</li>
+                    <li>        <img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/date_16x16.png"
+            alt="Publication date" title="Publication date"
+        />
+
+
+        
+        <span class="format-humantime" title="Nov/24/2026 13:00">3 days ago</span>
+        
+</li>
+                    <li>        <a href="/blog/entry/159163#comments"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/comments_16x16.png"
+            alt="Comments" title="Comments"
+        /></a>
+
+
+        <a href="/blog/entry/159163#comments">
+        53
+        </a>
+</li>
+            </ul>
+        </div>
+
+        <br style="clear:both;"/>
+    </div>
+
+
+
+    <script>
+        function adjustTopicComplainFrames() {
+            let topicIds = [];
+
+            $(".has-topic-id").each(function () {
+                const $this = $(this);
+                const topicId = $this.attr("topicId");
+                if (topicId) {
+                    topicIds.push(topicId);
+                }
+            });
+
+            $.post("/data/topics", {
+                action: "findComplainableTopicIds",
+                topicIds: topicIds.join(",")
+            }, function (json) {
+                if (json["success"] === "true") {
+                    for (const topicId of json["complainableTopicIds"].split(",")) {
+                        $(".has-topic-id[topicId=" + topicId + "]").each(function () {
+                            $(this).find(".meta .ComplaintFrame").css("display", "inline-block");
+                        });
+                    }
+                }
+            }, "json");
+        }
+
+        function updateTopicVote(topicId, voteDirection, processed) {
+            let ratingElement = $(".topic-rating-" + topicId);
+            let newRating = parseInt(ratingElement.attr("data-rawRating"));
+            if (!processed) newRating += voteDirection;
+            if (newRating > 0) {
+                ratingElement.text("+" + newRating.toString());
+                ratingElement.css("color", "green");
+            } else {
+                ratingElement.text(newRating.toString());
+                ratingElement.css("color", "gray");
+            }
+            let voteUpImg = $(".topic-vote-up-" + topicId + " img");
+            voteUpImg.attr("src", "//codeforces.com/codeforces.org/s/26451/"
+                + (voteDirection === 1 ? "images/actions/voteup-voted.png" : "images/actions/voteup-gray.png"));
+            voteUpImg.attr("title", voteDirection === 1 ? "Cancel vote" : "Vote: I like it");
+            let voteDownImg = $(".topic-vote-down-" + topicId + " img");
+            voteDownImg.attr("src", "//codeforces.com/codeforces.org/s/26451/"
+                + (voteDirection === -1 ? "images/actions/votedown-voted.png" : "images/actions/votedown-gray.png"));
+            voteDownImg.attr("title", voteDirection === -1 ? "Cancel vote" : "Vote: I do not like it");
+        }
+
+        function getMyVotes() {
+            let topicIds = [];
+            $(".topic-rating").each(function () {
+                topicIds.push($(this).attr("data-topicId"))
+            });
+            $.post("/data/topic/vote", {
+                topicIds: topicIds.join(","),
+                _tta: Codeforces.tta(),
+                action: "getMyVotes"
+            }, function (data) {
+                if (data.success === "true") {
+                    votes = JSON.parse(data.votes);
+                    for (const vote of votes) {
+                        updateTopicVote(vote.topicId, vote.direction, vote.processed);
+                    }
+                }
+            }, "json");
+        }
+
+        $(function () {
+        });
+    </script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        let voteDirection = 0;
+
+        function clickVote(direction) {
+            if (direction === voteDirection) {
+                direction = 0;
+            }
+            $.post("/data/topic/vote", {
+                topicId: 159810,
+                _tta: Codeforces.tta(),
+                topicRevisionId: 447293,
+                vote: direction,
+            }, function (data) {
+                if (data.success === "true") {
+                    voteDirection = parseInt(data.voteDirection);
+                    updateTopicVote(159810, voteDirection, data.processed === "true");
+                }
+                Codeforces.showMessage(data.message);
+            }, "json");
+        }
+
+        $(".topic-vote-up-159810").click(function () {
+            clickVote(+1);
+            return false;
+        });
+        $(".topic-vote-down-159810").click(function () {
+            clickVote(-1);
+            return false;
+        });
+    });
+</script></div>
+
+    <script>
+        $(function () {
+            $(".topic-action-a").click(function () {
+                const action = $(this).data("action");
+                const topicTitle = $(this).data("topic-title");
+
+                if (confirm("Are you sure you want to perform the action '" + action.toUpperCase()
+                        + "' on the topic '" + topicTitle + "'?")) {
+                    const topicId = $(this).data("topic-id");
+                    const locale = $(this).data("topic-locale");
+                    $.post("/data/topic", {action, topicId, locale}, function (json) {
+                        Codeforces.reloadAndShowMessageOrShowError(json, json["message"]);
+                    });
+                }
+
+                return false;
+            });
+        });
+    </script>
+</div>
+<div style="margin-bottom:2em;">
+
+
+<div class="has-topic-id topic" topicId="159854">
+    <div class="title">
+            <a href="/blog/entry/159207">            <p>Kotlin Heroes 15 Announcement</p>
+</a>
+    </div>
+
+        <div class="info" style="position:relative;">
+                By&nbsp;<a href="/profile/BledDest" title="International Grandmaster BledDest" class="rated-user user-red">BledDest</a>,
+                    <span class="format-humantime" title="Nov/25/2026 22:21">46 hours ago</span>,
+                
+                <img style="position: relative;top: 5px;" src="//codeforces.com/codeforces.org/s/26451/images/flags/24/gb.png" alt="In English" title="In English"/>
+
+
+
+            <div class="topic-actions smaller">
+                <ul>
+
+
+                </ul>
+            </div>
+        </div>
+
+    <div class="content">
+        <div class="ttypography"><p>Hello Codeforces!</p><p><img src="/predownloaded/06/ac/06ac0ca161da9600c032502a8e61c4f216557657.png" style="width: 350.0px;float: right;margin: 0 1.0em 1.0em 1.0em;max-width: 100.0%;max-height: 100.0%;" /></p><p>This year, <strong>the Kotlin programming language celebrates its 15th birthday</strong>, and we’re happy to celebrate this milestone together with you in <a href="https://codeforces.com/contests/2282">Kotlin Heroes: Episode 15</a> 💜</p><p>Over the past 14 episodes, Kotlin Heroes has attracted nearly 190,000 registrations across practice rounds and contests. Thank you to everyone!</p><p>Learning a new programming language is a valuable skill, and one of the best ways to get comfortable with it is to solve problems on your own. Whether you’re trying Kotlin for the first time or putting your existing skills to the test, we hope you'll have fun!</p><p>We invite you to <strong>join the</strong> <a href="https://codeforces.com/contests/2286">practice round</a>, where you can improve your algorithmic problem-solving skills and complete training problems. In this round, all the solutions are open, and you can request hints if you’re stuck.</p><p>Here are some resources to help you refresh your knowledge of Kotlin:</p> <ul>   <li>Read our <a href="https://kotlinlang.org/docs/competitive-programming.html">competitive programming tutorial</a>.</li>   <li>Review our Kotlin solutions for the <a href="https://kotlinlang.org/docs/advent-of-code.html">Advent of Code algorithmic puzzles</a>.</li>   <li>Watch the videos from our <a href="https://www.youtube.com/playlist?list=PLlFc5cFwUnmyQA0l15nAfE1-pnu6fSvvG">Kotlin in Competitive Programming</a> YouTube playlist.</li>   <li>Check the problems from the <a href="https://codeforces.com/contests/2088,2142,2198">previous practice rounds</a></li> </ul><p>On <strong>December 8, 2026</strong>, the real challenge begins! <a href="https://codeforces.com/contests/2282">Kotlin Heroes: Episode 15</a> will run for <strong>2 hours 30 minutes</strong> and feature a range of problems – from straightforward tasks accessible to everyone to tricky challenges designed to test even the most experienced competitive programmers.</p> <p style="margin: 2.5em;"> </p><center> <a href="https://codeforces.com/contests/2286,2282" style="font-size: 16.0px;background-color: rgb(22,22,56);border: 1.0px solid rgb(26,35,126);padding: 8.0px 16.0px;color: rgb(54,193,135);font-weight: bold;text-decoration: none;">REGISTER →</a> </center> <p>With AI becoming part of everyday programming, Kotlin Heroes is still about human problem-solving! We encourage you to enjoy solving problems on your own and discover what you can accomplish with Kotlin. <strong>The use of AI-based tools during the main contest is strictly limited</strong>. To learn about the guidelines for proper AI use, what is allowed and what is prohibited, please read the &quot;<a href="https://codeforces.com/blog/entry/133941">Rule Restricting the use of AI</a>&quot; post before participating. Improper use of AI tools during the main contest <strong>may result in disqualification</strong>. Using automatic translation tools (including but not limited to neural networks and AI) to convert code written in other programming languages to Kotlin goes against the spirit of the competition, so it is also strictly prohibited. We ask everyone to respect the rules and fellow contestants so that the competition stays fair and fun for all.</p><p>And remember, you don't have to finish at the top of the leaderboard to win a prize!</p><p><strong>Prizes:</strong></p> <ul>   <li>🥇 $512 (or equivalent value) for 1st place</li>   <li>🥈 $256 for 2nd place</li>   <li>🥉 $128 for 3rd place</li>   <li>👕 Kotlin Heroes T-shirts for the top 50 participants</li>   <li>🎁 A raffle of 50 anniversary T-shirts for anyone who solves at least one problem</li> </ul><p><strong>Previous episodes:</strong></p><p>A big thank-you to everyone who has joined us over the previous 14 episodes of Kotlin Heroes:  <a href="https://codeforces.com/contests/1170,1171">Episode 1</a>, <a href="https://codeforces.com/contests/1211,1212">Episode 2</a>, <a href="https://codeforces.com/contests/1297,1298">Episode 3</a>, <a href="https://codeforces.com/contests/1346,1347">Episode 4</a>, <a href="https://codeforces.com/contests/1432,1431">Episode 5: ICPC Round</a>, <a href="https://codeforces.com/contests/1488,1489">Episode 6</a>, <a href="https://codeforces.com/contests/1533,1532">Episode 7</a>, <a href="https://codeforces.com/contests/1571,1570">Episode 8</a>, <a href="https://codeforces.com/contests/1911,1910">Episode 9</a>, <a href="https://codeforces.com/contests/1959,1958">Episode 10</a>, <a href="https://codeforces.com/contests/2012,2011">Episode 11</a>, <a href="https://codeforces.com/contests/2087,2088">Episode 12</a>, <a href="https://codeforces.com/contests/2141,2142">Episode 13</a> and <a href="https://codeforces.com/contests/2198,2199">Episode 14</a>. </p><p>Please note that we are not able to ship prizes to any country, state, province, or territory subject to comprehensive OFAC sanctions, including Belarus, Cuba, Iran, North Korea, Russia, Syria, or the Crimea, Donetsk, or Luhansk regions. For complete the list, please visit <a href="https://ofac.treasury.gov/sanctions-programs-and-country-information">this page</a>.</p><p>Best of luck to everyone!</p></div>
+
+            <p class="topic-options">
+                <a class="topic-read-more" href="/blog/entry/159207">Full text and comments »</a>
+            </p>
+    </div>
+
+
+        
+            <script type="text/javascript">
+    $(document).ready(function () {
+        $(".delete-resource-link-53375-159854").click(function() {
+            var that = this;
+            Codeforces.confirm("Are you sure you want to detach a contest?", function () {
+                $.post("/data/blogAndContest", {
+                    action: "detachBlogFromContest",
+                    blogId: "53375",
+                    blogEntryId: "159207",
+                    contestId: $(that).attr("data-contestId"),
+                    resourceIds: $(that).attr("data-resourceIds")
+                }, function(json) {        
+                    Codeforces.reloadAndShowMessageOrShowError(json, "Contest detached");
+                });
+            }, function () {}, "Yes", "No");
+        });
+    });
+</script>
+        
+
+
+
+    <div class="roundbox meta borderTopRound borderBottomRound" style="">
+        <div class="left-meta">
+            <ul>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-up-159854"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/voteup-gray.png"
+            alt="Vote: I like it" title="Vote: I like it"
+        /></a>
+
+
+</li>
+                    <li style="line-height: 1.6em;">
+
+        
+        <span class="topic-rating topic-rating-159854" title="Topic rating" data-topicId=159854 data-rawRating=54 style='font-size:larger;position:relative;bottom:1px;font-weight:bold;color:green'>+54</span>
+        
+</li>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-down-159854"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/votedown-gray.png"
+            alt="Vote: I do not like it" title="Vote: I do not like it"
+        /></a>
+
+
+</li>
+            </ul>
+        </div>
+
+            <div style="position: relative; float: left; left: -1.5rem; top: 1rem;">
+
+
+
+            </div>
+
+            <span style="position: relative; line-height: 1.65em; top: 0.75rem; left: 0.8em;">
+            </span>
+
+        <div class="right-meta">
+            <ul>
+                    <li>        <a href="/profile/BledDest"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/user_16x16.png"
+            alt="Author" title="Author"
+        /></a>
+
+
+        <a href="/profile/BledDest">
+        BledDest
+        </a>
+</li>
+                    <li>        <img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/date_16x16.png"
+            alt="Publication date" title="Publication date"
+        />
+
+
+        
+        <span class="format-humantime" title="Nov/25/2026 22:21">46 hours ago</span>
+        
+</li>
+                    <li>        <a href="/blog/entry/159207#comments"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/comments_16x16.png"
+            alt="Comments" title="Comments"
+        /></a>
+
+
+        <a href="/blog/entry/159207#comments">
+        1
+        </a>
+</li>
+            </ul>
+        </div>
+
+        <br style="clear:both;"/>
+    </div>
+
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        let voteDirection = 0;
+
+        function clickVote(direction) {
+            if (direction === voteDirection) {
+                direction = 0;
+            }
+            $.post("/data/topic/vote", {
+                topicId: 159854,
+                _tta: Codeforces.tta(),
+                topicRevisionId: 447275,
+                vote: direction,
+            }, function (data) {
+                if (data.success === "true") {
+                    voteDirection = parseInt(data.voteDirection);
+                    updateTopicVote(159854, voteDirection, data.processed === "true");
+                }
+                Codeforces.showMessage(data.message);
+            }, "json");
+        }
+
+        $(".topic-vote-up-159854").click(function () {
+            clickVote(+1);
+            return false;
+        });
+        $(".topic-vote-down-159854").click(function () {
+            clickVote(-1);
+            return false;
+        });
+    });
+</script></div>
+
+</div>
+<div style="margin-bottom:2em;">
+
+
+<div class="has-topic-id topic" topicId="159666">
+    <div class="title">
+            <a href="/blog/entry/159019">            <p>Codeforces Round 1137 (Div. 2)</p>
+</a>
+    </div>
+
+        <div class="info" style="position:relative;">
+                By&nbsp;<a href="/profile/74TrAkToR" title="Grandmaster 74TrAkToR" class="rated-user user-red">74TrAkToR</a>,
+                    <span class="format-humantime" title="Nov/20/2026 15:06">7 days ago</span>,
+                translation,
+                <img style="position: relative;top: 5px;" src="//codeforces.com/codeforces.org/s/26451/images/flags/24/gb.png" alt="In English" title="In English"/>
+
+
+
+            <div class="topic-actions smaller">
+                <ul>
+
+
+                </ul>
+            </div>
+        </div>
+
+    <div class="content">
+        <div class="ttypography"><p>Hello, Codeforces!</p><p>I am happy to invite you to <a href="/contest/2289" title="Codeforces Round 1137 (Div. 2)">Codeforces Round 1137 (Div. 2)</a>, which will take place at <a class="contest-time" contestid="2289" href="https://www.timeanddate.com/worldclock/fixedtime.html?day=22&amp;month=11&amp;year=2026&amp;hour=12&amp;min=5&amp;sec=0&amp;p1=166"><span class="format-time-with-dow">Nov/22/2026 12:05 (Moscow time)</span></a>. <b>The round will be rated for all the participants with rating strictly less than 2100 before</b> <a class="contest-time" contestid="2289" href="https://www.timeanddate.com/worldclock/fixedtime.html?day=22&amp;month=11&amp;year=2026&amp;hour=12&amp;min=5&amp;sec=0&amp;p1=166"><span class="format-time-with-dow">Nov/22/2026 12:05 (Moscow time)</span></a>. <b>Please note the non-standard start time for the round</b>.</p><p>I would like to thank everyone who provided invaluable help in preparing this round:</p> <ul style="list-style-type: square;"> <li>The coordinator, <a class="rated-user user-orange" href="/profile/Akulyat" title="Master Akulyat">Akulyat</a>, for doing an excellent job coordinating the round.</li> <li>The authors of the CheReKOSH Olympiad, whose problems were used to create this round: <a class="rated-user user-blue" href="/profile/DIvanCode" title="Expert DIvanCode">DIvanCode</a>, <a class="rated-user user-violet" href="/profile/MichsSS" title="Candidate Master MichsSS">MichsSS</a>, <a class="rated-user user-blue" href="/profile/NicoRobin" title="Expert NicoRobin">NicoRobin</a>, <a class="rated-user user-violet" href="/profile/TimVen74" title="Candidate Master TimVen74">TimVen74</a>, <a class="rated-user user-blue" href="/profile/Chugunov_Alexander" title="Expert Chugunov_Alexander">Chugunov_Alexander</a>, <a class="rated-user user-blue" href="/profile/askoria" title="Expert askoria">askoria</a>, <a class="rated-user user-blue" href="/profile/bogatrv" title="Expert bogatrv">bogatrv</a>, <a class="rated-user user-orange" href="/profile/AlFlen" title="Master AlFlen">AlFlen</a>, <a class="rated-user user-violet" href="/profile/k1ng228" title="Candidate Master k1ng228">k1ng228</a>, <a class="rated-user user-cyan" href="/profile/zarubin" title="Specialist zarubin">zarubin</a>, <a class="rated-user user-green" href="/profile/Maks_Simenkov" title="Pupil Maks_Simenkov">Maks_Simenkov</a>, <a class="rated-user user-blue" href="/profile/nnv-nick" title="Expert nnv-nick">nnv-nick</a>, <a class="rated-user user-blue" href="/profile/orolik" title="Expert orolik">orolik</a>, <a class="rated-user user-blue" href="/profile/_supersonic_" title="Expert _supersonic_">_supersonic_</a>, <a class="rated-user user-green" href="/profile/tmari_sun" title="Pupil tmari_sun">tmari_sun</a>, <a class="rated-user user-green" href="/profile/volki74" title="Pupil volki74">volki74</a>, <a class="rated-user user-orange" href="/profile/voventa" title="Master voventa">voventa</a>.</li> <li>The testers who solved the problems from the team olympiad: <a class="rated-user user-blue" href="/profile/maximus2606" title="Expert maximus2606">maximus2606</a>, <a class="rated-user user-blue" href="/profile/Makhrov_Aleksander" title="Expert Makhrov_Aleksander">Makhrov_Aleksander</a>, <a class="rated-user user-blue" href="/profile/denis.kariev" title="Expert denis.kariev">denis.kariev</a>, <a class="rated-user user-violet" href="/profile/just_AC73" title="Candidate Master just_AC73">just_AC73</a>, <a class="rated-user user-orange" href="/profile/SapeginIgor" title="Master SapeginIgor">SapeginIgor</a>, <a class="rated-user user-blue" href="/profile/im_Luoli" title="Expert im_Luoli">im_Luoli</a>, <a class="rated-user user-blue" href="/profile/ukhalikshina" title="Expert ukhalikshina">ukhalikshina</a>, <a class="rated-user user-green" href="/profile/cb239" title="Pupil cb239">cb239</a>, <a class="rated-user user-orange" href="/profile/kostylevGO" title="International Master kostylevGO">kostylevGO</a>, <a class="rated-user user-gray" href="/profile/BelozArt" title="Newbie BelozArt">BelozArt</a>, <a class="rated-user user-gray" href="/profile/1tema1nikita" title="Newbie 1tema1nikita">1tema1nikita</a>, <a class="rated-user user-green" href="/profile/Ilya123456" title="Pupil Ilya123456">Ilya123456</a>, <a class="rated-user user-gray" href="/profile/romanovim31" title="Newbie romanovim31">romanovim31</a>, <a class="rated-user user-red" href="/profile/plagues" title="International Grandmaster plagues">plagues</a>, <a class="rated-user user-blue" href="/profile/Doraho" title="Expert Doraho">Doraho</a>, <a class="rated-user user-orange" href="/profile/Octagons" title="Master Octagons">Octagons</a>, <a class="rated-user user-orange" href="/profile/Stanislau" title="Master Stanislau">Stanislau</a>, <a class="rated-user user-violet" href="/profile/dimash1" title="Candidate Master dimash1">dimash1</a>, <a class="rated-user user-violet" href="/profile/alex.dobleaga" title="Candidate Master alex.dobleaga">alex.dobleaga</a>.</li> <li>The testers who solved the problems from this round: <a class="rated-user user-violet" href="/profile/KiKoS" title="Candidate Master KiKoS">KiKoS</a>, <a class="rated-user user-orange" href="/profile/arzhantsev64" title="International Master arzhantsev64">arzhantsev64</a>, <a class="rated-user user-blue" href="/profile/davpe" title="Expert davpe">davpe</a>, <a class="rated-user user-blue" href="/profile/zapvm" title="Expert zapvm">zapvm</a>, <a class="rated-user user-blue" href="/profile/Hippopoi" title="Expert Hippopoi">Hippopoi</a>, <a class="rated-user user-blue" href="/profile/DIvanCode" title="Expert DIvanCode">DIvanCode</a>, <a class="rated-user user-legendary" href="/profile/makrav" title="Legendary Grandmaster makrav"><span class="legendary-user-first-letter">m</span>akrav</a>, <a class="rated-user user-orange" href="/profile/MiracleFFT" title="International Master MiracleFFT">MiracleFFT</a>, <a class="rated-user user-orange" href="/profile/Stathis" title="Master Stathis">Stathis</a>, <a class="rated-user user-blue" href="/profile/nnv-nick" title="Expert nnv-nick">nnv-nick</a>, <a class="rated-user user-orange" href="/profile/cry" title="International Master cry">cry</a>.</li> <li><a class="rated-user user-admin" href="/profile/MikeMirzayanov" title="Headquarters, MikeMirzayanov">MikeMirzayanov</a> and <a class="rated-user user-legendary" href="/profile/KAN" title="Legendary Grandmaster KAN"><span class="legendary-user-first-letter">K</span>AN</a> for the excellent Codeforces and Polygon systems.</li> </ul><p>You will have to solve <b>6 problems</b> during the round. You will have <b>2 hours</b> to do so.</p><p>Good luck, and may you achieve a high rating!</p><p><strong>UPD</strong>:</p> <p style="text-align: center;"> $$$500-750-1250-2000-2000-2500$$$ </p><p><strong>UPD</strong>: <a href="https://codeforces.com/blog/entry/159066">Editorial</a></p><p><b>Congratulations to the winners!</b></p> <ol>   <li><a class="rated-user user-orange" href="/profile/nkn0" title="Master nkn0">nkn0</a></li>   <li><a class="rated-user user-violet" href="/profile/zhsl" title="Candidate Master zhsl">zhsl</a></li>   <li><a class="rated-user user-violet" href="/profile/_Fancy_" title="Candidate Master _Fancy_">_Fancy_</a></li>   <li><a class="rated-user user-violet" href="/profile/mcclane57" title="Candidate Master mcclane57">mcclane57</a></li>   <li><a class="rated-user user-orange" href="/profile/bina" title="Master bina">bina</a></li> </ol></div>
+
+            <p class="topic-options">
+                <a class="topic-read-more" href="/blog/entry/159019">Full text and comments »</a>
+            </p>
+    </div>
+
+
+        
+            <script type="text/javascript">
+    $(document).ready(function () {
+        $(".delete-resource-link-126993-159666").click(function() {
+            var that = this;
+            Codeforces.confirm("Are you sure you want to detach a contest?", function () {
+                $.post("/data/blogAndContest", {
+                    action: "detachBlogFromContest",
+                    blogId: "126993",
+                    blogEntryId: "159019",
+                    contestId: $(that).attr("data-contestId"),
+                    resourceIds: $(that).attr("data-resourceIds")
+                }, function(json) {        
+                    Codeforces.reloadAndShowMessageOrShowError(json, "Contest detached");
+                });
+            }, function () {}, "Yes", "No");
+        });
+    });
+</script>
+        
+
+
+
+    <div class="roundbox meta borderTopRound borderBottomRound" style="">
+        <div class="left-meta">
+            <ul>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-up-159666"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/voteup-gray.png"
+            alt="Vote: I like it" title="Vote: I like it"
+        /></a>
+
+
+</li>
+                    <li style="line-height: 1.6em;">
+
+        
+        <span class="topic-rating topic-rating-159666" title="Topic rating" data-topicId=159666 data-rawRating=174 style='font-size:larger;position:relative;bottom:1px;font-weight:bold;color:green'>+174</span>
+        
+</li>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-down-159666"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/votedown-gray.png"
+            alt="Vote: I do not like it" title="Vote: I do not like it"
+        /></a>
+
+
+</li>
+            </ul>
+        </div>
+
+
+            <span style="position: relative; line-height: 1.65em; top: 0.75rem; left: 0.8em;">
+            </span>
+
+        <div class="right-meta">
+            <ul>
+                    <li>        <a href="/profile/74TrAkToR"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/user_16x16.png"
+            alt="Author" title="Author"
+        /></a>
+
+
+        <a href="/profile/74TrAkToR">
+        74TrAkToR
+        </a>
+</li>
+                    <li>        <img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/date_16x16.png"
+            alt="Publication date" title="Publication date"
+        />
+
+
+        
+        <span class="format-humantime" title="Nov/20/2026 15:06">7 days ago</span>
+        
+</li>
+                    <li>        <a href="/blog/entry/159019#comments"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/comments_16x16.png"
+            alt="Comments" title="Comments"
+        /></a>
+
+
+        <a href="/blog/entry/159019#comments">
+        88
+        </a>
+</li>
+            </ul>
+        </div>
+
+        <br style="clear:both;"/>
+    </div>
+
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        let voteDirection = 0;
+
+        function clickVote(direction) {
+            if (direction === voteDirection) {
+                direction = 0;
+            }
+            $.post("/data/topic/vote", {
+                topicId: 159666,
+                _tta: Codeforces.tta(),
+                topicRevisionId: 447046,
+                vote: direction,
+            }, function (data) {
+                if (data.success === "true") {
+                    voteDirection = parseInt(data.voteDirection);
+                    updateTopicVote(159666, voteDirection, data.processed === "true");
+                }
+                Codeforces.showMessage(data.message);
+            }, "json");
+        }
+
+        $(".topic-vote-up-159666").click(function () {
+            clickVote(+1);
+            return false;
+        });
+        $(".topic-vote-down-159666").click(function () {
+            clickVote(-1);
+            return false;
+        });
+    });
+</script></div>
+
+</div>
+<div style="margin-bottom:2em;">
+
+
+<div class="has-topic-id topic" topicId="159523">
+    <div class="title">
+            <a href="/blog/entry/158876">            <p>Codeforces Round 1136 (Div. 1, Div. 2)</p>
+</a>
+    </div>
+
+        <div class="info" style="position:relative;">
+                By&nbsp;<a href="/profile/LNight121" title="Master LNight121" class="rated-user user-orange">LNight121</a>,
+                    <a href="/topic/159523/en9">history</a>,
+                    <span class="format-humantime" title="Nov/16/2026 18:14">11 days ago</span>,
+                
+                <img style="position: relative;top: 5px;" src="//codeforces.com/codeforces.org/s/26451/images/flags/24/gb.png" alt="In English" title="In English"/>
+
+
+
+            <div class="topic-actions smaller">
+                <ul>
+
+
+                </ul>
+            </div>
+        </div>
+
+    <div class="content">
+        <div class="ttypography"><h1>Hello Codeforces!</h1><p>I am delighted to invite you to <a href="/contest/2287" title="Codeforces Round 1136 (Div. 1)">Codeforces Round 1136 (Div. 1)</a> and <a href="/contest/2288" title="Codeforces Round 1136 (Div. 2)">Codeforces Round 1136 (Div. 2)</a>, which will take place on <a class="contest-time" contestid="2287" href="https://www.timeanddate.com/worldclock/fixedtime.html?day=21&amp;month=11&amp;year=2026&amp;hour=17&amp;min=35&amp;sec=0&amp;p1=166"><span class="format-time-with-dow">Nov/21/2026 17:35 (Moscow time)</span></a>.</p><p>The round will last for <strong>2 hours</strong>, and both divisions will be given <strong>5 problems each</strong>. The problems were written and prepared by <a class="rated-user user-orange" href="/profile/LNight121" title="Master LNight121">LNight121</a>.</p><p>The round may contain an <a href="https://codeforces.com/blog/entry/45307">interactive problem</a>, and we recommend recalling how interactive problems work before the round starts.</p><p>We would like to thank:</p> <ul>   <li><a class="rated-user user-legendary" href="/profile/Um_nik" title="Legendary Grandmaster Um_nik"><span class="legendary-user-first-letter">U</span>m_nik</a> for the preliminary review of this contest;</li>   <li><a class="rated-user user-red" href="/profile/Error_Yuan" title="Grandmaster Error_Yuan">Error_Yuan</a> for coordinating the round;</li>   <li><a class="rated-user user-red" href="/profile/HugeWide" title="International Grandmaster HugeWide">HugeWide</a>, <a class="rated-user user-orange" href="/profile/a_little_cute" title="International Master a_little_cute">a_little_cute</a>, <a class="rated-user user-orange" href="/profile/Pacybwoah" title="Master Pacybwoah">Pacybwoah</a>, <a class="rated-user user-red" href="/profile/Sana" title="International Grandmaster Sana">Sana</a>, <a class="rated-user user-orange" href="/profile/_R00T" title="Master _R00T">_R00T</a>, <a class="rated-user user-violet" href="/profile/Pie_TealCompressorDragon" title="Candidate Master Pie_TealCompressorDragon">Pie_TealCompressorDragon</a>, <a class="rated-user user-violet" href="/profile/Qazall" title="Candidate Master Qazall">Qazall</a>, <a class="rated-user user-orange" href="/profile/gza" title="Master gza">gza</a>, <a class="rated-user user-orange" href="/profile/employed" title="Master employed">employed</a>, <a class="rated-user user-legendary" href="/profile/Dominater069" title="Legendary Grandmaster Dominater069"><span class="legendary-user-first-letter">D</span>ominater069</a>, <a class="rated-user user-red" href="/profile/AksLolCoding" title="International Grandmaster AksLolCoding">AksLolCoding</a>, <a class="rated-user user-orange" href="/profile/ItzsleepyXD" title="Master ItzsleepyXD">ItzsleepyXD</a>, <a class="rated-user user-legendary" href="/profile/dXqwq" title="Legendary Grandmaster dXqwq"><span class="legendary-user-first-letter">d</span>Xqwq</a>  for testing and providing valuable feedback;</li>   <li><a class="rated-user user-orange" href="/profile/Alexdat2000" title="Master Alexdat2000">Alexdat2000</a> for Russian translation;</li>   <li><a class="rated-user user-admin" href="/profile/MikeMirzayanov" title="Headquarters, MikeMirzayanov">MikeMirzayanov</a> and <a class="rated-user user-legendary" href="/profile/KAN" title="Legendary Grandmaster KAN"><span class="legendary-user-first-letter">K</span>AN</a> for the wonderful Codeforces and Polygon platforms.</li> </ul><p>Scoring distribution:</p> <ul>   <li><strong>Div. 1</strong>: (500 + 1000) — 1500 — 2250 — 2750 — (2500 + 1250)</li>   <li><strong>Div. 2</strong>: 500 — (1000 + 1750) — 1250 — 2000 — 2750</li> </ul><p><img alt=" " src="/predownloaded/9d/df/9ddfddf7b6f3d974ef0c06b333aa92381614e440.png" style="max-width: 100.0%;max-height: 100.0%;" /></p><p>Good luck and have fun!</p><p>UPD: <a href="https://codeforces.com/blog/entry/159065">Editorial</a> is out!</p><p>UPD2: Congratulations to the winners!</p><p>Div1</p> <ol>   <li><a class="rated-user user-legendary" href="/profile/Kevin114514" title="Legendary Grandmaster Kevin114514"><span class="legendary-user-first-letter">K</span>evin114514</a></li>   <li><a class="rated-user user-legendary" href="/profile/potato167" title="Legendary Grandmaster potato167"><span class="legendary-user-first-letter">p</span>otato167</a></li>   <li><a class="rated-user user-legendary" href="/profile/Radewoosh" title="Legendary Grandmaster Radewoosh"><span class="legendary-user-first-letter">R</span>adewoosh</a></li>   <li><a class="rated-user user-legendary" href="/profile/LMydd0225" title="Legendary Grandmaster LMydd0225"><span class="legendary-user-first-letter">L</span>Mydd0225</a></li>   <li><a class="rated-user user-red" href="/profile/low_cortisol" title="Grandmaster low_cortisol">low_cortisol</a></li> </ol><p>Div2</p> <ol>   <li><a class="rated-user user-violet" href="/profile/ouo_ouo_ouo" title="Candidate Master ouo_ouo_ouo">ouo_ouo_ouo</a></li>   <li><a class="rated-user user-violet" href="/profile/Gio_Aplakov" title="Candidate Master Gio_Aplakov">Gio_Aplakov</a></li>   <li><a class="rated-user user-orange" href="/profile/SorPEEK" title="Master SorPEEK">SorPEEK</a></li>   <li><a class="rated-user user-violet" href="/profile/q1uple" title="Candidate Master q1uple">q1uple</a></li>   <li><a class="rated-user user-blue" href="/profile/nkn0" title="Expert nkn0">nkn0</a></li> </ol></div>
+
+            <p class="topic-options">
+                <a class="topic-read-more" href="/blog/entry/158876">Full text and comments »</a>
+            </p>
+    </div>
+
+
+        <div style="font-size: 1.1rem;line-height: 1.1rem;padding-bottom: 0.5em;">
+            <img src="//codeforces.com/codeforces.org/s/26451/images/icons/paperclip-16x16.png" style="vertical-align: middle;"/> <span style="padding: 0 0.35em;">Announcement of <a href="/contest/2287" class="notice" style="text-decoration: none;">Codeforces Round 1136 (Div. 1)</a> </span>
+        </div>
+        <div style="font-size: 1.1rem;line-height: 1.1rem;padding-bottom: 0.5em;">
+            <img src="//codeforces.com/codeforces.org/s/26451/images/icons/paperclip-16x16.png" style="vertical-align: middle;"/> <span style="padding: 0 0.35em;">Announcement of <a href="/contest/2288" class="notice" style="text-decoration: none;">Codeforces Round 1136 (Div. 2)</a> </span>
+        </div>
+        
+            <script type="text/javascript">
+    $(document).ready(function () {
+        $(".delete-resource-link-548648-159523").click(function() {
+            var that = this;
+            Codeforces.confirm("Are you sure you want to detach a contest?", function () {
+                $.post("/data/blogAndContest", {
+                    action: "detachBlogFromContest",
+                    blogId: "548648",
+                    blogEntryId: "158876",
+                    contestId: $(that).attr("data-contestId"),
+                    resourceIds: $(that).attr("data-resourceIds")
+                }, function(json) {        
+                    Codeforces.reloadAndShowMessageOrShowError(json, "Contest detached");
+                });
+            }, function () {}, "Yes", "No");
+        });
+    });
+</script>
+        
+
+
+
+    <div class="roundbox meta borderTopRound borderBottomRound" style="">
+        <div class="left-meta">
+            <ul>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-up-159523"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/voteup-gray.png"
+            alt="Vote: I like it" title="Vote: I like it"
+        /></a>
+
+
+</li>
+                    <li style="line-height: 1.6em;">
+
+        
+        <span class="topic-rating topic-rating-159523" title="Topic rating" data-topicId=159523 data-rawRating=157 style='font-size:larger;position:relative;bottom:1px;font-weight:bold;color:green'>+157</span>
+        
+</li>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-down-159523"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/votedown-gray.png"
+            alt="Vote: I do not like it" title="Vote: I do not like it"
+        /></a>
+
+
+</li>
+            </ul>
+        </div>
+
+
+            <span style="position: relative; line-height: 1.65em; top: 0.75rem; left: 0.8em;">
+            </span>
+
+        <div class="right-meta">
+            <ul>
+                    <li>        <a href="/profile/LNight121"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/user_16x16.png"
+            alt="Author" title="Author"
+        /></a>
+
+
+        <a href="/profile/LNight121">
+        LNight121
+        </a>
+</li>
+                    <li>        <img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/date_16x16.png"
+            alt="Publication date" title="Publication date"
+        />
+
+
+        
+        <span class="format-humantime" title="Nov/16/2026 18:14">11 days ago</span>
+        
+</li>
+                    <li>        <a href="/blog/entry/158876#comments"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/comments_16x16.png"
+            alt="Comments" title="Comments"
+        /></a>
+
+
+        <a href="/blog/entry/158876#comments">
+        86
+        </a>
+</li>
+            </ul>
+        </div>
+
+        <br style="clear:both;"/>
+    </div>
+
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        let voteDirection = 0;
+
+        function clickVote(direction) {
+            if (direction === voteDirection) {
+                direction = 0;
+            }
+            $.post("/data/topic/vote", {
+                topicId: 159523,
+                _tta: Codeforces.tta(),
+                topicRevisionId: 446939,
+                vote: direction,
+            }, function (data) {
+                if (data.success === "true") {
+                    voteDirection = parseInt(data.voteDirection);
+                    updateTopicVote(159523, voteDirection, data.processed === "true");
+                }
+                Codeforces.showMessage(data.message);
+            }, "json");
+        }
+
+        $(".topic-vote-up-159523").click(function () {
+            clickVote(+1);
+            return false;
+        });
+        $(".topic-vote-down-159523").click(function () {
+            clickVote(-1);
+            return false;
+        });
+    });
+</script></div>
+
+</div>
+<div style="margin-bottom:2em;">
+
+
+<div class="has-topic-id topic" topicId="159347">
+    <div class="title">
+            <a href="/blog/entry/158703">            <p>Codeforces Round 1135 (Div. 2)</p>
+</a>
+    </div>
+
+        <div class="info" style="position:relative;">
+                By&nbsp;<a href="/profile/AksLolCoding" title="International Grandmaster AksLolCoding" class="rated-user user-red">AksLolCoding</a>,
+                    <span class="format-humantime" title="Nov/12/2026 00:28">2 weeks ago</span>,
+                
+                <img style="position: relative;top: 5px;" src="//codeforces.com/codeforces.org/s/26451/images/flags/24/gb.png" alt="In English" title="In English"/>
+
+
+
+            <div class="topic-actions smaller">
+                <ul>
+
+
+                </ul>
+            </div>
+        </div>
+
+    <div class="content">
+        <div class="ttypography"><h1>Hey!</h1><p>It's me, It's <a class="rated-user user-red" href="/profile/AksLolCoding" title="International Grandmaster AksLolCoding">AksLolCoding</a>! I am very excited to invite you to participate in <a href="/contest/2285" title="Codeforces Round 1135 (Div. 2)">Codeforces Round 1135 (Div. 2)</a> which will be held on <a class="contest-time" contestid="2285" href="https://www.timeanddate.com/worldclock/fixedtime.html?day=15&amp;month=11&amp;year=2026&amp;hour=17&amp;min=35&amp;sec=0&amp;p1=166"><span class="format-time-with-dow">Nov/15/2026 17:35 (Moscow time)</span></a>. You will be given <strong>2 hours</strong> to solve <strong>6 problems</strong>. All of the problems were authored by yours truly.</p><p>The round will be rated for all participants with rating lower than 2100.</p><p>I would like to thank to everyone who made this round possible:</p> <ul>   <li><a class="rated-user user-orange" href="/profile/Proof_by_QED" title="Master Proof_by_QED">Proof_by_QED</a> for his legendary coordination</li>   <li>Our amazing force of testers: <a class="rated-user user-red" href="/profile/__baozii__" title="International Grandmaster __baozii__">__baozii__</a>, <a class="rated-user user-red" href="/profile/catgirl" title="Grandmaster catgirl">catgirl</a>, <a class="rated-user user-orange" href="/profile/misteg168" title="International Master misteg168">misteg168</a>, <a class="rated-user user-orange" href="/profile/dinohaur" title="International Master dinohaur">dinohaur</a>, <a class="rated-user user-orange" href="/profile/cry" title="International Master cry">cry</a>, <a class="rated-user user-orange" href="/profile/aryanc403" title="Master aryanc403">aryanc403</a>, <a class="rated-user user-orange" href="/profile/Edu175" title="Master Edu175">Edu175</a>, <a class="rated-user user-orange" href="/profile/amsraman" title="Master amsraman">amsraman</a>, <a class="rated-user user-orange" href="/profile/hunglvh" title="Master hunglvh">hunglvh</a>, <a class="rated-user user-orange" href="/profile/hocln" title="Master hocln">hocln</a>, <a class="rated-user user-orange" href="/profile/diss_quack" title="Master diss_quack">diss_quack</a>, <a class="rated-user user-orange" href="/profile/ItzsleepyXD" title="Master ItzsleepyXD">ItzsleepyXD</a>, <a class="rated-user user-violet" href="/profile/Argentum47" title="Candidate Master Argentum47">Argentum47</a>, <a class="rated-user user-violet" href="/profile/nikolashami" title="Candidate Master nikolashami">nikolashami</a>, <a class="rated-user user-violet" href="/profile/wakanda-forever" title="Candidate Master wakanda-forever">wakanda-forever</a>, <a class="rated-user user-blue" href="/profile/Vikas_soni" title="Expert Vikas_soni">Vikas_soni</a>, <a class="rated-user user-blue" href="/profile/DivinePunishment" title="Expert DivinePunishment">DivinePunishment</a>, <a class="rated-user user-blue" href="/profile/simplelife" title="Expert simplelife">simplelife</a>, <a class="rated-user user-blue" href="/profile/nik_exists" title="Expert nik_exists">nik_exists</a></li>   <li>Our force of nontesters: <a class="rated-user user-orange" href="/profile/Intellegent" title="International Master Intellegent">Intellegent</a>, <a class="rated-user user-orange" href="/profile/C0DET1GER" title="Master C0DET1GER">C0DET1GER</a>, <a class="rated-user user-blue" href="/profile/Lechaa" title="Expert Lechaa">Lechaa</a>, <a class="rated-user user-cyan" href="/profile/apollo07" title="Specialist apollo07">apollo07</a>, <a class="rated-user user-cyan" href="/profile/ByteRaider" title="Specialist ByteRaider">ByteRaider</a>, <a class="rated-user user-green" href="/profile/.Habiba." title="Pupil .Habiba.">.Habiba.</a></li>   <li><a class="rated-user user-violet" href="/profile/i-love-ayase-momo" title="Candidate Master i-love-ayase-momo">i-love-ayase-momo</a> for sponsoring the round with nitro basic</li>   <li><a class="rated-user user-orange" href="/profile/Alexdat2000" title="Master Alexdat2000">Alexdat2000</a> for Russian translation</li>   <li><a class="rated-user user-admin" href="/profile/MikeMirzayanov" title="Headquarters, MikeMirzayanov">MikeMirzayanov</a> and <a class="rated-user user-legendary" href="/profile/KAN" title="Legendary Grandmaster KAN"><span class="legendary-user-first-letter">K</span>AN</a> for the wonderful Codeforces and Polygon platforms.</li> </ul><p>Score distribution: </p> <center>$$$500-1250-1500-2000-2500-3250$$$</center><p>Good luck and enjoy!</p><p>UPD: <a href="https://codeforces.com/blog/entry/158823">Editorial</a> is out!</p><p><img alt=" " src="/predownloaded/f2/d1/f2d1d61183f77eecbec085282b8651aa5c358171.png" style="max-width: 100.0%;max-height: 100.0%;" /></p></div>
+
+            <p class="topic-options">
+                <a class="topic-read-more" href="/blog/entry/158703">Full text and comments »</a>
+            </p>
+    </div>
+
+
+        <div style="font-size: 1.1rem;line-height: 1.1rem;padding-bottom: 0.5em;">
+            <img src="//codeforces.com/codeforces.org/s/26451/images/icons/paperclip-16x16.png" style="vertical-align: middle;"/> <span style="padding: 0 0.35em;">Announcement of <a href="/contest/2285" class="notice" style="text-decoration: none;">Codeforces Round 1135 (Div. 2)</a> </span>
+        </div>
+        
+            <script type="text/javascript">
+    $(document).ready(function () {
+        $(".delete-resource-link-353153-159347").click(function() {
+            var that = this;
+            Codeforces.confirm("Are you sure you want to detach a contest?", function () {
+                $.post("/data/blogAndContest", {
+                    action: "detachBlogFromContest",
+                    blogId: "353153",
+                    blogEntryId: "158703",
+                    contestId: $(that).attr("data-contestId"),
+                    resourceIds: $(that).attr("data-resourceIds")
+                }, function(json) {        
+                    Codeforces.reloadAndShowMessageOrShowError(json, "Contest detached");
+                });
+            }, function () {}, "Yes", "No");
+        });
+    });
+</script>
+        
+
+        <div style="font-size: 1.1rem;line-height: 11px;">
+            <img style="vertical-align: middle;" src="//codeforces.com/codeforces.org/s/26451/images/blog/tags.png" title="Tags" alt="Tags"/>
+                <span style="padding: 0 0.35em;">
+    <a href="/search?query=codeforces" class="tag notice" style="text-decoration: none;">codeforces</a>,
+                </span>
+                <span style="padding: 0 0.35em;">
+    <a href="/search?query=div2" class="tag notice" style="text-decoration: none;">div2</a>,
+                </span>
+                <span style="padding: 0 0.35em;">
+    <a href="/search?query=announcement" class="tag notice" style="text-decoration: none;">announcement</a>
+                </span>
+        </div>
+
+
+    <div class="roundbox meta borderTopRound borderBottomRound" style="">
+        <div class="left-meta">
+            <ul>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-up-159347"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/voteup-gray.png"
+            alt="Vote: I like it" title="Vote: I like it"
+        /></a>
+
+
+</li>
+                    <li style="line-height: 1.6em;">
+
+        
+        <span class="topic-rating topic-rating-159347" title="Topic rating" data-topicId=159347 data-rawRating=552 style='font-size:larger;position:relative;bottom:1px;font-weight:bold;color:green'>+552</span>
+        
+</li>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-down-159347"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/votedown-gray.png"
+            alt="Vote: I do not like it" title="Vote: I do not like it"
+        /></a>
+
+
+</li>
+            </ul>
+        </div>
+
+
+            <span style="position: relative; line-height: 1.65em; top: 0.75rem; left: 0.8em;">
+            </span>
+
+        <div class="right-meta">
+            <ul>
+                    <li>        <a href="/profile/AksLolCoding"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/user_16x16.png"
+            alt="Author" title="Author"
+        /></a>
+
+
+        <a href="/profile/AksLolCoding">
+        AksLolCoding
+        </a>
+</li>
+                    <li>        <img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/date_16x16.png"
+            alt="Publication date" title="Publication date"
+        />
+
+
+        
+        <span class="format-humantime" title="Nov/12/2026 00:28">2 weeks ago</span>
+        
+</li>
+                    <li>        <a href="/blog/entry/158703#comments"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/comments_16x16.png"
+            alt="Comments" title="Comments"
+        /></a>
+
+
+        <a href="/blog/entry/158703#comments">
+        141
+        </a>
+</li>
+            </ul>
+        </div>
+
+        <br style="clear:both;"/>
+    </div>
+
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        let voteDirection = 0;
+
+        function clickVote(direction) {
+            if (direction === voteDirection) {
+                direction = 0;
+            }
+            $.post("/data/topic/vote", {
+                topicId: 159347,
+                _tta: Codeforces.tta(),
+                topicRevisionId: 446484,
+                vote: direction,
+            }, function (data) {
+                if (data.success === "true") {
+                    voteDirection = parseInt(data.voteDirection);
+                    updateTopicVote(159347, voteDirection, data.processed === "true");
+                }
+                Codeforces.showMessage(data.message);
+            }, "json");
+        }
+
+        $(".topic-vote-up-159347").click(function () {
+            clickVote(+1);
+            return false;
+        });
+        $(".topic-vote-down-159347").click(function () {
+            clickVote(-1);
+            return false;
+        });
+    });
+</script></div>
+
+</div>
+<div style="margin-bottom:2em;">
+
+
+<div class="has-topic-id topic" topicId="159275">
+    <div class="title">
+            <a href="/blog/entry/158631">            <p>Codeforces Round 1134 (Div. 4)</p>
+</a>
+    </div>
+
+        <div class="info" style="position:relative;">
+                By&nbsp;<a href="/profile/MikeMirzayanov" title="Headquarters, MikeMirzayanov" class="rated-user user-admin">MikeMirzayanov</a>,
+                    <span class="format-humantime" title="Nov/09/2026 16:48">3 weeks ago</span>,
+                
+                <img style="position: relative;top: 5px;" src="//codeforces.com/codeforces.org/s/26451/images/flags/24/gb.png" alt="In English" title="In English"/>
+
+
+
+            <div class="topic-actions smaller">
+                <ul>
+
+
+                </ul>
+            </div>
+        </div>
+
+    <div class="content">
+        <div class="ttypography"><p>Hello Codeforces!</p><p>I am glad to invite you to <a href="/contest/2290" title="Codeforces Round 1134 (Div. 4)">Codeforces Round 1134 (Div. 4)</a>, which will take place on <a class="contest-time" contestid="2290" href="https://www.timeanddate.com/worldclock/fixedtime.html?day=12&amp;month=11&amp;year=2026&amp;hour=17&amp;min=35&amp;sec=0&amp;p1=166"><span class="format-time-with-dow">Nov/12/2026 17:35 (Moscow time)</span></a>. After quite a long break, I have taken up problem setting again — this time working together with AI agents. For me, this is an experiment in getting back into problem writing, and we will see together how successful AI turns out to be as a partner in this work. I am looking forward to seeing both Div. 4 participants competing officially and everyone else joining out of competition!</p> <div style="height: 1.0em;"></div> <div class="spoiler"><b class="spoiler-title">Why I decided to author this round (a bit of lyrics and rambling)</b><div class="spoiler-content" style="display: none;"><p>Yes, I am dictating these words into my phone right now, to put them into shape for you a bit later.</p><p>We live in an amazing time when so many things are changing. I have been programming for more than 25 years now, and throughout almost all of this time I wrote code every day and solved problems every day. At first, these were mostly programming contest problems — they captivated me so much that my whole world revolved around them, I was completely immersed in it. This developed me, pushed me forward, and gave me a kind of motivation that nothing else could. At first it was my way to learn something new, and later it increasingly became my way to bring something new into life. That is how I got into problem setting, started running programming competitions, and gradually moved from the status of a coach to the status of an organizer. And, as you already know, what captivated me the most were online competitions — the idea of building a platform that would unite people and become a home for lovers of algorithmic, competitive programming. This is what has kept me afloat, like a float on the water, for many years now.</p><p>I have to say that over the last six months the profile of my work has changed quite a lot. In my day-to-day development work, AI agents and the modern development of AI made it so that I dive into low-level code details less often, turning more and more into a reviewer and a high-level — very technical, of course, but probably more of a — manager. I still make all the important decisions about what should be implemented and how it should be implemented, while AI allows me to do things that I previously lacked either the strength or, in some places, the specific competence to do.</p> <div style="float: right;margin: 1.0em 0 1.0em 1.0em;max-width: 300.0px;"> <img src="/predownloaded/7b/76/7b76807d6cbeac0994fd894e56bafe8e90061651.jpg" style="max-width: 100.0%;max-height: 100.0%;" /> <br /> <small><i>I recently celebrated my 3-year gym anniversary. Sports are awesome. Join in!</i></small> </div><p>I have always liked working with the best people in their field. I admire the work of true professionals and always try to learn something from them whenever life brings us together and we do something side by side. In this case, AI agents act as a very important partner for me — with encyclopedic knowledge in almost any area and those very hands, that very executor you can already trust with quite a lot.</p><p>Well, all of that is just lyrics. At the same time, I feel that it would be sad to lose the skills I have built up over these years, to lose that direct interest in code itself. I don't want to completely lose touch with the roots that gave me so much. I believe that programming competitions shaped not only my technical skills, but also my approach to life — how I look at and tackle the problems that come up, and how I move forward to get results. I realize that without this drive — solving problems, inventing them, and that magic that happens at the intersection of authors, coordinators, and participants — my life would become grayer and more faded.</p><p>Recently, for the first time in a long while, I suddenly tried solving a few problems again. And you know, it still fascinates me just the same. For me, it is still a kind of magic and music — I don't know, both art and a game of the mind at the same time.</p><p>After solving literally just a few problems, almost like magic, new problem ideas and little sketches started popping into my head. I didn't stop myself and decided that since this is happening, it is the right time to try preparing another round for you, for the community. And along the way, to see what it looks like from the author's perspective today: how it feels right now to come up with and prepare problems, go through this whole process, and look at it from the inside.</p><p>I worked on most of these problems during my workouts at the gym. I somehow picked up a habit of coming to the gym with my laptop, putting it on a treadmill, and working on some side tasks of my own between sets. Because of this, a workout stretches out for several hours, but it lets me switch gears, get into the flow, and just be with myself. Sometimes I think that workouts for me are a kind of meditation — I slip into a slightly different state of mind, and now it is up to you to judge the result of how that state worked.</p></div></div><p>I am not sure that I will hit the exact difficulty expected of modern Div. 4 rounds, or satisfy all of your expectations and hopes, but it seemed to me that there is something beautiful in the problems I am offering. I urge you to resist the temptation to use AI to solve the problems or resort to any other form of cheating. Instead, let's go through this intellectual holiday together — me and all the honest participants — and make it a good, interesting competition. To avoid any confusion: I see AI as a tool, and it would be silly to turn down its help when developing Codeforces or preparing problems. But a tool should be used for the right things, and breaking the rules during a round is not one of them. During the contest, participants have rules to follow, and they apply to everyone.</p> <div style="height: 1.0em;"></div> <div class="spoiler"><b class="spoiler-title">About the judging queue and the infrastructure migration</b><div class="spoiler-content" style="display: none;"><p>By the way, here is something I am genuinely proud of right now. The work on migrating the Codeforces infrastructure that I announced in the <a href="https://codeforces.com/blog/entry/156620">Telegram sponsorship post</a> is in full swing, and its result is already visible during rounds: the judging queue has practically disappeared. Over the last couple of weeks, participants of official rounds sent about 258 thousand submissions, and the longest wait before judging started was just over three minutes — and even that was at the very end of a Div. 3 round. 99.5% of submissions start being judged less than a minute after they are sent, 95% in less than 15 seconds, and half of all submissions get their verdict within just 6 seconds. For comparison, things were quite different just this summer: during the Div. 3 round on June 12, more than half of the submissions waited in the queue for over a minute, and one in twenty waited for more than eight minutes.</p><p>One of the ideas we applied during the migration is a particular favorite of mine. For easy problems, we started judging solutions on a parallel fleet of auxiliary (aux) invokers. These machines differ slightly in performance from the official ones, so the rule is this: if a solution runs within one fifth of the time limit (TL/5) on every test, we trust that its verdict can be used, and such a solution does not load the main invoker farm at all. If a solution runs longer, it is simply rejudged on the main farm, as usual. Easy problems get the most submissions during a round, and at peak moments some of them now go to the aux fleet, leaving the main farm freer for everything else.</p></div></div><p>I am very grateful to everyone who got involved, cared, and helped make this round happen:</p> <ul>   <li><a class="rated-user user-orange" href="/profile/cry" title="International Master cry">cry</a> for coordinating the round. He was very attentive and tactful  throughout the whole process. I was glad to work with him in exactly these  roles — with me as the author and him as the coordinator — and I deeply  appreciate his contribution to the community.</li>   <li>Special thanks to <a class="rated-user user-blue" href="/profile/Vladosiya" title="Expert Vladosiya">Vladosiya</a> for his many hours of work catching  cheaters after every round. Unfortunately, I am sure that after this round,  too, we will see big changes in the final standings as a result of his work.</li>   <li>Our testers: <a class="rated-user user-red" href="/profile/AksLolCoding" title="International Grandmaster AksLolCoding">AksLolCoding</a>, <a class="rated-user user-orange" href="/profile/aryanc403" title="Master aryanc403">aryanc403</a>, <a class="rated-user user-orange" href="/profile/Proof_by_QED" title="Master Proof_by_QED">Proof_by_QED</a>,  <a class="rated-user user-orange" href="/profile/awoo" title="Master awoo">awoo</a>, <a class="rated-user user-violet" href="/profile/WorldWarV" title="Candidate Master WorldWarV">WorldWarV</a>, <a class="rated-user user-violet" href="/profile/Edeeva" title="Candidate Master Edeeva">Edeeva</a>, <a class="rated-user user-violet" href="/profile/lenarusw" title="Candidate Master lenarusw">lenarusw</a>, <a class="rated-user user-violet" href="/profile/yse" title="Candidate Master yse">yse</a>,  <a class="rated-user user-violet" href="/profile/wakanda-forever" title="Candidate Master wakanda-forever">wakanda-forever</a>, <a class="rated-user user-violet" href="/profile/2-qiym" title="Candidate Master 2-qiym">2-qiym</a>, <a class="rated-user user-blue" href="/profile/simplelife" title="Expert simplelife">simplelife</a>, <a class="rated-user user-blue" href="/profile/Vladosiya" title="Expert Vladosiya">Vladosiya</a>,  <a class="rated-user user-blue" href="/profile/46657526buscaR" title="Expert 46657526buscaR">46657526buscaR</a>, <a class="rated-user user-blue" href="/profile/DivinePunishment" title="Expert DivinePunishment">DivinePunishment</a>, <a class="rated-user user-blue" href="/profile/samsoom" title="Expert samsoom">samsoom</a>,  <a class="rated-user user-blue" href="/profile/chromate00" title="Expert chromate00">chromate00</a>, <a class="rated-user user-blue" href="/profile/nik_exists" title="Expert nik_exists">nik_exists</a>, <a class="rated-user user-blue" href="/profile/samyh" title="Expert samyh">samyh</a>, <a class="rated-user user-blue" href="/profile/linearspace" title="Expert linearspace">linearspace</a>,  <a class="rated-user user-blue" href="/profile/youssef579" title="Expert youssef579">youssef579</a>, <a class="rated-user user-cyan" href="/profile/apollo07" title="Specialist apollo07">apollo07</a>, <a class="rated-user user-cyan" href="/profile/vulestamenkovic" title="Specialist vulestamenkovic">vulestamenkovic</a>, <a class="rated-user user-cyan" href="/profile/ayoooy" title="Specialist ayoooy">ayoooy</a>,  <a class="rated-user user-cyan" href="/profile/s83757" title="Specialist s83757">s83757</a>, <a class="rated-user user-cyan" href="/profile/lattermatter" title="Specialist lattermatter">lattermatter</a>, <a class="rated-user user-green" href="/profile/hannah12345" title="Pupil hannah12345">hannah12345</a>, <a class="rated-user user-gray" href="/profile/ethantran314" title="Newbie ethantran314">ethantran314</a>,  <a class="rated-user user-violet" href="/profile/sabino1" title="Candidate Master sabino1">sabino1</a>, <a class="rated-user user-green" href="/profile/LCatharsis" title="Pupil LCatharsis">LCatharsis</a>, <a class="rated-user user-cyan" href="/profile/sovenok1" title="Specialist sovenok1">sovenok1</a>, <a class="rated-user user-red" href="/profile/nifeshe" title="Grandmaster nifeshe">nifeshe</a>,  <a class="rated-user user-red" href="/profile/Error_Yuan" title="Grandmaster Error_Yuan">Error_Yuan</a>, <a class="rated-user user-violet" href="/profile/Euclid73" title="Candidate Master Euclid73">Euclid73</a>, <a class="rated-user user-green" href="/profile/koseitsukamoto" title="Pupil koseitsukamoto">koseitsukamoto</a>.</li> </ul><p>Here are the format details for the round:</p> <ul>   <li>8 problems and 2 hours 15 minutes to solve them;</li>   <li>ICPC rules with a penalty of 10 minutes for an incorrect submission;</li>   <li>12-hour phase of open hacks after the end of the round (hacks do not give  additional points);</li>   <li>after the end of the open hacking phase, all solutions will be tested on the  updated set of tests, and the ratings will be recalculated;</li>   <li>by default, only &quot;trusted&quot; participants are shown in the results table (but  the rating will be recalculated for all with initial ratings less than 1400  or unrated participants/newcomers).</li> </ul><p>Only <em>trusted participants of the fourth division</em> will be included in the official standings table. To qualify as a <em>trusted participant of the fourth division</em>, you must:</p> <ul>   <li>take part in at least five rated rounds (and solve at least one problem in  each of them),</li>   <li>have never had a rating of 1400 or higher.</li> </ul><p><strong>Regardless of whether you are a trusted participant of the fourth division or not, if your rating is less than 1400 (or you are a newcomer/unrated), then the round will be rated for you (unless you choose to register unrated).</strong></p><p>We urge participants whose rating is 1400+ not to register new accounts, but simply to take part unofficially. Please also remember the <a href="https://codeforces.com/blog/entry/133941">rule restricting AI use</a> during the contest.</p> <center> <img src="/predownloaded/aa/ca/aacac511cd45397a8e3a54bb2cff5b43cec6e824.jpg" style="max-width: 100.0%;max-height: 100.0%;" /> <br /> <small><i> P.S. On a personal note, today is a truly special and meaningful milestone for me—my daughter just turned 15. I still remember sitting <a href="https://codeforces.com/blog/entry/3102">in the maternity ward 15 years ago</a> with my laptop, deciding whether to postpone the round (spoiler: it did get postponed). How time flies... Happy birthday, my darling! </i></small> </center><p>Good luck, and I hope you enjoy the problems!</p></div>
+
+            <p class="topic-options">
+                <a class="topic-read-more" href="/blog/entry/158631">Full text and comments »</a>
+            </p>
+    </div>
+
+
+        <div style="font-size: 1.1rem;line-height: 1.1rem;padding-bottom: 0.5em;">
+            <img src="//codeforces.com/codeforces.org/s/26451/images/icons/paperclip-16x16.png" style="vertical-align: middle;"/> <span style="padding: 0 0.35em;">Announcement of <a href="/contest/2290" class="notice" style="text-decoration: none;">Codeforces Round 1134 (Div. 4)</a> </span>
+        </div>
+        
+            <script type="text/javascript">
+    $(document).ready(function () {
+        $(".delete-resource-link-1-159275").click(function() {
+            var that = this;
+            Codeforces.confirm("Are you sure you want to detach a contest?", function () {
+                $.post("/data/blogAndContest", {
+                    action: "detachBlogFromContest",
+                    blogId: "1",
+                    blogEntryId: "158631",
+                    contestId: $(that).attr("data-contestId"),
+                    resourceIds: $(that).attr("data-resourceIds")
+                }, function(json) {        
+                    Codeforces.reloadAndShowMessageOrShowError(json, "Contest detached");
+                });
+            }, function () {}, "Yes", "No");
+        });
+    });
+</script>
+        
+
+        <div style="font-size: 1.1rem;line-height: 11px;">
+            <img style="vertical-align: middle;" src="//codeforces.com/codeforces.org/s/26451/images/blog/tags.png" title="Tags" alt="Tags"/>
+                <span style="padding: 0 0.35em;">
+    <a href="/search?query=codeforces" class="tag notice" style="text-decoration: none;">codeforces</a>,
+                </span>
+                <span style="padding: 0 0.35em;">
+    <a href="/search?query=div4" class="tag notice" style="text-decoration: none;">div4</a>,
+                </span>
+                <span style="padding: 0 0.35em;">
+    <a href="/search?query=round" class="tag notice" style="text-decoration: none;">round</a>
+                </span>
+        </div>
+
+
+    <div class="roundbox meta borderTopRound borderBottomRound" style="">
+        <div class="left-meta">
+            <ul>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-up-159275"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/voteup-gray.png"
+            alt="Vote: I like it" title="Vote: I like it"
+        /></a>
+
+
+</li>
+                    <li style="line-height: 1.6em;">
+
+        
+        <span class="topic-rating topic-rating-159275" title="Topic rating" data-topicId=159275 data-rawRating=2339 style='font-size:larger;position:relative;bottom:1px;font-weight:bold;color:green'>+2339</span>
+        
+</li>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-down-159275"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/votedown-gray.png"
+            alt="Vote: I do not like it" title="Vote: I do not like it"
+        /></a>
+
+
+</li>
+            </ul>
+        </div>
+
+
+            <span style="position: relative; line-height: 1.65em; top: 0.75rem; left: 0.8em;">
+            </span>
+
+        <div class="right-meta">
+            <ul>
+                    <li>        <a href="/profile/MikeMirzayanov"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/user_16x16.png"
+            alt="Author" title="Author"
+        /></a>
+
+
+        <a href="/profile/MikeMirzayanov">
+        MikeMirzayanov
+        </a>
+</li>
+                    <li>        <img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/date_16x16.png"
+            alt="Publication date" title="Publication date"
+        />
+
+
+        
+        <span class="format-humantime" title="Nov/09/2026 16:48">3 weeks ago</span>
+        
+</li>
+                    <li>        <a href="/blog/entry/158631#comments"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/comments_16x16.png"
+            alt="Comments" title="Comments"
+        /></a>
+
+
+        <a href="/blog/entry/158631#comments">
+        198
+        </a>
+</li>
+            </ul>
+        </div>
+
+        <br style="clear:both;"/>
+    </div>
+
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        let voteDirection = 0;
+
+        function clickVote(direction) {
+            if (direction === voteDirection) {
+                direction = 0;
+            }
+            $.post("/data/topic/vote", {
+                topicId: 159275,
+                _tta: Codeforces.tta(),
+                topicRevisionId: 446204,
+                vote: direction,
+            }, function (data) {
+                if (data.success === "true") {
+                    voteDirection = parseInt(data.voteDirection);
+                    updateTopicVote(159275, voteDirection, data.processed === "true");
+                }
+                Codeforces.showMessage(data.message);
+            }, "json");
+        }
+
+        $(".topic-vote-up-159275").click(function () {
+            clickVote(+1);
+            return false;
+        });
+        $(".topic-vote-down-159275").click(function () {
+            clickVote(-1);
+            return false;
+        });
+    });
+</script></div>
+
+</div>
+<div style="margin-bottom:2em;">
+
+
+<div class="has-topic-id topic" topicId="158380">
+    <div class="title">
+            <a href="/blog/entry/157736">            <p>Codeforces Round 1130 (Div. 2)</p>
+</a>
+    </div>
+
+        <div class="info" style="position:relative;">
+                By&nbsp;<a href="/profile/MaxBlazeIceInk" title="Master MaxBlazeIceInk" class="rated-user user-orange">MaxBlazeIceInk</a>,
+                    <a href="/topic/158380/en31">history</a>,
+                    <span class="format-humantime" title="Oct/14/2026 12:43">6 weeks ago</span>,
+                
+                <img style="position: relative;top: 5px;" src="//codeforces.com/codeforces.org/s/26451/images/flags/24/gb.png" alt="In English" title="In English"/>
+
+
+
+            <div class="topic-actions smaller">
+                <ul>
+
+
+                </ul>
+            </div>
+        </div>
+
+    <div class="content">
+        <div class="ttypography"><h1>Hello, Codeforces!</h1><p>We are very excited to invite you to participate in <a href="/contest/2272" title="Codeforces Round 1130 (Div. 2)">Codeforces Round 1130 (Div. 2)</a> which will be held on <a class="contest-time" contestid="2272" href="https://www.timeanddate.com/worldclock/fixedtime.html?day=26&amp;month=10&amp;year=2026&amp;hour=17&amp;min=35&amp;sec=0&amp;p1=166"><span class="format-time-with-dow">Oct/26/2026 17:35 (Moscow time)</span></a>. You will be given <strong>2</strong> hours and <strong>15</strong> minutes to solve <strong>7</strong> problems. </p><p>The problems were prepared by <a class="rated-user user-orange" href="/profile/yvbf" title="Master yvbf">yvbf</a>, <a class="rated-user user-orange" href="/profile/JerrySyr" title="Master JerrySyr">JerrySyr</a>, <a class="rated-user user-blue" href="/profile/MoScenix" title="Expert MoScenix">MoScenix</a> and me.</p><p>As <a class="rated-user user-orange" href="/profile/yvbf" title="Master yvbf">yvbf</a> always says, remember to eat well before and after the contest.</p><p>We would like to give special thanks to:</p> <ul>   <li><a class="rated-user user-legendary" href="/profile/Um_nik" title="Legendary Grandmaster Um_nik"><span class="legendary-user-first-letter">U</span>m_nik</a> for the preliminary review of this contest.</li>   <li><a class="rated-user user-orange" href="/profile/cry" title="International Master cry">cry</a> for the brilliant and great coordination.</li>   <li><a class="rated-user user-red" href="/profile/AksLolCoding" title="International Grandmaster AksLolCoding">AksLolCoding</a>, <a class="rated-user user-red" href="/profile/__baozii__" title="International Grandmaster __baozii__">__baozii__</a>, <a class="rated-user user-red" href="/profile/-firefly-" title="Grandmaster -firefly-">-firefly-</a> for red testing.</li>   <li><a class="rated-user user-orange" href="/profile/GUAIKATTO" title="Master GUAIKATTO">GUAIKATTO</a>, <a class="rated-user user-orange" href="/profile/More" title="Master More">More</a>, <a class="rated-user user-orange" href="/profile/7_divided_by_3" title="Master 7_divided_by_3">7_divided_by_3</a> for yellow testing.</li>   <li><a class="rated-user user-violet" href="/profile/Edeeva" title="Candidate Master Edeeva">Edeeva</a>, <a class="rated-user user-violet" href="/profile/WorldWarV" title="Candidate Master WorldWarV">WorldWarV</a>, <a class="rated-user user-violet" href="/profile/yinruiyang" title="Candidate Master yinruiyang">yinruiyang</a> for purple testing.</li>   <li><a class="rated-user user-blue" href="/profile/Misaka16172" title="Expert Misaka16172">Misaka16172</a>, <a class="rated-user user-blue" href="/profile/nik_exists" title="Expert nik_exists">nik_exists</a>, <a class="rated-user user-blue" href="/profile/Yzm007" title="Expert Yzm007">Yzm007</a> for blue testing.</li>   <li><a class="rated-user user-cyan" href="/profile/MORNING" title="Specialist MORNING">MORNING</a> for cyan testing.</li>   <li><a class="rated-user user-admin" href="/profile/MikeMirzayanov" title="Headquarters, MikeMirzayanov">MikeMirzayanov</a>, <a class="rated-user user-legendary" href="/profile/KAN" title="Legendary Grandmaster KAN"><span class="legendary-user-first-letter">K</span>AN</a> for the great platforms.</li>   <li><a class="rated-user user-orange" href="/profile/Alexdat2000" title="Master Alexdat2000">Alexdat2000</a> for detailed Russian translation.</li>   <li><a class="rated-user user-blue" href="/profile/TianTianChaoFangDe" title="Expert TianTianChaoFangDe">TianTianChaoFangDe</a>, <a class="rated-user user-blue" href="/profile/tc_adventureking" title="Expert tc_adventureking">tc_adventureking</a>, <a class="rated-user user-orange" href="/profile/MaxBlazeIceInk" title="Master MaxBlazeIceInk">MaxBlazeIceInk</a> for providing problem ideas ( but declined :-/ ).</li> </ul><p><strong>UPD1:</strong> Score distribution:</p> <center>$$$500 - 1000 - 1000 - 1250 - 1750 - 2000 - 2500$$$</center><p>We are such a group of committed codeforces users. It's our first time to hold a formal round on codeforces, so we also hope you enjoy the problems!</p><p><strong>Good luck and have fun!</strong></p><p><strong>UPD2:</strong> Congrats to the winners:</p><p><strong>Unofficial</strong>:</p><p>1.<a class="rated-user user-red" href="/profile/peti1234" title="International Grandmaster peti1234">peti1234</a></p><p>2.<a class="rated-user user-legendary" href="/profile/potato167" title="Legendary Grandmaster potato167"><span class="legendary-user-first-letter">p</span>otato167</a></p><p>3.<a class="rated-user user-blue" href="/profile/MillionDays" title="Expert MillionDays">MillionDays</a></p><p>4.<a class="rated-user user-legendary" href="/profile/Lynkcat" title="Legendary Grandmaster Lynkcat"><span class="legendary-user-first-letter">L</span>ynkcat</a></p><p>5.<a class="rated-user user-legendary" href="/profile/maspy" title="Legendary Grandmaster maspy"><span class="legendary-user-first-letter">m</span>aspy</a></p><p><strong>Official</strong>:</p><p>1.<a class="rated-user user-blue" href="/profile/MillionDays" title="Expert MillionDays">MillionDays</a></p><p>2.<a class="rated-user user-violet" href="/profile/RainRecall" title="Candidate Master RainRecall">RainRecall</a></p><p>3.<a class="rated-user user-blue" href="/profile/Hienbeo" title="Expert Hienbeo">Hienbeo</a></p><p>4.<a class="rated-user user-green" href="/profile/Koo_Pung-Kei" title="Pupil Koo_Pung-Kei">Koo_Pung-Kei</a></p><p>5.<a class="rated-user user-gray" href="/profile/Velz" title="Newbie Velz">Velz</a></p><p><strong>UPD3:</strong> Editorial is open:</p><p><a href="https://codeforces.com/blog/entry/158188">Editorial</a></p></div>
+
+            <p class="topic-options">
+                <a class="topic-read-more" href="/blog/entry/157736">Full text and comments »</a>
+            </p>
+    </div>
+
+
+        <div style="font-size: 1.1rem;line-height: 1.1rem;padding-bottom: 0.5em;">
+            <img src="//codeforces.com/codeforces.org/s/26451/images/icons/paperclip-16x16.png" style="vertical-align: middle;"/> <span style="padding: 0 0.35em;">Announcement of <a href="/contest/2272" class="notice" style="text-decoration: none;">Codeforces Round 1130 (Div. 2)</a> </span>
+        </div>
+        
+            <script type="text/javascript">
+    $(document).ready(function () {
+        $(".delete-resource-link-392560-158380").click(function() {
+            var that = this;
+            Codeforces.confirm("Are you sure you want to detach a contest?", function () {
+                $.post("/data/blogAndContest", {
+                    action: "detachBlogFromContest",
+                    blogId: "392560",
+                    blogEntryId: "157736",
+                    contestId: $(that).attr("data-contestId"),
+                    resourceIds: $(that).attr("data-resourceIds")
+                }, function(json) {        
+                    Codeforces.reloadAndShowMessageOrShowError(json, "Contest detached");
+                });
+            }, function () {}, "Yes", "No");
+        });
+    });
+</script>
+        
+
+
+
+    <div class="roundbox meta borderTopRound borderBottomRound" style="">
+        <div class="left-meta">
+            <ul>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-up-158380"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/voteup-gray.png"
+            alt="Vote: I like it" title="Vote: I like it"
+        /></a>
+
+
+</li>
+                    <li style="line-height: 1.6em;">
+
+        
+        <span class="topic-rating topic-rating-158380" title="Topic rating" data-topicId=158380 data-rawRating=163 style='font-size:larger;position:relative;bottom:1px;font-weight:bold;color:green'>+163</span>
+        
+</li>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-down-158380"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/votedown-gray.png"
+            alt="Vote: I do not like it" title="Vote: I do not like it"
+        /></a>
+
+
+</li>
+            </ul>
+        </div>
+
+
+            <span style="position: relative; line-height: 1.65em; top: 0.75rem; left: 0.8em;">
+            </span>
+
+        <div class="right-meta">
+            <ul>
+                    <li>        <a href="/profile/MaxBlazeIceInk"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/user_16x16.png"
+            alt="Author" title="Author"
+        /></a>
+
+
+        <a href="/profile/MaxBlazeIceInk">
+        MaxBlazeIceInk
+        </a>
+</li>
+                    <li>        <img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/date_16x16.png"
+            alt="Publication date" title="Publication date"
+        />
+
+
+        
+        <span class="format-humantime" title="Oct/14/2026 12:43">6 weeks ago</span>
+        
+</li>
+                    <li>        <a href="/blog/entry/157736#comments"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/comments_16x16.png"
+            alt="Comments" title="Comments"
+        /></a>
+
+
+        <a href="/blog/entry/157736#comments">
+        130
+        </a>
+</li>
+            </ul>
+        </div>
+
+        <br style="clear:both;"/>
+    </div>
+
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        let voteDirection = 0;
+
+        function clickVote(direction) {
+            if (direction === voteDirection) {
+                direction = 0;
+            }
+            $.post("/data/topic/vote", {
+                topicId: 158380,
+                _tta: Codeforces.tta(),
+                topicRevisionId: 444896,
+                vote: direction,
+            }, function (data) {
+                if (data.success === "true") {
+                    voteDirection = parseInt(data.voteDirection);
+                    updateTopicVote(158380, voteDirection, data.processed === "true");
+                }
+                Codeforces.showMessage(data.message);
+            }, "json");
+        }
+
+        $(".topic-vote-up-158380").click(function () {
+            clickVote(+1);
+            return false;
+        });
+        $(".topic-vote-down-158380").click(function () {
+            clickVote(-1);
+            return false;
+        });
+    });
+</script></div>
+
+</div>
+<div style="margin-bottom:2em;">
+
+
+<div class="has-topic-id topic" topicId="159106">
+    <div class="title">
+            <a href="/blog/entry/158462">            <p>Codeforces Round 1133 (Div. 1, Div. 2)</p>
+</a>
+    </div>
+
+        <div class="info" style="position:relative;">
+                By&nbsp;<a href="/profile/applepi216" title="Master applepi216" class="rated-user user-orange">applepi216</a>,
+                    <span class="format-humantime" title="Nov/04/2026 04:03">3 weeks ago</span>,
+                
+                <img style="position: relative;top: 5px;" src="//codeforces.com/codeforces.org/s/26451/images/flags/24/gb.png" alt="In English" title="In English"/>
+
+
+
+            <div class="topic-actions smaller">
+                <ul>
+
+
+                </ul>
+            </div>
+        </div>
+
+    <div class="content">
+        <div class="ttypography"><h2>Hello Codeforces!</h2><p>We (<a class="rated-user user-orange" href="/profile/applepi216" title="Master applepi216">applepi216</a> and <a class="rated-user user-red" href="/profile/conqueror_of_tourist" title="International Grandmaster conqueror_of_tourist">conqueror_of_tourist</a>) are glad to invite you to <a href="/contest/2279" title="Codeforces Round 1133 (Div. 1)">Codeforces Round 1133 (Div. 1)</a> and <a href="/contest/2280" title="Codeforces Round 1133 (Div. 2)">Codeforces Round 1133 (Div. 2)</a>, which will start at <a class="contest-time" contestid="2279" href="https://www.timeanddate.com/worldclock/fixedtime.html?day=7&amp;month=11&amp;year=2026&amp;hour=17&amp;min=35&amp;sec=0&amp;p1=166"><span class="format-time-with-dow">Nov/07/2026 17:35 (Moscow time)</span></a>.</p><p>The contests will run for <strong>2.5 hours</strong> and have <strong>6 tasks each</strong>. Both contests will be <strong>rated</strong>.</p><p>The round may contain an <a href="https://codeforces.com/blog/entry/45307">interactive problem</a>, and we recommend recalling how interactive problems work before the round starts.</p><p>We want to thank these people, without whom this round would have been impossible:</p> <ul>   <li><a class="rated-user user-red" href="/profile/244mhq" title="International Grandmaster 244mhq">244mhq</a> for the excellent coordination!</li>   <li><a class="rated-user user-legendary" href="/profile/Um_nik" title="Legendary Grandmaster Um_nik"><span class="legendary-user-first-letter">U</span>m_nik</a> for preliminary review of the round.</li>   <li>users <a class="rated-user user-violet" href="/profile/TheOneYouWant" title="Candidate Master TheOneYouWant">TheOneYouWant</a> and <a class="rated-user user-orange" href="/profile/FlakeLCR" title="Master FlakeLCR">FlakeLCR</a> for proposing problems.</li>   <li><a class="rated-user user-legendary" href="/profile/errorgorn" title="Legendary Grandmaster errorgorn"><span class="legendary-user-first-letter">e</span>rrorgorn</a>, <a class="rated-user user-red" href="/profile/Adam_GS" title="International Grandmaster Adam_GS">Adam_GS</a>, <a class="rated-user user-red" href="/profile/AksLolCoding" title="International Grandmaster AksLolCoding">AksLolCoding</a>, <a class="rated-user user-red" href="/profile/apgpsoop" title="Grandmaster apgpsoop">apgpsoop</a>, <a class="rated-user user-red" href="/profile/YuukiS" title="International Grandmaster YuukiS">YuukiS</a>, <a class="rated-user user-orange" href="/profile/dinohaur" title="International Master dinohaur">dinohaur</a>, <a class="rated-user user-orange" href="/profile/ItsNotMeItsYou" title="Master ItsNotMeItsYou">ItsNotMeItsYou</a>, <a class="rated-user user-orange" href="/profile/misteg168" title="International Master misteg168">misteg168</a>, <a class="rated-user user-orange" href="/profile/omsincoconut" title="Master omsincoconut">omsincoconut</a>, <a class="rated-user user-orange" href="/profile/oursaco" title="Master oursaco">oursaco</a>, <a class="rated-user user-orange" href="/profile/twosquares" title="Master twosquares">twosquares</a>, <a class="rated-user user-violet" href="/profile/Hori" title="Candidate Master Hori">Hori</a>, <a class="rated-user user-violet" href="/profile/madlogic" title="Candidate Master madlogic">madlogic</a>, <a class="rated-user user-violet" href="/profile/Ritwin" title="Candidate Master Ritwin">Ritwin</a>, <a class="rated-user user-blue" href="/profile/chromate00" title="Expert chromate00">chromate00</a>, <a class="rated-user user-blue" href="/profile/Gilwall" title="Expert Gilwall">Gilwall</a>, <a class="rated-user user-cyan" href="/profile/conqueror_of_womais" title="Specialist conqueror_of_womais">conqueror_of_womais</a> for testing and giving a ton of useful feedback!</li>   <li><a class="rated-user user-admin" href="/profile/MikeMirzayanov" title="Headquarters, MikeMirzayanov">MikeMirzayanov</a> and <a class="rated-user user-legendary" href="/profile/KAN" title="Legendary Grandmaster KAN"><span class="legendary-user-first-letter">K</span>AN</a> for the wonderful Codeforces and Polygon platforms.</li> </ul><p>and of course a special thank you to all of you for participating!</p><p>The scoring distribution will be released soon.</p><p><strong>UPD1:</strong> The scoring distribution is released.</p> <ul>   <li>Div 2: $$$500 - 1000 - 1500 - 1750 - 2000 - 2500$$$</li>   <li>Div 1: $$$750 - 1000 - 1250 - 1750 - 2250 - 3000$$$</li> </ul><p><strong>UPD2:</strong> Congratulations to the winners (possibly subject to change)! We hope you enjoyed the contest!</p><h3>Div 1</h3> <ol>   <li><a class="rated-user user-red" href="/profile/k1r1t0" title="International Grandmaster k1r1t0">k1r1t0</a></li>   <li><a class="rated-user user-legendary" href="/profile/tourist" title="Legendary Grandmaster tourist"><span class="legendary-user-first-letter">t</span>ourist</a></li>   <li><a class="rated-user user-red" href="/profile/jeroenodb" title="International Grandmaster jeroenodb">jeroenodb</a></li>   <li><a class="rated-user user-red" href="/profile/boboniu" title="International Grandmaster boboniu">boboniu</a></li>   <li><a class="rated-user user-red" href="/profile/Wang-" title="Grandmaster Wang-">Wang-</a></li> </ol><h3>Div 2</h3> <ol>   <li><a class="rated-user user-green" href="/profile/lifecert" title="Pupil lifecert">lifecert</a></li>   <li><a class="rated-user user-blue" href="/profile/Octagons" title="Expert Octagons">Octagons</a></li>   <li><a class="rated-user user-blue" href="/profile/kicchu_fari_na" title="Expert kicchu_fari_na">kicchu_fari_na</a></li>   <li><a class="rated-user user-blue" href="/profile/mayike2026" title="Expert mayike2026">mayike2026</a></li>   <li><a class="rated-user user-black" href="/profile/KhLinhBeoo" title="Unrated, KhLinhBeoo">KhLinhBeoo</a></li> </ol><p>The editorial will be posted soon.</p><p><strong>UPD3:</strong> <a href="https://codeforces.com/blog/entry/158572">The editorial is here.</a></p></div>
+
+            <p class="topic-options">
+                <a class="topic-read-more" href="/blog/entry/158462">Full text and comments »</a>
+            </p>
+    </div>
+
+
+        <div style="font-size: 1.1rem;line-height: 1.1rem;padding-bottom: 0.5em;">
+            <img src="//codeforces.com/codeforces.org/s/26451/images/icons/paperclip-16x16.png" style="vertical-align: middle;"/> <span style="padding: 0 0.35em;">Announcement of <a href="/contest/2279" class="notice" style="text-decoration: none;">Codeforces Round 1133 (Div. 1)</a> </span>
+        </div>
+        <div style="font-size: 1.1rem;line-height: 1.1rem;padding-bottom: 0.5em;">
+            <img src="//codeforces.com/codeforces.org/s/26451/images/icons/paperclip-16x16.png" style="vertical-align: middle;"/> <span style="padding: 0 0.35em;">Announcement of <a href="/contest/2280" class="notice" style="text-decoration: none;">Codeforces Round 1133 (Div. 2)</a> </span>
+        </div>
+        
+            <script type="text/javascript">
+    $(document).ready(function () {
+        $(".delete-resource-link-327663-159106").click(function() {
+            var that = this;
+            Codeforces.confirm("Are you sure you want to detach a contest?", function () {
+                $.post("/data/blogAndContest", {
+                    action: "detachBlogFromContest",
+                    blogId: "327663",
+                    blogEntryId: "158462",
+                    contestId: $(that).attr("data-contestId"),
+                    resourceIds: $(that).attr("data-resourceIds")
+                }, function(json) {        
+                    Codeforces.reloadAndShowMessageOrShowError(json, "Contest detached");
+                });
+            }, function () {}, "Yes", "No");
+        });
+    });
+</script>
+        
+
+
+
+    <div class="roundbox meta borderTopRound borderBottomRound" style="">
+        <div class="left-meta">
+            <ul>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-up-159106"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/voteup-gray.png"
+            alt="Vote: I like it" title="Vote: I like it"
+        /></a>
+
+
+</li>
+                    <li style="line-height: 1.6em;">
+
+        
+        <span class="topic-rating topic-rating-159106" title="Topic rating" data-topicId=159106 data-rawRating=164 style='font-size:larger;position:relative;bottom:1px;font-weight:bold;color:green'>+164</span>
+        
+</li>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-down-159106"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/votedown-gray.png"
+            alt="Vote: I do not like it" title="Vote: I do not like it"
+        /></a>
+
+
+</li>
+            </ul>
+        </div>
+
+
+            <span style="position: relative; line-height: 1.65em; top: 0.75rem; left: 0.8em;">
+            </span>
+
+        <div class="right-meta">
+            <ul>
+                    <li>        <a href="/profile/applepi216"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/user_16x16.png"
+            alt="Author" title="Author"
+        /></a>
+
+
+        <a href="/profile/applepi216">
+        applepi216
+        </a>
+</li>
+                    <li>        <img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/date_16x16.png"
+            alt="Publication date" title="Publication date"
+        />
+
+
+        
+        <span class="format-humantime" title="Nov/04/2026 04:03">3 weeks ago</span>
+        
+</li>
+                    <li>        <a href="/blog/entry/158462#comments"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/comments_16x16.png"
+            alt="Comments" title="Comments"
+        /></a>
+
+
+        <a href="/blog/entry/158462#comments">
+        113
+        </a>
+</li>
+            </ul>
+        </div>
+
+        <br style="clear:both;"/>
+    </div>
+
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        let voteDirection = 0;
+
+        function clickVote(direction) {
+            if (direction === voteDirection) {
+                direction = 0;
+            }
+            $.post("/data/topic/vote", {
+                topicId: 159106,
+                _tta: Codeforces.tta(),
+                topicRevisionId: 445968,
+                vote: direction,
+            }, function (data) {
+                if (data.success === "true") {
+                    voteDirection = parseInt(data.voteDirection);
+                    updateTopicVote(159106, voteDirection, data.processed === "true");
+                }
+                Codeforces.showMessage(data.message);
+            }, "json");
+        }
+
+        $(".topic-vote-up-159106").click(function () {
+            clickVote(+1);
+            return false;
+        });
+        $(".topic-vote-down-159106").click(function () {
+            clickVote(-1);
+            return false;
+        });
+    });
+</script></div>
+
+</div>
+<div style="margin-bottom:2em;">
+
+
+<div class="has-topic-id topic" topicId="159127">
+    <div class="title">
+            <a href="/blog/entry/158483">            <p>Codeforces Round 1132 (Div. 2)</p>
+</a>
+    </div>
+
+        <div class="info" style="position:relative;">
+                By&nbsp;<a href="/profile/eugenechka.boyko.2_0-0" title="Specialist eugenechka.boyko.2_0-0" class="rated-user user-cyan">eugenechka.boyko.2_0-0</a>,
+                    <span class="format-humantime" title="Nov/04/2026 17:08">3 weeks ago</span>,
+                translation,
+                <img style="position: relative;top: 5px;" src="//codeforces.com/codeforces.org/s/26451/images/flags/24/gb.png" alt="In English" title="In English"/>
+
+
+
+            <div class="topic-actions smaller">
+                <ul>
+
+
+                </ul>
+            </div>
+        </div>
+
+    <div class="content">
+        <div class="ttypography"><h1>HHSgddgd, Codeforces!!</h1><p>I am thrilled to invite you to participate in <a href="/contest/2284" title="Codeforces Round 1132 (Div. 2)">Codeforces Round 1132 (Div. 2)</a>, which will take place on <a class="contest-time" contestid="2284" href="https://www.timeanddate.com/worldclock/fixedtime.html?day=6&amp;month=11&amp;year=2026&amp;hour=17&amp;min=35&amp;sec=0&amp;p1=166"><span class="format-time-with-dow">Nov/06/2026 17:35 (Moscow time)</span></a> and probably won't contain a single $$$\text{XOR}$$$ problem. You will be given <strong>6 problems</strong>, two of which will be divided into subtasks, and <strong>2 hours and 15 minutes</strong> to solve them.</p><p><img src="/predownloaded/a9/62/a9627b9914d79fd96d84ec07999f8323cd716f0a.gif" style="width: 240.0px;float: right;margin: 0 0 16.0px 20.0px;max-width: 100.0%;max-height: 100.0%;" /></p><p>All problems were authored and prepared by <a class="rated-user" href="https://youtu.be/wsygu1mZHSk" style="color: rgb(208,58,228) !important;background: none !important;background-image: none !important;">ot_dre</a>, <a class="rated-user" href="https://youtu.be/wsygu1mZHSk" style="color: rgb(136,110,100) !important;background: none !important;background-image: none !important;">d0esn</a>, <a class="rated-user" href="https://youtu.be/wsygu1mZHSk" style="color: rgb(56,28,73) !important;background: none !important;background-image: none !important;">amof</a> and me.</p><p><strong>ALERT ALERT</strong> The round may contain <a href="https://codeforces.com/blog/entry/45307">interactive</a> and <a href="https://codeforces.com/blog/entry/147996">communication</a> problems. We recommend familiarizing yourself with these formats beforehand.</p><p>I would also like to express my heartfelt gratitude to everyone who made this round possible:</p> <ul>   <li><a class="rated-user user-red" href="/profile/nifeshe" title="Grandmaster nifeshe">nifeshe</a> for making the coordination process so enjoyable and discussing the problems</li>   <li><a class="rated-user user-blue" href="/profile/Vladosiya" title="Expert Vladosiya">Vladosiya</a> for discussing the problems at an early stage</li>   <li>all our testers:</li>   <li>all our VIP testers: <a class="rated-user user-violet" href="/profile/suprend" title="Candidate Master suprend">suprend</a>, <a class="rated-user user-blue" href="/profile/ColobocCodeforces" title="Expert ColobocCodeforces">ColobocCodeforces</a>, <a class="rated-user user-orange" href="/profile/employed" title="Master employed">employed</a>, <a class="rated-user user-orange" href="/profile/Rvess" title="Master Rvess">Rvess</a>, <a class="rated-user user-red" href="/profile/__baozii__" title="International Grandmaster __baozii__">__baozii__</a>, <a class="rated-user user-orange" href="/profile/temporary1" title="International Master temporary1">temporary1</a>, <a class="rated-user user-green" href="/profile/ne_justlm" title="Pupil ne_justlm">ne_justlm</a>, <a class="rated-user user-cyan" href="/profile/linearspace" title="Specialist linearspace">linearspace</a>, <a class="rated-user user-violet" href="/profile/robert9524" title="Candidate Master robert9524">robert9524</a>, <a class="rated-user user-violet" href="/profile/Nyemot" title="Candidate Master Nyemot">Nyemot</a>, <a class="rated-user user-red" href="/profile/A_G" title="International Grandmaster A_G">A_G</a>, <a class="rated-user user-red" href="/profile/AksLolCoding" title="International Grandmaster AksLolCoding">AksLolCoding</a>, <a class="rated-user user-blue" href="/profile/nik_exists" title="Expert nik_exists">nik_exists</a>, <a class="rated-user user-blue" href="/profile/m3tr0" title="Expert m3tr0">m3tr0</a>, <a class="rated-user user-orange" href="/profile/amsraman" title="Master amsraman">amsraman</a>, <a class="rated-user user-orange" href="/profile/Proof_by_QED" title="Master Proof_by_QED">Proof_by_QED</a>, <a class="rated-user user-orange" href="/profile/Stathis" title="Master Stathis">Stathis</a>, <a class="rated-user user-red" href="/profile/sammyuri" title="International Grandmaster sammyuri">sammyuri</a>, <a class="rated-user user-green" href="/profile/KWAMP" title="Pupil KWAMP">KWAMP</a>, <a class="rated-user user-violet" href="/profile/Pie_TealCompressorDragon" title="Candidate Master Pie_TealCompressorDragon">Pie_TealCompressorDragon</a>, <a class="rated-user user-red" href="/profile/Dragos" title="Grandmaster Dragos">Dragos</a>, <a class="rated-user user-orange" href="/profile/flammifer" title="Master flammifer">flammifer</a>, <a class="rated-user user-blue" href="/profile/h4cker3" title="Expert h4cker3">h4cker3</a>, <a class="rated-user user-red" href="/profile/jeroenodb" title="International Grandmaster jeroenodb">jeroenodb</a>, <a class="rated-user user-blue" href="/profile/samsoom" title="Expert samsoom">samsoom</a>, <a class="rated-user user-orange" href="/profile/aryanc403" title="Master aryanc403">aryanc403</a>, <a class="rated-user user-orange" href="/profile/ItzsleepyXD" title="Master ItzsleepyXD">ItzsleepyXD</a>, <a class="rated-user user-red" href="/profile/catgirl" title="Grandmaster catgirl">catgirl</a></li>   <li><a class="rated-user user-admin" href="/profile/MikeMirzayanov" title="Headquarters, MikeMirzayanov">MikeMirzayanov</a> and <a class="rated-user user-legendary" href="/profile/KAN" title="Legendary Grandmaster KAN"><span class="legendary-user-first-letter">K</span>AN</a> for the Codeforces and Polygon platforms</li>   <li><a class="rated-user user-legendary" href="https://codeforces.com/profile/" style="background-position: 83.0% 50.0% !important;">You</a> for participating in the round!</li> </ul> <div style="clear: both;"></div><p>The scoring distribution is: $$$(500 + 500) - 1000 - (1000 + 1250) - 2000 - 2500 - 2750$$$.</p><p>Congratulations to the winners!!</p><p>Div. 1</p> <ol>   <li><p><a class="rated-user user-legendary" href="/profile/maspy" title="Legendary Grandmaster maspy"><span class="legendary-user-first-letter">m</span>aspy</a></p></li>   <li><p><a class="rated-user user-red" href="/profile/k1r1t0" title="International Grandmaster k1r1t0">k1r1t0</a></p></li>   <li><p><a class="rated-user user-red" href="/profile/Forested" title="Grandmaster Forested">Forested</a></p></li>   <li><p><a class="rated-user user-red" href="/profile/AmirAli-Asgari" title="International Grandmaster AmirAli-Asgari">AmirAli-Asgari</a></p></li>   <li><p><a class="rated-user user-red" href="/profile/risujiroh" title="Grandmaster risujiroh">risujiroh</a></p></li> </ol><p>Div. 2</p> <ol>   <li><p><a class="rated-user user-blue" href="/profile/TripToAzerbaijan" title="Expert TripToAzerbaijan">TripToAzerbaijan</a></p></li>   <li><p><a class="rated-user user-blue" href="/profile/AngleHai" title="Expert AngleHai">AngleHai</a></p></li>   <li><p><a class="rated-user user-violet" href="/profile/_vthong" title="Candidate Master _vthong">_vthong</a></p></li>   <li><p><a class="rated-user user-blue" href="/profile/M1LLI0N_PP" title="Expert M1LLI0N_PP">M1LLI0N_PP</a></p></li>   <li><p><a class="rated-user user-violet" href="/profile/ymh114514" title="Candidate Master ymh114514">ymh114514</a></p></li> </ol><p>First AC</p><p>A1: <a class="rated-user user-orange" href="/profile/Timosh" title="Master Timosh">Timosh</a>: <a href="/contest/2284/submission/397583323" title="Submission 397583323 by Timosh">397583323</a></p><p>A2: <a class="rated-user user-orange" href="/profile/sevlll777" title="International Master sevlll777">sevlll777</a>: <a href="/contest/2284/submission/397583860" title="Submission 397583860 by sevlll777">397583860</a></p><p>B: <a class="rated-user user-violet" href="/profile/_smart_stupid_" title="Candidate Master _smart_stupid_">_smart_stupid_</a>: <a href="/contest/2284/submission/397587917" title="Submission 397587917 by _smart_stupid_">397587917</a></p><p>C1: <a class="rated-user user-orange" href="/profile/JerrySyr" title="Master JerrySyr">JerrySyr</a>: <a href="/contest/2284/submission/397588504" title="Submission 397588504 by JerrySyr">397588504</a></p><p>C2: <a class="rated-user user-cyan" href="/profile/satyn" title="Specialist satyn">satyn</a>: <a href="/contest/2284/submission/397592029" title="Submission 397592029 by satyn">397592029</a></p><p>D: <a class="rated-user user-red" href="/profile/Saturnalorbit" title="Grandmaster Saturnalorbit">Saturnalorbit</a>: <a href="/contest/2284/submission/397599309" title="Submission 397599309 by Saturnalorbit">397599309</a></p><p>E: <a class="rated-user user-orange" href="/profile/Mkswll" title="International Master Mkswll">Mkswll</a>: <a href="/contest/2284/submission/397617904" title="Submission 397617904 by Mkswll">397617904</a></p><p>F: <a class="rated-user user-legendary" href="/profile/maspy" title="Legendary Grandmaster maspy"><span class="legendary-user-first-letter">m</span>aspy</a>: <a href="/contest/2284/submission/397615261" title="Submission 397615261 by maspy">397615261</a></p><p><a href="https://codeforces.com/blog/entry/158624">The Editorial</a> is here.</p></div>
+
+            <p class="topic-options">
+                <a class="topic-read-more" href="/blog/entry/158483">Full text and comments »</a>
+            </p>
+    </div>
+
+
+        <div style="font-size: 1.1rem;line-height: 1.1rem;padding-bottom: 0.5em;">
+            <img src="//codeforces.com/codeforces.org/s/26451/images/icons/paperclip-16x16.png" style="vertical-align: middle;"/> <span style="padding: 0 0.35em;">Announcement of <a href="/contest/2284" class="notice" style="text-decoration: none;">Codeforces Round 1132 (Div. 2)</a> </span>
+        </div>
+        
+            <script type="text/javascript">
+    $(document).ready(function () {
+        $(".delete-resource-link-435119-159127").click(function() {
+            var that = this;
+            Codeforces.confirm("Are you sure you want to detach a contest?", function () {
+                $.post("/data/blogAndContest", {
+                    action: "detachBlogFromContest",
+                    blogId: "435119",
+                    blogEntryId: "158483",
+                    contestId: $(that).attr("data-contestId"),
+                    resourceIds: $(that).attr("data-resourceIds")
+                }, function(json) {        
+                    Codeforces.reloadAndShowMessageOrShowError(json, "Contest detached");
+                });
+            }, function () {}, "Yes", "No");
+        });
+    });
+</script>
+        
+
+
+
+    <div class="roundbox meta borderTopRound borderBottomRound" style="">
+        <div class="left-meta">
+            <ul>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-up-159127"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/voteup-gray.png"
+            alt="Vote: I like it" title="Vote: I like it"
+        /></a>
+
+
+</li>
+                    <li style="line-height: 1.6em;">
+
+        
+        <span class="topic-rating topic-rating-159127" title="Topic rating" data-topicId=159127 data-rawRating=247 style='font-size:larger;position:relative;bottom:1px;font-weight:bold;color:green'>+247</span>
+        
+</li>
+                    <li style="line-height: 1.6em;">        <a href="#" class="topic-vote-down-159127"><img style="vertical-align:middle;position:relative;top:-0.2em" src="//codeforces.com/codeforces.org/s/26451/images/actions/votedown-gray.png"
+            alt="Vote: I do not like it" title="Vote: I do not like it"
+        /></a>
+
+
+</li>
+            </ul>
+        </div>
+
+
+            <span style="position: relative; line-height: 1.65em; top: 0.75rem; left: 0.8em;">
+            </span>
+
+        <div class="right-meta">
+            <ul>
+                    <li>        <a href="/profile/eugenechka.boyko.2_0-0"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/user_16x16.png"
+            alt="Author" title="Author"
+        /></a>
+
+
+        <a href="/profile/eugenechka.boyko.2_0-0">
+        eugenechka.boyko.2_0-0
+        </a>
+</li>
+                    <li>        <img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/date_16x16.png"
+            alt="Publication date" title="Publication date"
+        />
+
+
+        
+        <span class="format-humantime" title="Nov/04/2026 17:08">3 weeks ago</span>
+        
+</li>
+                    <li>        <a href="/blog/entry/158483#comments"><img style="vertical-align:middle;position:relative;top:-1px" src="//codeforces.com/codeforces.org/s/26451/images/blog/comments_16x16.png"
+            alt="Comments" title="Comments"
+        /></a>
+
+
+        <a href="/blog/entry/158483#comments">
+        168
+        </a>
+</li>
+            </ul>
+        </div>
+
+        <br style="clear:both;"/>
+    </div>
+
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        let voteDirection = 0;
+
+        function clickVote(direction) {
+            if (direction === voteDirection) {
+                direction = 0;
+            }
+            $.post("/data/topic/vote", {
+                topicId: 159127,
+                _tta: Codeforces.tta(),
+                topicRevisionId: 446327,
+                vote: direction,
+            }, function (data) {
+                if (data.success === "true") {
+                    voteDirection = parseInt(data.voteDirection);
+                    updateTopicVote(159127, voteDirection, data.processed === "true");
+                }
+                Codeforces.showMessage(data.message);
+            }, "json");
+        }
+
+        $(".topic-vote-up-159127").click(function () {
+            clickVote(+1);
+            return false;
+        });
+        $(".topic-vote-down-159127").click(function () {
+            clickVote(-1);
+            return false;
+        });
+    });
+</script></div>
+
+</div>
+
+<div class="pagination">
+    <ul>
+            <span class="inactive">&larr;</span>
+        <li>
+                <span class="page-index active" pageIndex="1"><a href="/page/1">1</a></span>
+        </li>
+        <li>
+                <span class="page-index" pageIndex="2"><a href="/page/2">2</a></span>
+        </li>
+        <li>
+                <span class="page-index" pageIndex="3"><a href="/page/3">3</a></span>
+        </li>
+        <li>
+                ...
+        </li>
+        <li>
+                <span class="page-index" pageIndex="267"><a href="/page/267">267</a></span>
+        </li>
+        <li>
+                <span class="page-index" pageIndex="268"><a href="/page/268">268</a></span>
+        </li>
+            <li><a href="/page/2" class="arrow">&rarr;</a></li>
+    </ul>
+</div>
+    <script type="text/javascript">
+        $(document).ready(function () {
+function handlePaginationKeyboardEvent(right) {
+    var pageIndex = parseInt($(".pagination").find("span.active").attr("pageIndex"));
+    if (right) {
+        pageIndex++;
+    } else {
+        pageIndex--;
+    }
+    $(".pagination").find("span[pageIndex=" + pageIndex + "]").each(function () {
+        Codeforces.redirect($(this).find("a").attr("href"));
+    });
+}
+
+$(document).bind('keydown', 'ctrl+left', function() {
+    handlePaginationKeyboardEvent(false);
+});
+
+$(document).bind('keydown', 'ctrl+right', function() {
+    handlePaginationKeyboardEvent(true);
+});
+        });
+    </script>                </div>
+
+                    <div id="swipe-sidebar">
+                        <div id="sidebar" style="width:100%">
+
+    <div class="roundbox sidebox borderTopRound " style="">
+        <div class="caption titled">&rarr; Pay attention
+            <div class="top-links">
+            </div>
+        </div>
+<div style="padding: 0.5em;">
+        <div style="text-align:center;">
+            <span class='contest-state-phase'>Before contest</span><br/><a href="/contests/2286">Kotlin Heroes: Practice 15</a><br/><span class='countdown' home='//codeforces.com/codeforces.org/s/26451' noRedirection='true' textBeforeRedirect=''><span title="93:31:05">4 days</span></span>
+        </div>
+</div>
+    </div>
+
+<style data-nocturne="true" type="text/css">
+._StreamsSidebarFrame_frame {
+  padding: 0.5em 0.5em 0 0.5em;
+}
+._StreamsSidebarFrame_frame ._StreamsSidebarFrame_stream {
+  text-align: center;
+  border-bottom: 1px solid #b9b9b9;
+  margin: 0 -0.5em 0.5em -0.5em;
+  padding: 0 1em 0.5em 1em;
+}
+._StreamsSidebarFrame_frame ._StreamsSidebarFrame_stream ._StreamsSidebarFrame_user {
+  margin: 0 0 0.5em 0;
+  font-size: 0.8em;
+}
+._StreamsSidebarFrame_frame ._StreamsSidebarFrame_stream ._StreamsSidebarFrame_timeMark {
+  color: #777;
+  font-size: 0.9em;
+}
+._StreamsSidebarFrame_frame ._StreamsSidebarFrame_stream:last-of-type {
+  border-bottom: unset;
+  margin: unset;
+  padding: 0 0.5em 0.5em 1em;
+}
+._StreamsSidebarFrame_frame ._viewAll {
+  text-align: right;
+}
+.moreRunningStreamsSidebarNote {
+  color: #777 !important;
+  text-decoration: none;
+}
+</style>
+
+
+<script data-nocturne="true"> $(function () {
+
+}); </script>
+
+<div class="roundbox sidebox top-contributed borderTopRound " style="">
+<div class="caption titled">&rarr; Top rated
+<div class="top-links">
+</div>
+</div>
+<table class="rtable ">
+<tbody>
+<tr>
+<th class="left" style="width:2.25em;">#</th>
+<th class="">User</th>
+<th class="" style="width:5em;">Rating</th>
+</tr>
+<tr>
+<td class="left dark">1</td>
+<td class=" dark"><a href="/profile/Kevin114514" title="Legendary Grandmaster Kevin114514" class="rated-user user-legendary"><span class="legendary-user-first-letter">K</span>evin114514</a></td>
+<td class=" dark">3722</td>
+</tr>
+<tr>
+<td class="left ">2</td>
+<td class=""><a href="/profile/Benq" title="Legendary Grandmaster Benq" class="rated-user user-legendary"><span class="legendary-user-first-letter">B</span>enq</a></td>
+<td class="">3676</td>
+</tr>
+<tr>
+<td class="left dark">3</td>
+<td class=" dark"><a href="/profile/jiangly" title="Legendary Grandmaster jiangly" class="rated-user user-legendary"><span class="legendary-user-first-letter">j</span>iangly</a></td>
+<td class=" dark">3640</td>
+</tr>
+<tr>
+<td class="left ">4</td>
+<td class=""><a href="/profile/turmax" title="Legendary Grandmaster turmax" class="rated-user user-legendary"><span class="legendary-user-first-letter">t</span>urmax</a></td>
+<td class="">3450</td>
+</tr>
+<tr>
+<td class="left dark">5</td>
+<td class=" dark"><a href="/profile/tourist" title="Legendary Grandmaster tourist" class="rated-user user-legendary"><span class="legendary-user-first-letter">t</span>ourist</a></td>
+<td class=" dark">3408</td>
+</tr>
+<tr>
+<td class="left ">6</td>
+<td class=""><a href="/profile/strapple" title="Legendary Grandmaster strapple" class="rated-user user-legendary"><span class="legendary-user-first-letter">s</span>trapple</a></td>
+<td class="">3360</td>
+</tr>
+<tr>
+<td class="left dark">7</td>
+<td class=" dark"><a href="/profile/Um_nik" title="Legendary Grandmaster Um_nik" class="rated-user user-legendary"><span class="legendary-user-first-letter">U</span>m_nik</a></td>
+<td class=" dark">3354</td>
+</tr>
+<tr>
+<td class="left ">8</td>
+<td class=""><a href="/profile/squareOf105" title="Legendary Grandmaster squareOf105" class="rated-user user-legendary"><span class="legendary-user-first-letter">s</span>quareOf105</a></td>
+<td class="">3348</td>
+</tr>
+<tr>
+<td class="left dark">9</td>
+<td class=" dark"><a href="/profile/maroonrk" title="Legendary Grandmaster maroonrk" class="rated-user user-legendary"><span class="legendary-user-first-letter">m</span>aroonrk</a></td>
+<td class=" dark">3196</td>
+</tr>
+<tr>
+<td class="left bottom">10</td>
+<td class="bottom"><a href="/profile/idontwannadothisanymore" title="Legendary Grandmaster idontwannadothisanymore" class="rated-user user-legendary smaller"><span class="legendary-user-first-letter">i</span>dontwannadothis&hellip;e</a></td>
+<td class="bottom">3191</td>
+</tr>
+</tbody>
+</table>
+<div class="bottom-links">
+<table style="width:100%;">
+<tbody>
+<tr>
+<td style="text-align:left;">
+<a href="/ratings/countries">Countries</a> |
+<a href="/ratings/cities">Cities</a> |
+<a href="/ratings/organizations">Organizations</a>
+</td>
+<td style="text-align:right;">
+<a href="/ratings">View all &rarr;</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><div class="roundbox sidebox top-contributed borderTopRound " style="">
+        <div class="caption titled">&rarr; Top contributors
+            <div class="top-links">
+            </div>
+        </div>
+        <table class="rtable ">
+            <tbody>
+                <tr>
+                            <th class="left" style="width:2.25em;">#</th>
+                            <th class="">User</th>
+                            <th class="" style="width:5em;">Contrib.</th>
+                </tr>
+                    <tr>
+                                <td class="left  dark">1</td>
+                                <td class=" dark"><a href="/profile/maroonrk" title="Legendary Grandmaster maroonrk" class="rated-user user-legendary"><span class="legendary-user-first-letter">m</span>aroonrk</a></td>
+                                <td class=" dark">153</td>
+                    </tr>
+                    <tr>
+                                <td class="left ">2</td>
+                                <td class=""><a href="/profile/Qingyu" title="Legendary Grandmaster Qingyu" class="rated-user user-legendary"><span class="legendary-user-first-letter">Q</span>ingyu</a></td>
+                                <td class="">152</td>
+                    </tr>
+                    <tr>
+                                <td class="left  dark">3</td>
+                                <td class=" dark"><a href="/profile/nik_exists" title="Expert nik_exists" class="rated-user user-blue">nik_exists</a></td>
+                                <td class=" dark">151</td>
+                    </tr>
+                    <tr>
+                                <td class="left ">4</td>
+                                <td class=""><a href="/profile/maspy" title="Legendary Grandmaster maspy" class="rated-user user-legendary"><span class="legendary-user-first-letter">m</span>aspy</a></td>
+                                <td class="">147</td>
+                    </tr>
+                    <tr>
+                                <td class="left  dark">4</td>
+                                <td class=" dark"><a href="/profile/AmShZ" title="Grandmaster AmShZ" class="rated-user user-red">AmShZ</a></td>
+                                <td class=" dark">147</td>
+                    </tr>
+                    <tr>
+                                <td class="left ">6</td>
+                                <td class=""><a href="/profile/Um_nik" title="Legendary Grandmaster Um_nik" class="rated-user user-legendary"><span class="legendary-user-first-letter">U</span>m_nik</a></td>
+                                <td class="">144</td>
+                    </tr>
+                    <tr>
+                                <td class="left  dark">7</td>
+                                <td class=" dark"><a href="/profile/Errichto" title="International Grandmaster Errichto" class="rated-user user-red">Errichto</a></td>
+                                <td class=" dark">139</td>
+                    </tr>
+                    <tr>
+                                <td class="left ">8</td>
+                                <td class=""><a href="/profile/BledDest" title="International Grandmaster BledDest" class="rated-user user-red">BledDest</a></td>
+                                <td class="">134</td>
+                    </tr>
+                    <tr>
+                                <td class="left  dark">8</td>
+                                <td class=" dark"><a href="/profile/adamant" title="Master adamant" class="rated-user user-orange">adamant</a></td>
+                                <td class=" dark">134</td>
+                    </tr>
+                    <tr>
+                                <td class="left bottom">10</td>
+                                <td class="bottom"><a href="/profile/AksLolCoding" title="International Grandmaster AksLolCoding" class="rated-user user-red">AksLolCoding</a></td>
+                                <td class="bottom">132</td>
+                    </tr>
+            </tbody>
+        </table>
+            <div class="bottom-links">
+                <table style="width:100%;">
+                    <tbody>
+                        <tr>
+                            <td style="text-align:left;">
+                            </td>
+                            <td style="text-align:right;">
+                                    <a href="/top-contributed">View all &rarr;</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+    </div>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+        });
+    </script>
+
+
+    <div class="roundbox sidebox borderTopRound " style="">
+        <div class="caption titled">&rarr; Find user
+            <div class="top-links">
+            </div>
+        </div>
+        <form class="handleForm" method="post"><input type='hidden' name='csrf_token' value='dd0028b98cb930774938cf04155eb19a'/>
+            <div style="padding:1em;text-align:right;">
+                <label style="padding-right:1em;">Handle:
+                    <input style="width:12em;" type="text" class="handleBox"/>
+                </label>
+            </div>
+            <div style="padding: 0 1em 1em 1em;text-align:right;">
+                <input style="height:1.65em;padding:0 0.75em;" type="submit" value="Find"/>
+            </div>
+        </form>
+    </div>
+    <script type="text/javascript">
+        $(document).ready(function () {
+    $(".handleBox").autocompleteHandle();
+    $(".handleForm").attr("autocomplete", "off").submit(function () {
+        var link = "/profile/userHandle".replace(
+            "userHandle", $(this).find(".handleBox").val()
+        );
+        window.location = link;
+        return false;
+    });
+        });
+    </script>
+
+
+<div class="roundbox sidebox borderTopRound " style="">
+        <div class="caption titled">&rarr; Recent actions
+            <div class="top-links">
+            </div>
+        </div>
+        <div class="recent-actions">
+            <ul>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/Danider2010" title="Expert Danider2010" class="rated-user user-blue">Danider2010</a>        &rarr;
+        <a href="/blog/entry/159265">Who&#39;s going to make submission #400,000,000?</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/newmagic" title="Pupil newmagic" class="rated-user user-green">newmagic</a>        &rarr;
+        <a href="/blog/entry/159281">I&#39;m sincerely asking you to please consider my request</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/sunbrey" title="Expert sunbrey" class="rated-user user-blue">sunbrey</a>        &rarr;
+        <a href="/blog/entry/159163">Codeforces Round 1138 (Div. 3)</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/ismailfateen" title="Candidate Master ismailfateen" class="rated-user user-violet">ismailfateen</a>        &rarr;
+        <a href="/blog/entry/156227">ACPC 2026 Qualified Teams</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/yoniha428" title="Newbie yoniha428" class="rated-user user-gray">yoniha428</a>        &rarr;
+        <a href="/blog/entry/159280">My account appears to have been banned again</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/no-girlfriend" title="International Grandmaster no-girlfriend" class="rated-user user-red">no-girlfriend</a>        &rarr;
+        <a href="/blog/entry/159203">A Four-Pass Sweep for Closest Pair of Points</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/zeyd1234" title="Expert zeyd1234" class="rated-user user-blue">zeyd1234</a>        &rarr;
+        <a href="/blog/entry/159287">My friend ramilson was banned during the round.</a>
+&nbsp;&nbsp;<img alt="Text created or updated" title="Text created or updated" src="//codeforces.com/codeforces.org/s/26451/images/icons/x-update-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/baizhifu" title="Newbie baizhifu" class="rated-user user-gray">baizhifu</a>        &rarr;
+        <a href="/blog/entry/159263">A sence of taking part in contest</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/ICPC_Challenge" title="Unrated, ICPC_Challenge" class="rated-user user-black">ICPC_Challenge</a>        &rarr;
+        <a href="/blog/entry/159049">The 2026 ICPC Online Challenge 2 powered by Huawei</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/M.Bemanali" title="Specialist M.Bemanali" class="rated-user user-cyan">M.Bemanali</a>        &rarr;
+        <a href="/blog/entry/159279">Submission #400,000,000</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/AzizbekSabirov" title="Pupil AzizbekSabirov" class="rated-user user-green">AzizbekSabirov</a>        &rarr;
+        <a href="/blog/entry/158276">Is it possible to play chess optimally.</a>
+&nbsp;&nbsp;<img alt="Text created or updated" title="Text created or updated" src="//codeforces.com/codeforces.org/s/26451/images/icons/x-update-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/FirstImpression" title="Expert FirstImpression" class="rated-user user-blue">FirstImpression</a>        &rarr;
+        <a href="/blog/entry/159167">A way to explain SAM (Suffix Automaton)?</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/arghodatta" title="Newbie arghodatta" class="rated-user user-gray">arghodatta</a>        &rarr;
+        <a href="/blog/entry/159269">Where is the Ghost | toph | solution</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/jamikdev" title="Pupil jamikdev" class="rated-user user-green">jamikdev</a>        &rarr;
+        <a href="/blog/entry/159268">The First Olympiad :((</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/ItsNotMeItsYou" title="Master ItsNotMeItsYou" class="rated-user user-orange">ItsNotMeItsYou</a>        &rarr;
+        <a href="/blog/entry/159272">I GOT 400,000,000th SUBMISSION</a>
+&nbsp;&nbsp;<img alt="Text created or updated" title="Text created or updated" src="//codeforces.com/codeforces.org/s/26451/images/icons/x-update-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/chumeng" title="Expert chumeng" class="rated-user user-blue">chumeng</a>        &rarr;
+        <a href="/blog/entry/159090">XCPC Workstation — A Local-First Rust + Typst Workstation for Competitive Programming</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/adamant" title="Master adamant" class="rated-user user-orange">adamant</a>        &rarr;
+        <a href="/blog/entry/53170">Easiest HLD with subtree queries</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+        <img alt="Necropost" title="Necropost" src="//codeforces.com/codeforces.org/s/26451/images/icons/hourglass.png"  style="vertical-align:middle; position: relative; top: 1px;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/troll67" title="Newbie troll67" class="rated-user user-gray">troll67</a>        &rarr;
+        <a href="/blog/entry/159274">I ALMOST GOT IT!!!</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/PassingShadow" title="Pupil PassingShadow" class="rated-user user-green">PassingShadow</a>        &rarr;
+        <a href="/blog/entry/159271">repeated Cloudflare verification</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/Aria_glmdy" title="Expert Aria_glmdy" class="rated-user user-blue">Aria_glmdy</a>        &rarr;
+        <a href="/blog/entry/159273">I missed the 4e8th submission by just 2 submissions!(;_;)</a>
+&nbsp;&nbsp;<img alt="Text created or updated" title="Text created or updated" src="//codeforces.com/codeforces.org/s/26451/images/icons/x-update-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/arsijo" title="International Grandmaster arsijo" class="rated-user user-red">arsijo</a>        &rarr;
+        <a href="/blog/entry/60409">Codeforces Round #495 (Div. 2)</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+        <img alt="Necropost" title="Necropost" src="//codeforces.com/codeforces.org/s/26451/images/icons/hourglass.png"  style="vertical-align:middle; position: relative; top: 1px;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/aryanv" title="Candidate Master aryanv" class="rated-user user-violet">aryanv</a>        &rarr;
+        <a href="/blog/entry/158381">Iranian Combinatorics Olympiad 2026</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/AmShZ" title="Grandmaster AmShZ" class="rated-user user-red">AmShZ</a>        &rarr;
+        <a href="/blog/entry/158737">Repovive SWE Round 1: Vive Market ($750 in Prizes!)</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/AshrafSustS19" title="Candidate Master AshrafSustS19" class="rated-user user-violet">AshrafSustS19</a>        &rarr;
+        <a href="/blog/entry/159222">What I am doing I have no clue</a>
+&nbsp;&nbsp;<img alt="New comment(s)" title="New comment(s)" src="//codeforces.com/codeforces.org/s/26451/images/icons/comment-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+                        <li><div style="font-size:0.9em;padding:0.5em 0;">
+<a href="/profile/Arsen-Shymer-2029" title="Newbie Arsen-Shymer-2029" class="rated-user user-gray">Arsen-Shymer-2029</a>        &rarr;
+        <a href="/blog/entry/159267">Why C++ Is Harder Than I Expected</a>
+&nbsp;&nbsp;<img alt="Text created or updated" title="Text created or updated" src="//codeforces.com/codeforces.org/s/26451/images/icons/x-update-12x12.png" style="vertical-align:middle;"/>
+</div>
+</li>
+            </ul>
+        </div>
+            <div class="bottom-links">
+                <table style="width:100%;">
+                    <tbody>
+                        <tr>
+                            <td style="text-align:left;">
+                            </td>
+                            <td style="text-align:right;">
+                                    <a href="/recent-actions">Detailed &rarr;</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+    </div></div>
+                    </div>
+        </div>
+            <br style="clear: both;"/>
+            <div id="footer">
+                <div><a href="https://codeforces.com/">Codeforces</a> (c) Copyright 2010-2026 Mike Mirzayanov</div>
+                <div>The only programming contests Web 2.0 platform</div>
+                    <div>Server time: <span class="format-timewithseconds" data-locale="en">Nov/27/2026 19:58:55</span> (k1).</div>
+                    <div>Mobile version, switch to <a rel="nofollow" class="switchToDesktop" href="?mobile=false">desktop version</a>.</div>
+                <div class="smaller">
+                    <a href="/privacy">Privacy Policy</a>
+                    |
+                    <a href="/terms">Terms and Conditions</a>
+                </div>
+
+                    <div style="margin-top: 25px;">
+                        Supported by
+                    </div>
+                        <div style="text-align: center; margin-top: 8px;">
+                            <a href="https://telegram.org/"><img style="width: 60px;" src="//codeforces.com/codeforces.org/s/26451/images/telegram-100x100.png" alt="Telegram" title="Telegram"/></a>
+                        </div>
+            </div>
+        <script type="text/javascript">
+            $(function() {
+                $(".switchToMobile").click(function() {
+                    Codeforces.redirect(Codeforces.updateUrlParameter(document.location.href, "mobile", "true"));
+                    return false;
+                });
+                $(".switchToDesktop").click(function() {
+                    Codeforces.redirect(Codeforces.updateUrlParameter(document.location.href, "mobile", "false"));
+                    return false;
+                });
+            });
+        </script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            if ($(window).width() < 1600) {
+                $('.button-up').css('width', '30px').css('line-height', '30px').css('font-size', '20px');
+            }
+
+            if ($(window).width() >= 1200) {
+                $ (window).scroll (function () {
+                    if ($ (this).scrollTop () > 100) {
+                        $ ('.button-up').fadeIn();
+                    } else {
+                        $ ('.button-up').fadeOut();
+                    }
+                });
+
+                $('.button-up').click(function () {
+                    $('body,html').animate({
+                        scrollTop: 0
+                    }, 500);
+                    return false;
+                });
+
+                $('.button-up').hover(function () {
+                    $(this).animate({
+                        'opacity':'1'
+                    }).css({'background-color':'#e7ebf0','color':'#6a86a4'});
+                }, function () {
+                    $(this).animate({
+                        'opacity':'0.7'
+                    }).css({'background':'none','color':'#d3dbe4'});;
+                });
+            }
+
+            Codeforces.focusOnError();
+
+            Codeforces.setCopiedToClipboardText("Copied to clipboard");
+            Codeforces.listenCopyable();
+        });
+    </script>
+    <div class="userListsFacebox" style="display:none;">
+        <div style="padding: 0.5em; width: 600px; max-height: 200px; overflow-y: auto">
+<div class="datatable"
+     
+     style="background-color: #E1E1E1; padding-bottom: 3px;">
+            <div class="lt">&nbsp;</div>
+            <div class="rt">&nbsp;</div>
+            <div class="lb">&nbsp;</div>
+            <div class="rb">&nbsp;</div>
+
+            <div style="padding: 4px 0 0 6px;font-size:1.4rem;position:relative;">
+                User lists
+
+                <div style="position:absolute;right:0.25em;top:0.35em;">
+                    <span style="padding:0;position:relative;bottom:2px;" class="rowCount"></span>
+
+                    <img class="closed" src="//codeforces.com/codeforces.org/s/26451/images/icons/magnifier-medium.png"/>
+
+                    <span class="filter" style="display:none;">
+                        <img class="opened" src="//codeforces.com/codeforces.org/s/26451/images/icons/control-270.png"/>
+                        <input style="padding:0 0 0 20px;position:relative;bottom:2px;border:1px solid #aaa;height:17px;font-size:1.3rem;"/>
+                    </span>
+                </div>
+            </div>
+            <div style="background-color: white;margin:0.3em 3px 0 3px;position:relative;">
+            <div class="ilt">&nbsp;</div>
+            <div class="irt">&nbsp;</div>
+            <table class="">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    <script type="text/javascript">
+        $(document).ready(function () {
+                // Create new ':containsIgnoreCase' selector for search
+                jQuery.expr[':'].containsIgnoreCase = function(a, i, m) {
+                    return jQuery(a).text().toUpperCase()
+                            .indexOf(m[3].toUpperCase()) >= 0;
+                };
+
+                if (window.updateDatatableFilter == undefined) {
+                    window.updateDatatableFilter = function(i) {
+                        var parent = $(i).parent().parent().parent().parent();
+                        $("tr.no-items", parent).remove();
+                        $("tr", parent).hide().removeClass('visible');
+                        var text = $(i).val();
+                        if (text) {
+                            $("tr" + ":containsIgnoreCase('" + text + "')", parent).show().addClass('visible');
+                        } else {
+                            parent.find(".rowCount").text("");
+                            $("tr", parent).show().addClass('visible');
+                        }
+
+                        var found = false;
+                        var visibleRowCount = 0;
+                        $("tr", parent).each(function () {
+                            if (!found) {
+                                if ($(this).find("th").size() > 0) {
+                                    $(this).show().addClass('visible');
+                                    found = true;
+                                }
+                            }
+                            if ($(this).hasClass('visible')) {
+                                visibleRowCount++;
+                            }
+                        });
+                        if (text) {
+                            parent.find(".rowCount").text("Matches: " + (visibleRowCount - (found ? 1 : 0)));
+                        }
+                        if (visibleRowCount == (found ? 1 : 0)) {
+                            $("<tr class='no-items visible'><td style=\"text-align:left;\"colspan=\"32\">No items<\/td><\/tr>").appendTo($(parent).find('table'));
+                        }
+                        $(parent).find("tr td").removeClass("dark");
+                        $(parent).find("tr.visible:odd td").addClass("dark");
+                    }
+
+                    $(".datatable .closed").click(function () {
+                        var parent = $(this).parent();
+                        $(this).hide();
+                        $(".filter", parent).fadeIn(function () {
+                            $("input", parent).val("").focus().css("border", "1px solid #aaa");
+                        });
+                    });
+
+                    $(".datatable .opened").click(function () {
+                        var parent = $(this).parent().parent();
+                        $(".filter", parent).fadeOut(function () {
+                            $(".closed", parent).show();
+                            $("input", parent).val("").each(function () {
+                                window.updateDatatableFilter(this);
+                            });
+                        });
+                    });
+
+                    $(".datatable .filter input").keyup(function(e) {
+                        window.updateDatatableFilter(this);
+                        e.preventDefault();
+                        e.stopPropagation();
+                    });
+
+                    $(".datatable table").each(function () {
+                        var found = false;
+                        $("tr", this).each(function () {
+                            if (!found && $(this).find("th").size() == 0) {
+                                found = true;
+                            }
+                        });
+                        if (!found) {
+                            $("<tr class='no-items visible'><td style=\"text-align:left;\"colspan=\"32\">No items<\/td><\/tr>").appendTo(this);
+                        }
+                    });
+
+                    // Applies styles to datatables.
+                    $(".datatable").each(function () {
+                        $(this).find("tr:first th").addClass("top");
+                        $(this).find("tr:last td").addClass("bottom");
+                        $(this).find("tr:odd td").addClass("dark");
+                        $(this).find("tr td:first-child, tr th:first-child").addClass("left");
+                        $(this).find("tr td:last-child, tr th:last-child").addClass("right");
+                    });
+
+                    $(".datatable table.tablesorter").each(function () {
+                        $(this).bind("sortEnd", function () {
+                            $(".datatable").each(function () {
+                                $(this).find("th, td")
+                                    .removeClass("top").removeClass("bottom")
+                                    .removeClass("left").removeClass("right")
+                                    .removeClass("dark");
+                                $(this).find("tr:first th").addClass("top");
+                                $(this).find("tr:last td").addClass("bottom");
+                                $(this).find("tr:odd td").addClass("dark");
+                                $(this).find("tr td:first-child, tr th:first-child").addClass("left");
+                                $(this).find("tr td:last-child, tr th:last-child").addClass("right");
+                            });
+                        });
+                    });
+                }
+        });
+    </script>
+        </div>
+    </div>
+    <script type="application/javascript">
+        $(function() {
+            $(".userListMarker").click(function() {
+                $.post("/data/lists", {action: "findTouched"}, function(json) {
+                    Codeforces.facebox(".userListsFacebox");
+                    var tbody = $("#facebox tbody");
+                    tbody.empty();
+                    for (var i in json) {
+                        tbody.append(
+                            $("<tr></tr>").append(
+                                $("<td></td>").attr("data-readKey", json[i].readKey).text(json[i].name)
+                            )
+                        );
+                    }
+                    Codeforces.updateDatatables();
+                    tbody.find("td").css("cursor", "pointer").click(function() {
+                        document.location = Codeforces.updateUrlParameter(document.location.href, "list", $(this).attr("data-readKey"));
+                    });
+                }, "json");
+            });
+        });
+    </script>
+</div>
+    <script type="application/javascript">
+        if ('serviceWorker' in navigator && 'fetch' in window && 'caches' in window) {
+            navigator.serviceWorker.register('/service-worker-26451.js')
+                .then(function (registration) {
+                    console.log('Service worker registered: ', registration);
+                })
+                .catch(function (error) {
+                    console.log('Registration failed: ', error);
+                });
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a612ae320bb8cb25',t:'MTc5NTc5ODczNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a612ae320bb8cb25',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

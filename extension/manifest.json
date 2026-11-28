@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Codeforces Mobile · Reforged",
+  "version": "2.4.0",
+  "description": "推翻 Codeforces 移动端：拦截官方样式表、直角 Google 风 UI、榜单单击直达、题面双语翻译（有道 / DeepL / DeepSeek）。",
+  "minimum_chrome_version": "105",
+  "content_scripts": [
+    {
+      "matches": [
+        "*://codeforces.com/*",
+        "*://www.codeforces.com/*",
+        "*://mirror.codeforces.com/*",
+        "*://m1.codeforces.com/*",
+        "*://m2.codeforces.com/*",
+        "*://codeforc.es/*",
+        "*://codeforces.ml/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "style.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "*://codeforces.com/*",
+    "*://www.codeforces.com/*",
+    "*://mirror.codeforces.com/*",
+    "*://m1.codeforces.com/*",
+    "*://m2.codeforces.com/*",
+    "*://codeforc.es/*",
+    "*://codeforces.ml/*",
+    "*://api.deepseek.com/*",
+    "*://api-free.deepl.com/*",
+    "*://api.deepl.com/*",
+    "*://openapi.youdao.com/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "legacy-css",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  }
+}

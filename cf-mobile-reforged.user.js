@@ -1,0 +1,5039 @@
+// ==UserScript==
+// @name         Codeforces Mobile · Reforged (CF 移动端重构)
+// @name:zh-CN   Codeforces 移动端 · 重构版
+// @namespace    https://github.com/cf-mobile-reforged
+// @version      2.4.0
+// @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线与提交热力图重绘。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
+// @author       CFM
+// @match        https://codeforces.com/*
+// @match        https://www.codeforces.com/*
+// @match        https://mirror.codeforces.com/*
+// @match        https://codeforces.ml/*
+// @match        https://codeforc.es/*
+// @run-at       document-start
+// @grant        GM_xmlhttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @connect      openapi.youdao.com
+// @connect      api-free.deepl.com
+// @connect      api.deepl.com
+// @connect      api.deepseek.com
+// @connect      *
+// @noframes
+// ==/UserScript==
+
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  安装（手机 Edge + 油猴）
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  · Edge for Android → 扩展 → 安装 Tampermonkey → 管理面板 → 「+」新建脚本
+ *    → 全选删除模板 → 粘贴本文件 → Ctrl+S 保存。
+ *  · 或把本文件放到任意 http(s) 地址，在 Tampermonkey 里「实用工具 → 从 URL 安装」。
+ *  · 打开 codeforces.com 后：左上「☰」是导航，右上「☾」切主题；
+ *    题目页题面顶部有「阅读工具栏」，可翻译、切双语/原文/译文、进沉浸模式。
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  这次做对了什么
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  1. 官方 CSS 全量剥离：CF 的移动端不是响应式，而是把 885px 桌面站用
+ *     viewport: initial-scale=0.01 + JS 缩放塞进屏幕（390px 屏上正文只有 6~7px），
+ *     再叠加 20 多个样式表、一堆 !important 和 JS 注入的 <style>。
+ *     本脚本直接从 document-start 开始移除所有 link[rel=stylesheet] 与 <style>，
+ *     只保留 MathJax 注入的样式，UI 完全由自己接管 —— 不再有半透明残留、
+ *     不再有「背景比元素大」的精灵图。
+ *  2. 视觉语言换成 Google（Material）：直角、描边式卡片、#1a73e8 主色、
+ *     灰色阶分隔、Tabs 用底部指示器而不是胶囊。
+ *  3. 榜单格子是 <td problemId acceptedSubmissionId>，官方只绑了 dblclick 与
+ *     ctrl+click —— 触屏上等于死键。这里改成单击直达提交页。
+ *  4. 题面可翻译：按块提取文本（数学公式用占位符保真），支持有道 / DeepL /
+ *     DeepSeek，三种显示模式（双语 / 仅原文 / 仅译文）+ 沉浸阅读。
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+(function () {
+  'use strict';
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  0. 小工具
+   * ══════════════════════════════════════════════════════════════════════════ */
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.prototype.slice.call(root.querySelectorAll(sel));
+
+  const isTouch = (() => {
+    try { return window.matchMedia('(hover: none), (pointer: coarse)').matches; }
+    catch (e) { return 'ontouchstart' in window; }
+  })();
+
+  /** 极简存储层：优先油猴存储（跨站点可靠），退回 localStorage */
+  const kv = {
+    get(k, d) {
+      try {
+        if (typeof GM_getValue === 'function') {
+          const v = GM_getValue('cfm:' + k);
+          if (v !== undefined && v !== null) return v;
+        }
+      } catch (e) { /* ignore */ }
+      try {
+        const v = localStorage.getItem('cfm:' + k);
+        return v === null ? d : v;
+      } catch (e) { return d; }
+    },
+    set(k, v) {
+      try { if (typeof GM_setValue === 'function') { GM_setValue('cfm:' + k, v); return; } } catch (e) { /* ignore */ }
+      try { localStorage.setItem('cfm:' + k, v); } catch (e) { /* ignore */ }
+    },
+    del(k) {
+      try { if (typeof GM_deleteValue === 'function') GM_deleteValue('cfm:' + k); } catch (e) { /* ignore */ }
+      try { localStorage.removeItem('cfm:' + k); } catch (e) { /* ignore */ }
+    }
+  };
+
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+  /** 从 HTML 字符串造元素（只用于脚本内置的静态模板） */
+  function h(html) {
+    const t = document.createElement('template');
+    t.innerHTML = String(html).trim();
+    return t.content.firstElementChild;
+  }
+
+  const ICON = {
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    moon: '<path d="M20.5 14.4A8.6 8.6 0 1 1 9.6 3.5a6.9 6.9 0 0 0 10.9 10.9z"/>',
+    sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M18.8 5.2l-1.5 1.5M6.7 17.3l-1.5 1.5"/>',
+    home: '<path d="M4 10.6 12 4l8 6.6V20h-6v-6h-4v6H4z"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.4" y="5" width="2" height="2"/><rect x="3.4" y="11" width="2" height="2"/><rect x="3.4" y="17" width="2" height="2"/>',
+    trophy: '<path d="M8 4h8v5.2a4 4 0 0 1-8 0z"/><path d="M8 5.2H5v1.9a3 3 0 0 0 3 3M16 5.2h3v1.9a3 3 0 0 1-3 3"/><path d="M12 13.4V17M9 20.5h6"/>',
+    gym: '<path d="M6.4 7v10M3.8 9.2v5.6M17.6 7v10M20.2 9.2v5.6M6.4 12h11.2"/>',
+    users: '<circle cx="9.2" cy="8.4" r="3.3"/><path d="M3.6 19.4a5.6 5.6 0 0 1 11.2 0"/><path d="M16 5.6a3.1 3.1 0 0 1 0 5.9M17.6 14.6a4.8 4.8 0 0 1 3 4.4"/>',
+    chart: '<path d="M4 19.4V13M9.3 19.4V7.4M14.6 19.4v-4.6M20 19.4V4.6"/>',
+    book: '<path d="M5 5.6A2.1 2.1 0 0 1 7.1 3.5H19v17H7.1A2.1 2.1 0 0 0 5 22.6z"/><path d="M5 18.4h14"/>',
+    send: '<path d="M20.6 4 3.4 11l6.9 2.8L13.4 21z"/>',
+    star: '<path d="m12 4.2 2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z"/>',
+    gear: '<circle cx="12" cy="12" r="3.1"/><path d="M12 3.2v2.3M12 18.5v2.3M4.6 7.6l2 1.2M17.4 15.2l2 1.2M4.6 16.4l2-1.2M17.4 8.8l2-1.2"/>',
+    chat: '<path d="M4 5.2h16v11.2H9.4L4 20.4z"/>',
+    cal: '<rect x="4" y="5.2" width="16" height="15.4"/><path d="M8.4 3.2v4M15.6 3.2v4M4 10.4h16"/>',
+    cap: '<path d="m3 9.2 9-4.2 9 4.2-9 4.2z"/><path d="M7.4 11.2v4.4c0 1.1 2.1 2 4.6 2s4.6-.9 4.6-2v-4.4"/>',
+    code: '<path d="m9 8.2-4 3.8 4 3.8M15 8.2l4 3.8-4 3.8"/>',
+    help: '<circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5v.4"/><circle cx="12" cy="16.8" r=".85" fill="currentColor" stroke="none"/>',
+    user: '<circle cx="12" cy="8.2" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    logout: '<path d="M15 4.2h3.6a1.2 1.2 0 0 1 1.2 1.2v13.2a1.2 1.2 0 0 1-1.2 1.2H15"/><path d="M10.4 8.4 6.8 12l3.6 3.6M6.8 12h9.4"/>',
+    up: '<path d="M12 19V6M6 12l6-6 6 6"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    translate: '<path d="M4 5.5h7M7.5 5.5v1.6c0 3.2-1.9 5.8-4 7M5 9.4c.9 1.9 2.6 3.3 4.4 4"/><path d="m11.4 20 3.4-8.6 3.4 8.6M12.6 17.2h4.4"/>',
+    fullscreen: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    'fullscreen-exit': '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+    sliders: '<path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>',
+    copy: '<rect x="8.5" y="8.5" width="11" height="11"/><path d="M15.5 5.5h-11v11"/>',
+    check: '<path d="m5 12.5 4.6 4.6L19 7.5"/>',
+    refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 4.5V9h-4.5"/>',
+    chevron: '<path d="m9 6 6 6-6 6"/>',
+    search: '<circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.4 15.4 4.2 4.2"/>'
+  };
+
+  function svg(name, size = 20) {
+    const p = ICON[name];
+    if (!p) return '';
+    return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" ' +
+      'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ' +
+      'aria-hidden="true">' + p + '</svg>';
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  1. 视口修复 —— 一切的前提
+   * ══════════════════════════════════════════════════════════════════════════ */
+
+  const VIEWPORT_GOOD = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, viewport-fit=cover, user-scalable=yes';
+
+  function fixViewport() {
+    if (!document.documentElement) return false;
+
+    // CF 用 id="viewport" 的 meta，它的 JS 会调用 $('#viewport').attr('content', ...)
+    // 把 id 摘掉后，那段按 900px 缩放的 adjustViewport() 就再也找不到目标。
+    $$('meta#viewport').forEach((m) => {
+      m.id = 'viewport-cf-legacy';
+      if (!/initial-scale=1(?![\d.])/.test(m.getAttribute('content') || '')) {
+        m.setAttribute('content', VIEWPORT_GOOD);
+      }
+    });
+
+    let mine = $('meta[data-cfm-viewport]');
+    if (!mine) {
+      mine = document.createElement('meta');
+      mine.name = 'viewport';
+      mine.setAttribute('data-cfm-viewport', '1');
+      const host = document.head || document.documentElement;
+      if (!host) return false;
+      host.appendChild(mine);
+    }
+    mine.setAttribute('content', VIEWPORT_GOOD);
+    return true;
+  }
+
+  // 万一脚本比 CF 的 head 脚本执行得晚，用观察者兜住
+  function guardViewport() {
+    const obs = new MutationObserver(() => {
+      const legacy = $('meta#viewport');
+      if (legacy) legacy.id = 'viewport-cf-legacy';
+      const mine = $('meta[data-cfm-viewport]');
+      if (!mine || mine.getAttribute('content') !== VIEWPORT_GOOD) fixViewport();
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['content', 'id'] });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  2. 剥离官方样式 —— 本脚本接管全部外观
+   * ══════════════════════════════════════════════════════════════════════════ */
+
+  /**
+   * CF 的样式分三类，全部由我们接管：
+   *   a) 24 个 <link rel=stylesheet>（style.css / mobile.css / second-level-menu.css ...
+   *      —— 榜单里的「背景比元素大」就是 second-level-menu.css 的精灵图在作怪）
+   *   b) 页面内联 <style>（markitup、facebox 补丁、资源表单等）
+   *   c) JS 运行时注入的 <style>（mobile.css 里那句 html *{max-height:1000000px}）
+   * 唯一要保留的是 MathJax 自己注入的样式：MathJax 2 注入的无 id <style> 里带 MJX_xxx / MathJax 字样
+   * （丢了它，.MJX_Assistive_MathML 里那份 MathML 会当正文渲染出来 —— 就是「公式显示两遍」的原因）。
+   */
+  const STYLE_KEEP = /mjx-container|MJX|MathJax/i;
+
+  function isOurs(node) {
+    return !!node && node.hasAttribute && node.hasAttribute('data-cfm');
+  }
+  function isMathJaxStyle(node) {
+    if (!node) return false;
+    if ((node.id || '').indexOf('MJX') === 0) return true;
+    const txt = (node.textContent || '').slice(0, 300);
+    return STYLE_KEEP.test(txt);
+  }
+
+  function stripOne(node) {
+    if (!node || node.nodeType !== 1) return;
+    const tag = node.nodeName;
+    if (tag === 'LINK') {
+      const rel = (node.getAttribute('rel') || '').toLowerCase();
+      if (rel.indexOf('stylesheet') >= 0 || rel.indexOf('preload') >= 0) {
+        if (!isOurs(node)) node.remove();
+      }
+      return;
+    }
+    if (tag === 'STYLE') {
+      if (isOurs(node) || isMathJaxStyle(node)) return;
+      node.remove();
+      return;
+    }
+    // <style> 也可能包在注释/模板里，这里不管；内嵌的逐个处理
+    if (node.firstElementChild) {
+      $$('link[rel], style', node).forEach(stripOne);
+    }
+  }
+
+  function stripLegacyCSS(root) {
+    const scope = root || document;
+    if (scope.querySelectorAll) {
+      $$('link[rel], style', scope).forEach(stripOne);
+    }
+  }
+
+  /**
+   * document-start 就跑一次，并持续盯着 head —— CF 的 JS 会在 load 之后
+   * 继续 append 样式（wysiwyg、markitup、mobile hack），必须一直拦。
+   */
+  function watchLegacyCSS() {
+    const obs = new MutationObserver((records) => {
+      for (const r of records) {
+        for (const n of r.addedNodes) {
+          if (n.nodeType !== 1) continue;
+          if (n.nodeName === 'LINK' || n.nodeName === 'STYLE') stripOne(n);
+          else if (n.querySelector && n.querySelector('style, link[rel]')) stripLegacyCSS(n);
+        }
+      }
+    });
+    const start = () => {
+      const head = document.head || document.documentElement;
+      if (!head) return false;
+      obs.observe(head, { childList: true, subtree: true });
+      return true;
+    };
+    if (!start()) {
+      const t = setInterval(() => { if (start()) clearInterval(t); }, 10);
+      setTimeout(() => clearInterval(t), 4000);
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  CSS 主体（构建时注入，位于 .build/10-style.css）
+   * ══════════════════════════════════════════════════════════════════════════ */
+  const CSS = `
+/* ══════════════════════════════════════════════════════════════════════════
+ *  3. 视觉令牌 —— Google / Material 配色，全部直角
+ * ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --bar: 56px;
+  --r: 0px;
+  --r-sm: 0px;
+  --font: "Google Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+
+  --bg: #f1f3f4;
+  --sf: #ffffff;
+  --sf2: #f8f9fa;
+  --sf3: #f1f3f4;
+  --ln: #dadce0;
+  --ln2: #bdc1c6;
+  --tx: #202124;
+  --tx2: #5f6368;
+  --tx3: #80868b;
+  --ac: #1a73e8;
+  --ac2: #1765cc;
+  --ac-soft: #e8f0fe;
+  --ac-ink: #ffffff;
+  --ok: #188038;
+  --ok-soft: #e6f4ea;
+  --warn: #b06000;
+  --warn-soft: #fef7e0;
+  --bad: #d93025;
+  --bad-soft: #fce8e6;
+  --sh1: 0 1px 2px 0 rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
+  --sh2: 0 1px 3px 0 rgba(60, 64, 67, .30), 0 4px 8px 3px rgba(60, 64, 67, .15);
+  color-scheme: light;
+}
+
+html[data-cfm-scheme="dark"] {
+  --bg: #202124;
+  --sf: #292a2d;
+  --sf2: #303134;
+  --sf3: #3c4043;
+  --ln: #3c4043;
+  --ln2: #5f6368;
+  --tx: #e8eaed;
+  --tx2: #9aa0a6;
+  --tx3: #80868b;
+  --ac: #8ab4f8;
+  --ac2: #aecbfa;
+  --ac-soft: #1f2d43;
+  --ac-ink: #202124;
+  --ok: #81c995;
+  --ok-soft: #1e2f24;
+  --warn: #fdd663;
+  --warn-soft: #322a18;
+  --bad: #f28b82;
+  --bad-soft: #3a2222;
+  --sh1: 0 1px 2px 0 rgba(0, 0, 0, .5), 0 1px 3px 1px rgba(0, 0, 0, .3);
+  --sh2: 0 1px 3px 0 rgba(0, 0, 0, .6), 0 4px 10px 3px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  4. 基础重置（官方 CSS 已被移除，这里补回排版底座）
+ * ══════════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--bg);
+}
+html body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  padding-top: calc(var(--bar) + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  min-height: 100vh;
+}
+/* overflow-x: clip 不创建滚动容器，sticky 才能相对视口生效 */
+@supports (overflow: clip) {
+  html body { overflow-x: clip; }
+}
+
+html body a { color: var(--ac); text-decoration: none; }
+html body a:active { opacity: .7; }
+html body img { max-width: 100%; height: auto; }
+html body hr { border: 0; border-top: 1px solid var(--ln); margin: 16px 0; }
+html body p { margin: 0 0 .8em; }
+html body ul, html body ol { margin: .6em 0; padding-left: 1.35em; }
+html body li { margin: .28em 0; }
+html body h1, html body h2, html body h3, html body h4 {
+  font-weight: 700; line-height: 1.4; margin: 1.1em 0 .5em;
+}
+html body h1 { font-size: 22px; }
+html body h2 { font-size: 19px; }
+html body h3 { font-size: 17px; }
+html body h4 { font-size: 15px; }
+html body b, html body strong { font-weight: 700; }
+html body sub, html body sup { font-size: .72em; line-height: 0; }
+html body code, html body kbd, html body samp { font-family: var(--mono); font-size: .92em; }
+html body ::selection { background: var(--ac-soft); color: var(--tx); }
+html body :focus-visible { outline: 2px solid var(--ac); outline-offset: 1px; }
+
+/* 原站四角 / 精灵图 / 装饰块 */
+.lt, .rt, .lb, .rb, .ilt, .irt, .ilb, .irb,
+.roundbox .lt, .roundbox .rt, .roundbox .lb, .roundbox .rb,
+.second-level-menu li.back, .second-level-menu li.noLava,
+.second-level-menu li.selectedLava::before,
+.second-level-menu li.selectedLava::after { display: none !important; }
+
+/* 原站外壳全部撤掉，由本脚本重建 */
+html body #header,
+html body .menu-box,
+html body .mobile-toolbar,
+html body #footer,
+html body .side-bell,
+html body #swipe-sidebar,
+html body .lang-chooser > img { display: none !important; }
+
+/* CF 弹层默认必须隐藏（原样式表负责，现在由我们负责） */
+#facebox, #facebox_overlay, .diff-popup, .testCaseMarker,
+.cfm-hide { display: none; }
+
+html #body {
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body #pageContent {
+  margin: 0;
+  padding: 12px 12px 16px;
+  min-height: 0;
+  width: auto;
+}
+html body .content-with-sidebar { margin-right: 0; }
+html body #pageContent .content { margin: 0; padding: 0; width: auto; float: none; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  5. 顶部 App Bar
+ * ══════════════════════════════════════════════════════════════════════════ */
+.cfm-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9000;
+  height: var(--bar);
+  box-sizing: content-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  display: flex; align-items: center;
+  padding-left: 4px; padding-right: 4px;
+  background: var(--sf);
+  border-bottom: 1px solid var(--ln);
+  transition: transform .18s var(--ease);
+}
+.cfm-bar.is-hidden {
+  transform: translateY(calc(-100% - env(safe-area-inset-top, 0px)));
+}
+.cfm-bar-title {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 18px; font-weight: 500; letter-spacing: 0;
+  color: var(--tx);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 0 4px 0 6px;
+}
+.cfm-icon-btn {
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 0;
+  background: transparent; color: var(--tx2);
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .15s, color .15s;
+}
+.cfm-icon-btn:active { background: var(--sf3); color: var(--tx); }
+.cfm-icon-btn.is-on { color: var(--ac); background: var(--ac-soft); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  6. 二级菜单 → Material Tabs（下划线指示器，无胶囊、无精灵图）
+ * ══════════════════════════════════════════════════════════════════════════ */
+html body .second-level-menu {
+  /* 不吸顶：换行后的 tab 条可能有 2~3 行，吸顶会把正文压掉一大块 */
+  position: static;
+  z-index: 1;
+  display: block;
+  margin: 0 -12px 12px;
+  padding: 0 4px;
+  background: var(--sf);
+  border-bottom: 1px solid var(--ln);
+  /* 菜单项多的时候直接换行平铺（原来是一整条横向滚动，末尾几项永远看不见） */
+  overflow: visible;
+  white-space: normal;
+  height: auto;
+  min-height: 46px;
+  left: auto !important; right: auto !important;
+}
+/* 个人页的二级导航直接挂在 #body 下（父级没有 12px 内边距），
+   再负边距就会顶出屏幕右边 12px，这里收回 */
+html body #body > .second-level-menu { margin: 0 0 12px; }
+html body .second-level-menu::-webkit-scrollbar { height: 0; }
+html body .second-level-menu > span { display: none !important; }
+html body .second-level-menu ul,
+html body .second-level-menu-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  margin: 0; padding: 0;
+  list-style: none;
+  position: static;
+  height: auto;
+  overflow: visible;
+  float: none;
+  background: none;
+  border: 0;
+  white-space: normal;
+}
+html body .second-level-menu li {
+  float: none; margin: 0; padding: 0;
+  background: none !important; border: 0;
+  display: block;
+  position: relative;
+}
+html body .second-level-menu li > a:not([href]) { display: none !important; }
+html body .second-level-menu li > a {
+  position: relative;
+  display: flex; align-items: center;
+  height: 44px;
+  padding: 0 12px;
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--tx2) !important;
+  font-family: var(--font) !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color .15s, background .15s;
+}
+html body .second-level-menu li > a::after {
+  content: "";
+  position: absolute; left: 10px; right: 10px; bottom: 0;
+  height: 3px;
+  background: var(--ac);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform .18s var(--ease);
+}
+html body .second-level-menu li.current > a,
+html body .second-level-menu li.selectedLava > a {
+  color: var(--ac) !important;
+  font-weight: 700;
+  background: transparent !important;
+}
+html body .second-level-menu li.current > a::after,
+html body .second-level-menu li.selectedLava > a::after { transform: scaleX(1); }
+html body .second-level-menu li > a:active { background: var(--sf3) !important; }
+/* 换行后每个 li 之间加一条竖分隔，视觉上仍是连续的 tab 条 */
+html body .second-level-menu li + li > a { border-left: 1px solid var(--ln) !important; }
+#facebox .second-level-menu-li { border-left: 0 !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  7. 通用组件
+ * ══════════════════════════════════════════════════════════════════════════ */
+.cfm-card {
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 0;
+  padding: 14px;
+  margin: 0 0 12px;
+}
+.cfm-card--flush { padding: 0; }
+
+.cfm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 0 16px;
+  border-radius: 0; border: 1px solid var(--ln2);
+  background: var(--sf); color: var(--ac);
+  font-family: var(--font);
+  font-size: 14px; font-weight: 500; letter-spacing: .01em;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, opacity .15s;
+}
+.cfm-btn:active { background: var(--sf3); }
+.cfm-btn.primary { background: var(--ac); border-color: var(--ac); color: var(--ac-ink); }
+.cfm-btn.primary:active { background: var(--ac2); border-color: var(--ac2); }
+.cfm-btn.ghost { border-color: transparent; background: transparent; color: var(--ac); }
+.cfm-btn.block { width: 100%; }
+.cfm-btn.sm { min-height: 32px; padding: 0 14px; font-size: 13px; }
+.cfm-btn[disabled] { opacity: .5; pointer-events: none; }
+
+.cfm-chip {
+  display: inline-flex; align-items: center;
+  height: 24px; padding: 0 8px;
+  border: 1px solid var(--ln);
+  border-radius: 0;
+  background: transparent;
+  color: var(--tx2);
+  font-size: 12px; line-height: 1;
+  white-space: nowrap;
+}
+.cfm-chip--ac { border-color: var(--ac); color: var(--ac); background: var(--ac-soft); }
+
+/* 分段控件 */
+.cfm-seg {
+  display: flex; width: 100%;
+  border: 1px solid var(--ln2);
+  background: var(--sf);
+}
+.cfm-seg button {
+  flex: 1 1 0; min-width: 0;
+  height: 34px; padding: 0 6px;
+  border: 0; border-left: 1px solid var(--ln2);
+  border-radius: 0;
+  background: transparent;
+  color: var(--tx2);
+  font-family: var(--font); font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.cfm-seg button:first-child { border-left: 0; }
+.cfm-seg button.on { background: var(--ac-soft); color: var(--ac); font-weight: 700; }
+
+/* 下拉 / 输入 */
+html body select,
+html body input[type="text"], html body input[type="password"], html body input[type="email"],
+html body input[type="number"], html body input[type="search"], html body input:not([type]),
+html body textarea {
+  font-family: var(--font) !important;
+  font-size: 16px !important;          /* 低于 16px 时 iOS 会自动放大页面 */
+  color: var(--tx) !important;
+  background: var(--sf) !important;
+  border: 1px solid var(--ln2) !important;
+  border-radius: 0 !important;
+  padding: 10px 12px !important;
+  min-height: 44px;
+  width: 100%;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+html body select { padding-right: 28px !important; }
+html body input:focus, html body select:focus, html body textarea:focus {
+  border-color: var(--ac) !important;
+  box-shadow: inset 0 0 0 1px var(--ac);
+}
+html body input[type="checkbox"], html body input[type="radio"] {
+  width: 18px !important; min-width: 18px; height: 18px !important; min-height: 0 !important;
+  padding: 0 !important; margin: 0 8px 0 0 !important; border-radius: 0 !important;
+  accent-color: var(--ac); vertical-align: middle;
+}
+html body input[type="submit"], html body input[type="button"], html body button {
+  font-family: var(--font);
+  border-radius: 0;
+}
+html body input[type="submit"], html body input[type="button"] {
+  min-height: 42px; padding: 0 18px;
+  border: 1px solid var(--ln2); background: var(--sf2); color: var(--tx);
+  font-size: 15px;
+}
+html body label { font-size: 14px; color: var(--tx2); }
+
+.cfm-field { margin: 0 0 14px; }
+.cfm-field > label {
+  display: block;
+  font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--tx3);
+  margin: 0 0 6px;
+}
+.cfm-field .cfm-hint { font-size: 11.5px; color: var(--tx3); line-height: 1.5; margin: 6px 0 0; }
+
+/* Toast */
+.cfm-toast {
+  position: fixed; left: 50%; z-index: 9900;
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 10px);
+  max-width: min(90vw, 460px);
+  padding: 12px 16px;
+  border-radius: 0;
+  background: #323232;
+  color: #fff;
+  font-size: 13.5px; line-height: 1.5;
+  box-shadow: var(--sh2);
+  opacity: 0; pointer-events: none;
+  transition: opacity .18s, transform .22s var(--ease);
+}
+html[data-cfm-scheme="dark"] .cfm-toast { background: #e8eaed; color: #202124; }
+.cfm-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* FAB：方形，避免圆形与整体语言冲突 */
+/* 用户等级配色：官方 style.css 已整份移除，这里按 CF 语义补回（并做暗色适配） */
+html body .user-gray { color: #5f6368 !important; }
+html body .user-green { color: #0f9d58 !important; }
+html body .user-cyan { color: #00a3a3 !important; }
+html body .user-blue { color: #1967d2 !important; }
+html body .user-violet { color: #9334e6 !important; }
+html body .user-orange { color: #e8710a !important; }
+html body .user-red { color: #d93025 !important; }
+html body .user-legendary { color: #d93025 !important; font-weight: 700; }
+html body .user-black, html body .user-admin { color: #202124 !important; }
+html body .legendary-user-first-letter { color: #202124 !important; }
+html[data-cfm-scheme="dark"] .user-gray { color: #bdc1c6 !important; }
+html[data-cfm-scheme="dark"] .user-green { color: #81c995 !important; }
+html[data-cfm-scheme="dark"] .user-cyan { color: #4dd0e1 !important; }
+html[data-cfm-scheme="dark"] .user-blue { color: #8ab4f8 !important; }
+html[data-cfm-scheme="dark"] .user-violet { color: #d7aefb !important; }
+html[data-cfm-scheme="dark"] .user-orange { color: #fdd663 !important; }
+html[data-cfm-scheme="dark"] .user-red { color: #f28b82 !important; }
+html[data-cfm-scheme="dark"] .user-legendary { color: #f28b82 !important; }
+html[data-cfm-scheme="dark"] .user-black,
+html[data-cfm-scheme="dark"] .user-admin { color: #e8eaed !important; }
+html[data-cfm-scheme="dark"] .legendary-user-first-letter { color: #e8eaed !important; }
+
+/* 国旗 / 小图标 */
+html body .standings-flag, html body img.standings-flag {
+  width: 16px; height: 11px;
+  vertical-align: middle; margin: 0 5px 2px 0;
+}
+html body .rated-user { font-weight: 500; }
+
+.cfm-fab {
+  position: fixed; right: 16px; z-index: 8000;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  width: 48px; height: 48px;
+  padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 0;
+  background: var(--ac); color: var(--ac-ink);
+  box-shadow: var(--sh2);
+  opacity: 0; transform: translateY(12px); pointer-events: none;
+  transition: opacity .2s, transform .24s var(--ease);
+}
+.cfm-fab.on { opacity: 1; transform: none; pointer-events: auto; }
+.cfm-fab:active { background: var(--ac2); }
+
+/* 横向滚动容器 */
+.cfm-hscroll {
+  overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.cfm-hscroll::-webkit-scrollbar { height: 0; width: 0; }
+
+/* 灯箱 */
+.cfm-lightbox {
+  position: fixed; inset: 0; z-index: 9950;
+  background: rgba(32, 33, 36, .95);
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s;
+}
+.cfm-lightbox.on { opacity: 1; pointer-events: auto; }
+.cfm-lightbox img { max-width: 100%; max-height: 100%; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  8. 抽屉导航
+ * ══════════════════════════════════════════════════════════════════════════ */
+.cfm-backdrop {
+  position: fixed; inset: 0; z-index: 9400;
+  background: rgba(32, 33, 36, .5);
+  opacity: 0; pointer-events: none;
+  transition: opacity .22s var(--ease);
+}
+.cfm-backdrop.on { opacity: 1; pointer-events: auto; }
+
+.cfm-drawer {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 9500;
+  width: min(86vw, 320px);
+  display: flex; flex-direction: column;
+  background: var(--sf);
+  border-right: 1px solid var(--ln);
+  transform: translateX(-102%);
+  transition: transform .26s var(--ease);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overscroll-behavior: contain;
+  overflow-y: auto;
+}
+.cfm-drawer.on { transform: none; }
+.cfm-drawer-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 8px 14px 16px;
+  border-bottom: 1px solid var(--ln);
+}
+.cfm-ava {
+  width: 44px; height: 44px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  font-size: 18px; font-weight: 700;
+  background: var(--ac-soft); color: var(--ac);
+  border: 1px solid transparent;
+  overflow: hidden;
+}
+.cfm-ava img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  display: block;
+}
+.cfm-drawer-id {
+  display: flex; align-items: center; gap: 12px;
+  flex: 1 1 auto; min-width: 0;
+  color: inherit !important; text-decoration: none !important;
+}
+.cfm-drawer-text { display: block; min-width: 0; }
+.cfm-drawer-head .cfm-drawer-name { display: block; }
+.cfm-drawer-head .cfm-drawer-sub {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.cfm-drawer-name { font-size: 15px; font-weight: 600; line-height: 1.3; word-break: break-all; }
+.cfm-drawer-sub { font-size: 11.5px; color: var(--tx3); margin-top: 2px; }
+.cfm-nav-group { padding: 8px 0 0; }
+.cfm-nav-title {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--tx3); padding: 8px 16px 6px;
+}
+.cfm-nav-item {
+  display: flex; align-items: center; gap: 14px;
+  min-height: 48px; padding: 0 16px;
+  border-radius: 0;
+  color: var(--tx) !important;
+  font-size: 14.5px; font-weight: 500;
+  transition: background .15s;
+}
+.cfm-nav-item:active { background: var(--sf3); }
+.cfm-nav-item .cfm-nav-ico { color: var(--tx2); display: grid; place-items: center; flex: 0 0 auto; }
+.cfm-nav-item .cfm-nav-en { font-size: 11px; color: var(--tx3); margin-left: auto; }
+.cfm-nav-item.on { background: var(--ac-soft); color: var(--ac) !important; font-weight: 700; }
+.cfm-nav-item.on .cfm-nav-ico { color: var(--ac); }
+.cfm-drawer-foot {
+  margin-top: auto; padding: 16px;
+  font-size: 11px; line-height: 1.7; color: var(--tx3);
+  border-top: 1px solid var(--ln);
+}
+.cfm-auth-row { display: flex; gap: 8px; padding: 12px 16px 4px; }
+
+/* 底部弹层（设置 / 翻译配置） */
+.cfm-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 9600;
+  max-height: 88vh;
+  display: flex; flex-direction: column;
+  background: var(--sf);
+  border-top: 1px solid var(--ln);
+  box-shadow: 0 -8px 24px rgba(60, 64, 67, .3);
+  transform: translateY(102%);
+  transition: transform .26s var(--ease);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.cfm-sheet.on { transform: none; }
+.cfm-sheet-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 8px 12px 16px;
+  border-bottom: 1px solid var(--ln);
+  font-size: 16px; font-weight: 600;
+}
+.cfm-sheet-body { padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.cfm-sheet-foot {
+  display: flex; gap: 8px; padding: 12px 16px;
+  border-top: 1px solid var(--ln);
+}
+.cfm-sheet-foot .cfm-btn { flex: 1; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  9. 数据表（重做）
+ * ══════════════════════════════════════════════════════════════════════════ */
+.cfm-tbl {
+  position: relative;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  margin: 0 0 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.cfm-tbl::-webkit-scrollbar { height: 0; }
+/* 需要表头吸顶的表：整块变成纵向可视窗口 */
+.cfm-tbl--boxed {
+  overflow: auto;
+  max-height: calc(100vh - 200px);
+  max-height: calc(100dvh - 200px);
+  overscroll-behavior: auto;   /* 滚到表格尽头时把滚动交还给页面，避免「卡住」 */
+}
+.cfm-tbl table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  width: 100%;
+  min-width: 100%;
+  font-family: var(--font);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.cfm-tbl--wide table { width: max-content; }
+
+html body #pageContent table th,
+html body .cfm-tbl table th {
+  position: sticky; top: 0; z-index: 3;
+  background: var(--sf2);
+  border: 0;
+  border-bottom: 1px solid var(--ln2);
+  padding: 9px 10px;
+  font-family: var(--font);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--tx3);
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+html body #pageContent table td,
+html body .cfm-tbl table td {
+  border: 0;
+  border-bottom: 1px solid var(--ln);
+  padding: 9px 10px;
+  color: var(--tx);
+  vertical-align: middle;
+  background: var(--sf);
+}
+html body #pageContent table tr:last-child td,
+html body .cfm-tbl table tr:last-child td { border-bottom: 0; }
+html body #pageContent table tr:active td { background: var(--sf2); }
+/* 数字列统一等宽右对齐 */
+.cfm-tbl .num, .cfm-tbl td.num {
+  font-family: var(--mono);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cfm-tbl .center { text-align: center; }
+
+/* 横向滑动提示 */
+.cfm-scrollhint {
+  display: flex; align-items: center; gap: 6px;
+  margin: -4px 0 12px;
+  font-size: 11.5px; color: var(--tx3);
+}
+.cfm-scrollhint svg { flex: 0 0 auto; opacity: .8; }
+
+/* ── 榜单 ──
+ * 手机屏宽 390px 时，原来的「名次 46px + 用户 108px 吸附」直接吃掉 40% 宽度，
+ * 题目格只剩一条缝。现在三列合并成一格（# 名次 / 选手 / 总分），不再吸附，
+ * 整体字号下调一档，把宽度全留给题目列。 */
+html body table.standings {
+  width: max-content !important;
+  min-width: 100% !important;
+  font-size: 11.5px;
+}
+html body table.standings th {
+  font-size: 10px !important;
+  letter-spacing: .02em;
+  padding: 6px 4px !important;
+  text-align: center;
+}
+html body table.standings td {
+  font-size: 11.5px !important;
+  padding: 6px 4px !important;
+  text-align: center;
+  white-space: nowrap;
+}
+html body table.standings tbody tr:nth-child(even) td { background: var(--sf2); }
+html body table.standings tr:active td { background: var(--ac-soft) !important; }
+
+/* 合并后的「名次 + 选手 + 总分」单元格 */
+html body table.standings th.cfm-st-user-th,
+html body table.standings td.cfm-st-user-td {
+  text-align: left !important;
+  padding: 4px 4px 4px 3px !important;
+  box-shadow: none !important;
+  border-right: 1px solid var(--ln);
+}
+/* 表头首格和其它表头一样吸附顶部；但不要横向吸附（left 必须清掉） */
+html body table.standings th.cfm-st-user-th {
+  position: sticky !important;
+  top: 0 !important; left: auto !important;
+  z-index: 5 !important;
+  background: var(--sf2) !important;
+}
+html body table.standings td.cfm-st-user-td { position: static !important; }
+/* 窄屏用两行：#1 选手 / 总分（题目格本来就是「分数 + 用时」两行，行高不额外增加）
+   这样一列只要 ~100px，原来的 46+108 直接省掉一半，题目列才排得开 */
+html body .cfm-st-user {
+  display: grid;
+  grid-template-columns: 1.45em minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: baseline;
+  column-gap: 4px;
+  row-gap: 0;
+}
+html body .cfm-st-rank {
+  grid-area: 1 / 1 / 2 / 2;
+  font-family: var(--mono) !important;
+  font-size: 9.5px !important;
+  line-height: 1.35;
+  color: var(--tx3) !important;
+  text-align: right;
+}
+html body .cfm-st-name {
+  grid-area: 1 / 2 / 2 / 3;
+  min-width: 0;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+html body .cfm-st-name a { font-size: 11.5px !important; }
+html body .cfm-st-name img { max-height: 11px; vertical-align: -1px; }
+html body .cfm-st-score {
+  grid-area: 2 / 2 / 3 / 3;
+  font-family: var(--mono) !important;
+  font-size: 9.5px !important;
+  line-height: 1.35;
+  color: var(--tx3) !important;
+}
+html body table.standings td.contestant-cell a { font-weight: 600; }
+html body table.standings td[problemId] { cursor: pointer; }
+html body table.standings td[problemId]:active { background: var(--ac-soft) !important; }
+html body table.standings .cell-passed-system-test { color: var(--ok) !important; font-weight: 700; }
+html body table.standings .cell-rejected { color: var(--bad) !important; font-weight: 700; }
+html body table.standings .cell-failed-system-test { color: var(--warn) !important; font-weight: 700; }
+html body table.standings .cell-challenged { color: var(--bad) !important; text-decoration: line-through; }
+html body table.standings .cell-time {
+  display: block; font-size: 8.5px !important; color: var(--tx3) !important;
+  font-family: var(--mono) !important; margin-top: 0; line-height: 1.35;
+}
+html body table.standings th > a { font-size: 11px !important; }
+html body table.standings th > .small,
+html body table.standings th .small { font-size: 8.5px !important; color: var(--tx3) !important; }
+html body table.standings .cell-passed-system-test,
+html body table.standings .cell-rejected { font-size: 11.5px !important; line-height: 1.35; }
+html body table.standings td[problemid] { padding: 3px 3px !important; min-width: 31px; }
+/* 未参赛 / 无提交的行淡化 */
+html body table.standings td.dark { color: var(--tx3) !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  10. 分页
+ * ══════════════════════════════════════════════════════════════════════════ */
+html body .pagination {
+  margin: 14px 0 4px !important; padding: 0 !important;
+  background: none !important; border: 0 !important;
+}
+html body .pagination ul {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  width: 100%; min-width: 0;   /* 不加会退化成 shrink-to-fit，一行只放一个页码 */
+  margin: 0; padding: 0; list-style: none;
+}
+html body .pagination li {
+  display: flex; align-items: center;
+  margin: 0 !important; padding: 0 !important;
+  border: 0 !important; background: none !important; float: none !important;
+}
+html body .pagination li > span { display: contents !important; }
+html body .pagination .page-index { padding: 0 !important; }
+html body .pagination span.page-index > a,
+html body .pagination li > a {
+  display: grid; place-items: center;
+  min-width: 40px; height: 40px; padding: 0 10px;
+  border-radius: 0;
+  border: 1px solid var(--ln);
+  background: var(--sf);
+  color: var(--tx2) !important;
+  font-size: 13.5px; font-weight: 600;
+}
+html body .pagination span.active > a {
+  background: var(--ac) !important; color: var(--ac-ink) !important; border-color: var(--ac) !important;
+}
+html body .pagination .inactive {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 40px; height: 40px; padding: 0 10px;
+  font-size: 15px !important;
+  color: var(--tx3) !important;
+  border: 1px dashed var(--ln2);
+}
+html body .pagination .arrow { font-size: 15px !important; color: var(--tx2) !important; }
+
+/* 区间分页（1-200 / 201-400 …）：原本是 <nobr> 里一串灰链接。
+   注意 CF 的「当前页」没有 <a>，纯文本，所以把芯片样式做在 .page-index 上，
+   而不是 <a> 上，否则当前页会变成一个没有边框的裸文本块。 */
+html body .custom-links-pagination {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  width: auto !important; min-width: 0 !important; max-width: 100% !important;
+  margin: 12px 0 !important;
+  text-align: left !important;
+  font-size: 12px !important;
+}
+/* CF 给每个区间都套了一个 <nobr>，直接展开，否则每个 nobr 各占一行 */
+html body .custom-links-pagination nobr {
+  display: contents;
+  white-space: normal;
+}
+html body .custom-links-pagination .page-index {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 32px; padding: 0 10px;
+  border: 1px solid var(--ln);
+  background: var(--sf);
+  color: var(--tx2) !important;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  margin: 0 !important;
+}
+html body .custom-links-pagination .page-index > a {
+  display: inline;
+  color: inherit !important;
+  text-decoration: none !important;
+  margin: 0;
+}
+html body .custom-links-pagination .page-index.active {
+  background: var(--ac-soft);
+  border-color: var(--ac);
+  color: var(--ac) !important;
+  font-weight: 700;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  11. 题目页
+ * ══════════════════════════════════════════════════════════════════════════ */
+html body #pageContent .problemindexholder { margin: 0 !important; padding: 0 !important; }
+html body #pageContent .problemindexholder > br { display: none !important; }
+html body #pageContent > br { display: block; height: 0 !important; font-size: 0; line-height: 0; margin: 0; }
+
+html body #pageContent .problem-statement {
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  padding: 16px 15px 18px;
+  margin: 0 0 12px;
+  border-radius: 0;
+}
+html body #pageContent .problem-statement .header {
+  text-align: left !important;
+  margin: 0 0 18px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--ln);
+}
+html body #pageContent .problem-statement .header .title {
+  font-family: var(--font) !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  letter-spacing: -.01em;
+  color: var(--tx) !important;
+  margin: 0 0 12px;
+  text-align: left !important;
+}
+html body #pageContent .problem-statement .header .time-limit,
+html body #pageContent .problem-statement .header .memory-limit,
+html body #pageContent .problem-statement .header .input-file,
+html body #pageContent .problem-statement .header .output-file {
+  display: inline-flex; align-items: baseline; gap: 2px;
+  background: var(--sf2);
+  border: 1px solid var(--ln);
+  border-radius: 0;
+  padding: 4px 9px;
+  margin: 0 6px 6px 0;
+  font-size: 12px !important;
+  color: var(--tx2) !important;
+  line-height: 1.5;
+}
+html body #pageContent .problem-statement .header .input-file.input-standard,
+html body #pageContent .problem-statement .header .output-file.output-standard { display: none !important; }
+html body #pageContent .problem-statement .header .property-title {
+  display: inline;
+  font-size: 10.5px !important;
+  font-weight: 700;
+  color: var(--tx3) !important;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin-right: 4px;
+}
+
+html body #pageContent .ttypography {
+  font-family: var(--font) !important;
+  font-size: 16px !important;
+  line-height: 1.78 !important;
+  color: var(--tx) !important;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+html body #pageContent .ttypography p { margin: 0 0 .82em !important; }
+html body #pageContent .ttypography ul,
+html body #pageContent .ttypography ol { padding-left: 1.3em !important; margin: .6em 0 !important; }
+html body #pageContent .ttypography li { margin: .3em 0 !important; }
+html body #pageContent .ttypography h1,
+html body #pageContent .ttypography h2,
+html body #pageContent .ttypography h3 {
+  font-size: 17px !important; font-weight: 700; margin: 1.1em 0 .5em !important; line-height: 1.4;
+}
+html body #pageContent .ttypography img { max-width: 100% !important; height: auto !important; cursor: zoom-in; }
+html body #pageContent .ttypography .tex-span,
+html body #pageContent .ttypography .tex-font-style-it { font-size: inherit !important; }
+html body #pageContent .ttypography center { text-align: center; }
+html body #pageContent mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+html body .MathJax, html body .MathJax_Display { max-width: 100%; overflow-x: auto; }
+
+/* MathJax 2 的「辅助 MathML」和「预览」原本靠它自己注入的 <style> 隐藏；
+   官方 CSS 被剥离后必须由我们兜住，否则公式会渲染两遍（一份图形 + 一份源码/MathML） */
+html body .MathJax_Preview { display: none !important; }
+html body .MJX_Assistive_MathML,
+html body .MJX_Assistive_MathML * {
+  position: absolute !important;
+  width: 1px !important; height: 1px !important;
+  margin: -1px !important; padding: 0 !important; border: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+}
+
+html body #pageContent .problem-statement .section-title {
+  display: block !important;
+  font-family: var(--font) !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--tx3) !important;
+  background: none !important;
+  border: 0 !important;
+  margin: 26px 0 8px !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+html body #pageContent .problem-statement .section-title:first-child { margin-top: 0 !important; }
+
+/* 样例 */
+html body #pageContent .sample-tests { margin: 4px 0 0 !important; }
+html body #pageContent .sample-test { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 0; }
+html body #pageContent .sample-test .input,
+html body #pageContent .sample-test .output {
+  position: relative;
+  background: var(--sf2);
+  border: 1px solid var(--ln);
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+html body #pageContent .sample-test .title {
+  display: flex; align-items: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ln);
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: .09em;
+  text-transform: uppercase !important;
+  color: var(--tx3) !important;
+  text-align: left !important;
+  min-height: 34px;
+}
+html body #pageContent .sample-test pre {
+  margin: 0 !important;
+  padding: 10px 12px 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-family: var(--mono) !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  color: var(--tx) !important;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 4;
+}
+html body .input-output-copier {
+  position: absolute; top: 6px; right: 6px;
+  display: inline-flex; align-items: center;
+  height: 24px; padding: 0 8px;
+  background: var(--sf) !important;
+  color: var(--tx2) !important;
+  border: 1px solid var(--ln) !important;
+  border-radius: 0 !important;
+  font-size: 11px !important;
+  font-weight: 600;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  float: none !important;
+  margin: 0 !important;
+}
+html body .input-output-copier:active { background: var(--ac-soft) !important; color: var(--ac) !important; }
+
+/* 代码 */
+html body #pageContent pre {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  background: var(--sf2);
+  border: 1px solid var(--ln);
+  border-radius: 0;
+  padding: 12px;
+  color: var(--tx);
+  overflow-x: auto;
+  tab-size: 4;
+}
+html body .prettyprint, html body #program-source-text {
+  font-family: var(--mono) !important;
+  font-size: 12.5px !important;
+  line-height: 1.6 !important;
+  overflow-x: auto !important;
+}
+html body .cfm-codecard { position: relative; }
+html body .cfm-codecard > .cfm-copy {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  height: 28px; min-height: 0; padding: 0 10px;
+  border-radius: 0; border: 1px solid var(--ln2);
+  background: var(--sf); color: var(--tx2);
+  font-size: 11.5px; font-weight: 600;
+}
+
+/* ── 查看他人代码（facebox 源码弹层 / 提交页源码）在深色下的底色 ──
+ *  CF 的 .source-popup / prettify 自己带浅色底，而文字继承我们的 --tx（深色下是浅色），
+ *  结果就是白字白底、完全看不见。这里把底色、行号、词法色全部接管。 */
+html body #facebox .source-popup,
+html body #facebox .source-popup .holder,
+html body #facebox .source-and-history-div .source,
+html body #facebox .source-and-history-div .source .holder,
+html body #facebox .popup-diagnostics-div,
+html body #facebox .checker,
+html body #facebox .diagnostics {
+  background: var(--sf) !important;
+  color: var(--tx) !important;
+}
+html body #facebox pre,
+html body #facebox pre.prettyprint,
+html body #facebox .source-popup-source,
+html body #facebox ol.linenums,
+html body #facebox ol.linenums li,
+html body #facebox .diagnostics pre {
+  background: var(--sf2) !important;
+  color: var(--tx) !important;
+  text-shadow: none !important;
+}
+html body #facebox ol.linenums { padding-left: 34px !important; }
+html body #facebox ol.linenums li.linenums,
+html body #facebox ol.linenums li { background: transparent !important; }
+html body pre.prettyprint, html body #program-source-text {
+  background: var(--sf2) !important;
+  color: var(--tx) !important;
+}
+/* 浅色下 prettify 的调色板本来就能用；深色必须换成浅色系，否则深底深字 */
+html[data-cfm-scheme="dark"] .prettyprint .kwd,
+html[data-cfm-scheme="dark"] .prettyprint .typ,
+html[data-cfm-scheme="dark"] .prettyprint .tag { color: #c792ea !important; }
+html[data-cfm-scheme="dark"] .prettyprint .str,
+html[data-cfm-scheme="dark"] .prettyprint .atv { color: #7ee787 !important; }
+html[data-cfm-scheme="dark"] .prettyprint .com { color: #9aa0a6 !important; font-style: italic; }
+html[data-cfm-scheme="dark"] .prettyprint .lit,
+html[data-cfm-scheme="dark"] .prettyprint .dec,
+html[data-cfm-scheme="dark"] .prettyprint .atn { color: #79c0ff !important; }
+html[data-cfm-scheme="dark"] .prettyprint .pun,
+html[data-cfm-scheme="dark"] .prettyprint .pln,
+html[data-cfm-scheme="dark"] .prettyprint .opn,
+html[data-cfm-scheme="dark"] .prettyprint .clo { color: #e8eaed !important; }
+
+/* ── 个人页头像：脚本重建成单一背景层，永远居中裁切 ── */
+html body .title-photo .cfm-ava-img {
+  width: 100% !important; height: 100% !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  position: static !important;
+  inset: auto !important;
+  margin: 0 !important; padding: 0 !important;
+  transform: none !important;
+}
+
+/* ── 题目进度徽标（已通过 / 尝试未通过） ── */
+.cfm-pstat {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .02em;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+.cfm-pstat--ok { background: var(--ok-soft); color: var(--ok); }
+.cfm-pstat--try { background: var(--warn-soft); color: var(--warn); }
+html body #pageContent .problem-statement .header .cfm-pstat {
+  margin-left: 8px;
+  vertical-align: 5px;
+  font-size: 11px;
+}
+html body table.problems td.id > a.cfm-has-ok {
+  background: var(--ok-soft) !important; color: var(--ok) !important;
+  box-shadow: inset 2px 0 0 var(--ok);
+}
+html body table.problems td.id > a.cfm-has-try {
+  background: var(--warn-soft) !important; color: var(--warn) !important;
+  box-shadow: inset 2px 0 0 var(--warn);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  12. 题面翻译
+ * ══════════════════════════════════════════════════════════════════════════ */
+.cfm-readbar {
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  margin: 0 0 12px;
+  padding: 8px;
+}
+.cfm-readbar-row { display: flex; align-items: center; gap: 6px; }
+.cfm-readbar-row + .cfm-readbar-row { margin-top: 6px; }
+.cfm-readbar .cfm-seg { flex: 1 1 auto; }
+.cfm-readbar .cfm-icon-btn { width: 36px; height: 36px; }
+.cfm-readbar-status {
+  flex: 1 1 auto; min-width: 0;
+  margin-left: auto; text-align: right;
+  font-size: 11.5px; color: var(--tx3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cfm-readbar-status.err { color: var(--bad); }
+
+/* 译文块 */
+.cfm-tr {
+  position: relative;
+  margin: 0 0 .82em;
+  padding: 0 0 0 10px;
+  border-left: 2px solid var(--ac);
+  color: var(--tx);
+  font-size: 16px;
+  line-height: 1.78;
+}
+.cfm-tr:lang(zh) { line-height: 1.85; }
+.cfm-tr p { margin: 0 0 .5em; }
+.cfm-tr p:last-child { margin-bottom: 0; }
+.cfm-tr--title {
+  font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ac);
+  margin: 26px 0 8px;
+  padding-left: 10px;
+}
+.cfm-tr .cfm-tr-src-note { display: none; }
+.cfm-tr.is-pending {
+  color: var(--tx3);
+  border-left-color: var(--ln2);
+  font-style: italic;
+}
+.cfm-tr.is-fail { border-left-color: var(--warn); color: var(--warn); }
+
+html[data-cfm-tr="orig"] .cfm-tr { display: none !important; }
+html[data-cfm-tr="only"] .cfm-src { display: none !important; }
+html[data-cfm-tr="only"] .cfm-tr { margin-bottom: 1em; }
+
+/* 沉浸模式：只剩正文 */
+html.cfm-imm body {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+html.cfm-imm .cfm-bar,
+html.cfm-imm .second-level-menu,
+html.cfm-imm .cfm-sidebar-wrap,
+html.cfm-imm .cfm-fab,
+html.cfm-imm #footer,
+html.cfm-imm .cfm-readbar { display: none !important; }
+html.cfm-imm #pageContent { padding-top: 8px; }
+html.cfm-imm #pageContent .problem-statement { border-color: transparent; }
+.cfm-imm-exit {
+  position: fixed; z-index: 9100;
+  right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  height: 40px; padding: 0 14px;
+  display: none; align-items: center; gap: 6px;
+  background: var(--sf); border: 1px solid var(--ln2);
+  color: var(--tx2); font-size: 13px;
+  box-shadow: var(--sh1);
+}
+html.cfm-imm .cfm-imm-exit { display: inline-flex; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  12b. 比赛页题目表（table.problems）
+ *  官方写法：标题 float:left + 输入输出说明 position:absolute + font-size:1rem，
+ *  通过人数那格还硬写 1.1rem，窄屏上必然重叠、字号也大得离谱。整表改成列表项。
+ * ══════════════════════════════════════════════════════════════════════════ */
+html body #pageContent table.problems { display: block; width: 100%; border: 0; }
+html body #pageContent table.problems tbody { display: block; }
+html body #pageContent table.problems thead,
+html body #pageContent table.problems th { display: none; }
+html body #pageContent table.problems tr {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  padding: 11px 12px 11px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ln);
+}
+html body #pageContent table.problems tr:last-child { border-bottom: 0; }
+html body #pageContent table.problems td {
+  display: block; padding: 0 !important; border: 0 !important; min-width: 0;
+  background: transparent !important;
+}
+html body #pageContent table.problems td.id { grid-area: 1 / 1 / 3 / 2; text-align: center; }
+html body #pageContent table.problems td.id > a {
+  display: inline-block; min-width: 26px; padding: 3px 0;
+  font-size: 13px !important; font-weight: 700; letter-spacing: .02em;
+  background: var(--sf3); color: var(--tx2) !important;
+}
+html body #pageContent table.problems td:nth-child(2) { grid-area: 1 / 2 / 2 / 3; }
+html body #pageContent table.problems td:nth-child(2) > div,
+html body #pageContent table.problems td:nth-child(2) > div > div {
+  position: static !important; float: none !important;
+  right: auto !important; top: auto !important;
+}
+html body #pageContent table.problems td:nth-child(2) a {
+  font-size: 15.5px !important; font-weight: 500; line-height: 1.35;
+  color: var(--tx) !important; word-break: break-word;
+}
+html body #pageContent table.problems .notice,
+html body #pageContent table.problems td:nth-child(2) div[style*="absolute"] {
+  position: static !important;
+  right: auto !important; top: auto !important;
+  margin: 2px 0 0 !important; padding: 0 !important;
+  font-size: 11.5px !important; line-height: 1.5;
+  color: var(--tx3) !important; text-align: left !important;
+  white-space: normal !important;
+}
+html body #pageContent table.problems .notice > div { display: inline; }
+html body #pageContent table.problems .notice > div::after { content: " · "; }
+html body #pageContent table.problems td.act { grid-area: 1 / 3 / 2 / 4; text-align: right; }
+html body #pageContent table.problems td.act > span { display: inline-flex; gap: 6px; }
+html body #pageContent table.problems td.act img { width: 17px; height: 17px; opacity: .55; display: block; }
+html body #pageContent table.problems td:last-child {
+  grid-area: 2 / 3 / 3 / 4;
+  text-align: right;
+  font-size: 11.5px !important; color: var(--tx3) !important;
+}
+html body #pageContent table.problems td:last-child img { width: 11px; height: 11px; opacity: .5; vertical-align: -1px; }
+html body #pageContent table.problems td:last-child a { color: var(--tx3) !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  13. 题库卡片 / 提交卡片
+ * ══════════════════════════════════════════════════════════════════════════ */
+.cfm-plist { display: flex; flex-direction: column; border: 1px solid var(--ln); background: var(--sf); }
+.cfm-p {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: 10px; align-items: start;
+  padding: 12px 12px;
+  background: var(--sf);
+  border-bottom: 1px solid var(--ln);
+  color: var(--tx);
+  transition: background .15s;
+}
+.cfm-p:last-child { border-bottom: 0; }
+.cfm-p:active { background: var(--sf2); }
+.cfm-p-id {
+  font-family: var(--mono);
+  font-size: 12px; font-weight: 700;
+  margin-top: 2px;
+  color: var(--tx3);
+  letter-spacing: -.02em;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.cfm-p-main { min-width: 0; }
+.cfm-p-name {
+  font-size: 14.5px; font-weight: 500; line-height: 1.4;
+  color: var(--tx);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cfm-p-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.cfm-p-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-top: 1px; }
+.cfm-rate {
+  font-family: var(--mono);
+  font-size: 11.5px; font-weight: 700;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.cfm-p-solved { font-size: 10.5px; color: var(--tx3); white-space: nowrap; font-family: var(--mono); }
+
+.cfm-d1 { background: #f1f3f4; color: #5f6368; }
+.cfm-d2 { background: #e6f4ea; color: #137333; }
+.cfm-d3 { background: #e0f2f1; color: #00796b; }
+.cfm-d4 { background: #e8f0fe; color: #1967d2; }
+.cfm-d5 { background: #f3e8fd; color: #8430ce; }
+.cfm-d6 { background: #fef7e0; color: #b06000; }
+.cfm-d7 { background: #fce8e6; color: #c5221f; }
+.cfm-d8 { background: #fce4ec; color: #a50e52; }
+html[data-cfm-scheme="dark"] .cfm-d1 { background: #3c4043; color: #bdc1c6; }
+html[data-cfm-scheme="dark"] .cfm-d2 { background: #1e2f24; color: #81c995; }
+html[data-cfm-scheme="dark"] .cfm-d3 { background: #14312e; color: #6fd8ca; }
+html[data-cfm-scheme="dark"] .cfm-d4 { background: #1f2d43; color: #8ab4f8; }
+html[data-cfm-scheme="dark"] .cfm-d5 { background: #2c2138; color: #d7aefb; }
+html[data-cfm-scheme="dark"] .cfm-d6 { background: #322a18; color: #fdd663; }
+html[data-cfm-scheme="dark"] .cfm-d7 { background: #3a2222; color: #f28b82; }
+html[data-cfm-scheme="dark"] .cfm-d8 { background: #3a1f2b; color: #ff8bcb; }
+
+/* 提交记录 */
+.cfm-sub-list { display: flex; flex-direction: column; border: 1px solid var(--ln); background: var(--sf); }
+.cfm-sub {
+  display: block;
+  padding: 11px 12px 11px 13px;
+  background: var(--sf);
+  border-bottom: 1px solid var(--ln);
+  border-left: 3px solid var(--ln2);
+  color: var(--tx);
+  transition: background .15s;
+}
+.cfm-sub:last-child { border-bottom: 0; }
+.cfm-sub:active { background: var(--sf2); }
+.cfm-sub.good { border-left-color: var(--ok); }
+.cfm-sub.bad { border-left-color: var(--bad); }
+.cfm-sub.warn { border-left-color: var(--warn); }
+.cfm-sub.gray { border-left-color: var(--ln2); }
+.cfm-sub-top { display: flex; align-items: center; gap: 8px; }
+.cfm-verdict { font-size: 13px; font-weight: 700; }
+.cfm-verdict.good { color: var(--ok); }
+.cfm-verdict.bad { color: var(--bad); }
+.cfm-verdict.warn { color: var(--warn); }
+.cfm-verdict.gray { color: var(--tx3); }
+.cfm-sub-id {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px; color: var(--tx3);
+}
+.cfm-sub-prob {
+  margin-top: 5px;
+  font-size: 13.5px; font-weight: 500; line-height: 1.4;
+  color: var(--tx);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cfm-sub-meta {
+  display: flex; flex-wrap: wrap; gap: 4px 10px;
+  margin-top: 6px;
+  font-size: 11px; color: var(--tx3);
+  font-variant-numeric: tabular-nums;
+}
+.cfm-sub-meta span { white-space: nowrap; }
+
+/* 列表头（Problems + 搜索 / 过滤） */
+.cfm-listhead {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-bottom: 0;
+  margin: 0;
+  font-size: 15px; font-weight: 700; color: var(--tx);
+  min-height: 44px;
+}
+.cfm-listhead + .cfm-plist { margin-top: 0; }
+html body .cfm-search {
+  position: relative;
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex; align-items: center;
+}
+html body .cfm-search > svg {
+  position: absolute; left: 10px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--tx3); pointer-events: none;
+}
+html body .cfm-search input {
+  width: 100% !important;
+  height: 40px !important; min-height: 40px !important;
+  padding: 0 12px 0 34px !important;
+  font-size: 14px !important;
+  background: var(--sf2) !important;
+  border: 1px solid var(--ln) !important;
+}
+html body .cfm-search input:focus { background: var(--sf) !important; }
+html body .cfm-empty {
+  border: 1px solid var(--ln);
+  border-top: 0;
+  background: var(--sf);
+  padding: 28px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--tx3);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  14. 侧栏 / roundbox / 博客
+ * ══════════════════════════════════════════════════════════════════════════ */
+html body .roundbox { background: transparent; border: 0; padding: 0; margin: 0 0 10px; }
+html body .roundbox .caption.titled {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ln);
+  border-radius: 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--tx3);
+}
+html body .roundbox > div:not(.caption) { padding: 12px 14px; }
+
+.cfm-acc {
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  margin: 0 0 10px;
+}
+.cfm-acc > summary {
+  list-style: none;
+  display: flex; align-items: center; gap: 8px;
+  min-height: 48px; padding: 0 14px;
+  font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--tx2);
+  cursor: pointer;
+}
+.cfm-acc > summary::-webkit-details-marker { display: none; }
+.cfm-acc > summary { overflow: hidden; }
+.cfm-acc > summary > .cfm-acc-label {
+  flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cfm-acc > summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px; height: 7px; margin-left: auto;
+  border-right: 1.6px solid var(--tx3); border-bottom: 1.6px solid var(--tx3);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform .2s var(--ease);
+}
+.cfm-acc[open] > summary::after { transform: rotate(225deg) translateY(-2px); }
+.cfm-acc > .cfm-acc-body { padding: 0 14px 14px; }
+.cfm-acc .roundbox .caption.titled { display: none !important; }
+.cfm-sidebar-wrap { margin-top: 0; }
+
+html body .topic {
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  padding: 14px;
+  margin: 0 0 12px;
+}
+html body .topic .title { margin: 0 0 8px; padding: 0; }
+html body .topic .title a,
+html body .topic .title p {
+  font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--tx) !important; margin: 0;
+}
+html body .topic .info { font-size: 11.5px; color: var(--tx3); margin: 0 0 10px; }
+html body .topic .content { padding: 0; }
+html body .topic .ttypography { font-size: 14.5px !important; line-height: 1.7 !important; }
+html body .topic .topic-read-more { font-size: 12.5px; }
+
+/* 折叠块（博客里的 spoiler） */
+html body .spoiler { border: 1px solid var(--ln); margin: 10px 0; }
+html body .spoiler-title { padding: 8px 12px; background: var(--sf2); font-weight: 600; cursor: pointer; }
+html body .spoiler-content { padding: 10px 12px; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  15. 个人页 / 表单
+ * ══════════════════════════════════════════════════════════════════════════ */
+html body .info ul { margin: 0; padding: 0; list-style: none; }
+html body .info li {
+  display: flex; gap: 12px; justify-content: space-between; align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ln);
+  font-size: 13.5px;
+  color: var(--tx);
+}
+html body .info li:last-child { border-bottom: 0; }
+html body .info li > b {
+  flex: 0 0 auto;
+  font-size: 11.5px; font-weight: 700; color: var(--tx3);
+  letter-spacing: .04em; text-transform: uppercase;
+}
+html body .info li > span { text-align: right; word-break: break-word; }
+html body .user-rank { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+
+/* 头像：官方 CSS 给 .title-photo 定了 110px 的盒子，被剥掉后图片按原图尺寸铺开，
+   一张 300px 的 userpic 能把整页顶歪，所以这里自己收口 */
+html body .title-photo {
+  width: 88px !important; height: 88px !important;
+  overflow: hidden; border: 1px solid var(--ln2); background: var(--sf3);
+  margin: 0 0 12px;
+}
+/* 兜底：任何位置的 CF 头像都不许超过 88px（评论区、榜单里的小头像同样安全） */
+html body img[src*="userpic.codeforces.org"] {
+  max-width: 88px !important; max-height: 88px !important;
+  width: auto !important; height: auto !important;
+}
+/* 头像框内则是「填满 + 居中裁切」，顺序放在兜底之后才生效 */
+html body .title-photo img {
+  width: 100% !important; height: 100% !important;
+  max-width: none !important; max-height: none !important;
+  object-fit: cover; object-position: center center;
+  display: block;
+}
+html body .title-photo a { display: block; width: 100%; height: 100%; }
+/* CF 的个人头像其实是一层带 background-image 的空 div（内联只给 background-image），
+   官方 CSS 里有 background-size:cover，被剥离后图片按原图 300px 铺开，
+   在 88px 的框里就只露出左上角一角 —— 这里必须自己缩放到 cover */
+html body .title-photo > div,
+html body .title-photo div[style*="background"] {
+  width: 100% !important; height: 100% !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+/* 有的版本头像直接挂在外框的 background 上，同样按 cover 铺 */
+html body .title-photo[style*="background"] {
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+/* 子元素可能带 -50% 之类的裁切位移，88px 的框里会只剩一角，统一清掉 */
+html body .title-photo > * {
+  position: static !important;
+  inset: auto !important;
+  margin: 0 !important; padding: 0 !important;
+  transform: none !important;
+  max-width: 100% !important; max-height: 100% !important;
+}
+html body .title-photo img {
+  object-fit: cover !important;
+  object-position: center top !important;
+}
+
+html body .cfm-form-page .cfm-card input:not([type="checkbox"]):not([type="radio"]),
+html body .cfm-form-page .cfm-card select,
+html body .cfm-form-page .cfm-card textarea { width: 100%; }
+html body .cfm-form-page .cfm-card input[type="submit"],
+html body .cfm-form-page .cfm-card button { width: 100%; margin-top: 10px; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  15b. 个人页重制：hero / 数字条 / rating 曲线 / 提交热力图
+ *  官方两张图（canvas 拉满 + 表格溢出）由脚本整块接管，这里只负责版式
+ * ══════════════════════════════════════════════════════════════════════════ */
+/* 被脚本判定为「官方图表」的节点：一律不再显示 */
+[data-cfm-legacy] { display: none !important; }
+/* 数字条已经展示过的行，info 里不再重复 */
+html body .info li[data-cfm-dup] { display: none !important; }
+
+/* hero：88px 头像 + 右侧资料 */
+html body .userbox.cfm-prof-hero {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  padding: 14px;
+  margin: 0 0 12px;
+}
+html body .cfm-prof-hero .title-photo { margin: 0 !important; }
+html body .cfm-prof-hero .info { grid-column: 2; }
+html body .cfm-prof-hero .info li { padding: 7px 0; font-size: 13px; }
+html body .cfm-prof-hero > *:not(.title-photo):not(.info) { grid-column: 1 / -1; }
+
+/* 数字条：2×2 → 宽屏 4 列，用 1px 描边分隔，不做圆角 */
+.cfm-prof-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--ln);
+  border: 1px solid var(--ln);
+  margin: 0 0 12px;
+}
+.cfm-prof-stat { background: var(--sf); padding: 10px 12px; }
+.cfm-prof-stat .k {
+  font-size: 10.5px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--tx3);
+}
+.cfm-prof-stat .v {
+  margin-top: 2px;
+  font-size: 19px; font-weight: 600; line-height: 1.3;
+  font-variant-numeric: tabular-nums; color: var(--tx);
+}
+@media (min-width: 620px) {
+  .cfm-prof-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* 卡片：与全站一致的直角 + 1px 描边 */
+.cfm-prof-card { background: var(--sf); border: 1px solid var(--ln); margin: 0 0 12px; }
+.cfm-prof-card > .hd {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ln);
+}
+.cfm-prof-card > .hd h3 {
+  margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .01em; color: var(--tx);
+  flex: 0 0 auto; white-space: nowrap;
+}
+.cfm-prof-card > .hd .meta {
+  margin-left: auto; font-size: 11.5px; color: var(--tx3);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.cfm-prof-card > .bd { padding: 12px 14px 14px; }
+.cfm-chart-wrap .cfm-empty { border-top: 1px solid var(--ln); padding: 22px 10px; }
+
+/* rating 曲线：SVG 全宽，横向缩放交给 viewBox 宽度（脚本按容器重算） */
+.cfm-chart-wrap { position: relative; width: 100%; touch-action: pan-y; }
+.cfm-chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cfm-chart-svg .cfm-chart-grid { stroke: var(--ln); stroke-width: 1; stroke-dasharray: 2 4; }
+.cfm-chart-svg .cfm-chart-ax { fill: var(--tx3); font-family: var(--mono); font-size: 9px; }
+.cfm-chart-svg .cfm-chart-line {
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+.cfm-chart-svg .cfm-chart-area { fill: currentColor; opacity: .12; }
+.cfm-chart-svg .cfm-chart-dot { fill: var(--sf); stroke: currentColor; stroke-width: 1.2; }
+.cfm-chart-svg .cfm-chart-now { fill: currentColor; stroke: var(--sf); stroke-width: 1.5; }
+.cfm-chart-svg .cfm-chart-nowlbl {
+  fill: currentColor; font-family: var(--mono); font-size: 10px; font-weight: 700;
+}
+/* 桌面：图宽 700px+ 时字号和线宽一起放大，否则整张图像贴在墙上的一张邮票 */
+.cfm-chart-svg--wide .cfm-chart-ax { font-size: 11px; }
+.cfm-chart-svg--wide .cfm-chart-nowlbl { font-size: 12px; }
+.cfm-chart-svg--wide .cfm-chart-line { stroke-width: 2.4; }
+
+.cfm-chart-tip {
+  position: absolute; z-index: 3;
+  width: max-content; max-width: 232px;
+  background: var(--sf); border: 1px solid var(--ln2); box-shadow: var(--sh1);
+  padding: 6px 8px;
+  font-size: 11px; line-height: 1.45; color: var(--tx);
+  opacity: 0; transform: translateY(2px);
+  transition: opacity .12s var(--ease), transform .12s var(--ease);
+  pointer-events: none;
+}
+.cfm-chart-tip.on { opacity: 1; transform: none; }
+.cfm-chart-tip b {
+  display: block; max-width: 216px;
+  font-size: 11.5px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cfm-chart-tip span { color: var(--tx3); font-variant-numeric: tabular-nums; }
+
+/* 最近几场 */
+.cfm-rt-list { margin-top: 10px; border-top: 1px solid var(--ln); }
+.cfm-rt-item {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 38px; padding: 6px 0;
+  border-bottom: 1px solid var(--ln);
+  color: var(--tx) !important; text-decoration: none !important;
+  font-size: 12.5px;
+}
+.cfm-rt-item:last-child { border-bottom: 0; }
+.cfm-rt-item:active { background: var(--sf2); }
+.cfm-rt-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cfm-rt-rank { flex: 0 0 auto; font-size: 11px; color: var(--tx3); font-variant-numeric: tabular-nums; }
+.cfm-rt-delta {
+  flex: 0 0 auto; min-width: 42px; text-align: right;
+  font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.cfm-rt-delta.up { color: var(--ok); }
+.cfm-rt-delta.down { color: var(--bad); }
+.cfm-rt-delta.flat { color: var(--tx3); }
+
+/* 分段控件（半年 / 一年）—— 名字别用 .cfm-seg，那个是翻译阅读条的模式切换 */
+.cfm-tog { margin-left: auto; flex: 0 0 auto; display: inline-flex; border: 1px solid var(--ln2); }
+.cfm-tog button {
+  appearance: none; -webkit-appearance: none;
+  flex: 0 0 auto;
+  background: var(--sf); border: 0; border-left: 1px solid var(--ln2);
+  color: var(--tx2); font-family: var(--font); font-size: 11.5px; font-weight: 600;
+  line-height: 1; padding: 0 9px; min-height: 26px; cursor: pointer; white-space: nowrap;
+}
+.cfm-tog button:first-child { border-left: 0; }
+.cfm-tog button[aria-pressed="true"] { background: var(--ac-soft); color: var(--ac); }
+
+/* 提交热力图：CSS Grid，一周一列 */
+.cfm-heat { --cell: 9px; --gap: 2px; }
+.cfm-heat-stats {
+  display: flex; flex-wrap: wrap; gap: 4px 12px;
+  margin-bottom: 10px;
+  font-size: 11.5px; color: var(--tx3);
+}
+.cfm-heat-stats b { color: var(--tx); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cfm-heat-note { opacity: .75; }
+.cfm-heat-months { position: relative; margin-bottom: 4px; }
+.cfm-heat-m { position: absolute; top: 0; font-size: 8.5px; color: var(--tx3); white-space: nowrap; }
+.cfm-heat-body { display: flex; gap: 5px; align-items: flex-start; }
+.cfm-heat-wd {
+  display: grid; grid-template-rows: repeat(7, var(--cell)); gap: var(--gap);
+  width: 10px; flex: 0 0 auto;
+  font-size: 8.5px; line-height: var(--cell); color: var(--tx3); text-align: center;
+}
+.cfm-heat-grid {
+  display: grid; grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-columns: var(--cell);
+  gap: var(--gap);
+}
+.cfm-heat-c { width: var(--cell); height: var(--cell); background: var(--sf3); }
+.cfm-heat-c.lv1 { background: color-mix(in srgb, var(--ac) 24%, var(--sf3)); }
+.cfm-heat-c.lv2 { background: color-mix(in srgb, var(--ac) 45%, var(--sf3)); }
+.cfm-heat-c.lv3 { background: color-mix(in srgb, var(--ac) 70%, var(--sf3)); }
+.cfm-heat-c.lv4 { background: var(--ac); }
+.cfm-heat-c.out { background: transparent; }
+.cfm-heat-c[aria-current] { outline: 1.5px solid var(--tx2); outline-offset: 1px; }
+.cfm-heat-detail {
+  margin-top: 10px; padding-top: 8px;
+  border-top: 1px solid var(--ln);
+  font-size: 11.5px; color: var(--tx3);
+}
+.cfm-heat-detail b { color: var(--tx); font-weight: 600; }
+
+/* 骨架 */
+html body .cfm-skel {
+  height: 148px;
+  background: linear-gradient(90deg, var(--sf2) 0%, var(--sf3) 50%, var(--sf2) 100%);
+  background-size: 200% 100%;
+  animation: cfmShimmer 1.4s linear infinite;
+}
+@keyframes cfmShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  16. Facebox 弹层（榜单 history / 源码）
+ * ══════════════════════════════════════════════════════════════════════════ */
+#facebox {
+  position: fixed !important; inset: 0 !important;
+  z-index: 9800 !important;
+  width: auto !important; height: auto !important;
+  max-width: none !important;
+  top: 0 !important; left: 0 !important;
+  align-items: flex-end; justify-content: center;
+  padding: 0;
+}
+#facebox.show, #facebox[style*="block"] { display: flex !important; }
+#facebox .popup {
+  position: relative !important;
+  width: 100% !important; max-width: 640px !important;
+  max-height: 88vh !important;
+  margin: 0 !important; top: 0 !important; left: 0 !important;
+  background: var(--sf) !important;
+  border: 1px solid var(--ln);
+  box-shadow: var(--sh2);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+#facebox .content {
+  width: auto !important; max-width: none !important;
+  margin: 0 !important; padding: 0 !important;
+  background: transparent !important;
+  color: var(--tx) !important;
+  overflow: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+#facebox .close {
+  position: absolute !important; top: 8px; right: 8px; z-index: 5;
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  background: var(--sf3) !important;
+  color: var(--tx2) !important;
+  font-size: 0 !important;
+  text-indent: -999px;
+  overflow: hidden;
+}
+#facebox .close::after {
+  content: "×"; text-indent: 0; font-size: 22px; line-height: 1; color: var(--tx2);
+}
+#facebox .source-and-history-div,
+#facebox .history-div {
+  width: auto !important; height: auto !important;
+  max-height: 76vh !important;
+  margin: 0 !important; padding: 14px !important;
+  border: 0 !important;
+  background: var(--sf) !important;
+  overflow: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+#facebox .source-and-history-div .menu { margin-bottom: 8px; }
+#facebox .source-and-history-div .source .holder pre,
+#facebox .source-and-history-div pre {
+  background: var(--sf2) !important;
+  border: 1px solid var(--ln) !important;
+  padding: 10px !important;
+  font-size: 12px !important;
+  overflow-x: auto !important;
+}
+#facebox .source-and-history-div .history { font-size: 13px !important; line-height: 1.8; color: var(--tx) !important; }
+#facebox .second-level-menu-list { margin: 0 0 6px !important; height: auto !important; }
+/* 源码/对比弹层里 CF 写死了 950×600 的内联尺寸，手机上会横向溢出 */
+#facebox .source-popup,
+#facebox .source-and-history-div .source-popup,
+#facebox .popup-diagnostics-div {
+  width: auto !important; height: auto !important;
+  max-height: 72vh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  overflow: auto !important;
+  font-size: 13px !important;
+}
+#facebox .source-popup pre,
+#facebox .source-popup-source,
+#facebox .checker,
+#facebox .diagnostics {
+  width: auto !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  font-family: var(--mono) !important;
+  font-size: 11.5px !important;
+  line-height: 1.55 !important;
+  margin: 0 !important;
+}
+#facebox .source-popup .name,
+#facebox .source-popup-header { font-size: 12px !important; color: var(--tx3) !important; }
+#facebox .source-popup .menu { margin: 0 0 8px !important; }
+#facebox .source-and-history-div .second-level-menu-list a {
+  font-size: 12px !important;
+  text-transform: none !important;
+  padding: 0 10px !important;
+}
+#facebox_overlay {
+  background: rgba(32, 33, 36, .5) !important;
+  z-index: 9700 !important;
+}
+
+/* 题面变更提示（CF 会插入） */
+html body .diff-notifier {
+  border: 1px solid var(--ln) !important;
+  background: var(--sf2) !important;
+  padding: 8px 12px !important;
+  font-size: 12px !important;
+  color: var(--tx2) !important;
+  margin: 0 0 10px !important;
+  border-radius: 0 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  17. 宽屏兜底
+ * ══════════════════════════════════════════════════════════════════════════ */
+/* 平板：先单独居中，不做两栏 */
+@media (min-width: 760px) and (max-width: 999px) {
+  html body #pageContent {
+    max-width: 860px;
+    margin: 0 auto;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  html body .second-level-menu { margin-left: -20px; margin-right: -20px; padding-left: 16px; padding-right: 16px; }
+  .cfm-tbl--boxed { max-height: calc(100vh - 220px); }
+}
+
+/* 桌面：定宽居中 + 正文/侧栏两栏（.cfm-cols 由脚本打在共同父节点上） */
+@media (min-width: 1000px) {
+  html body { font-size: 15.5px; }
+  html body.cfm-font-lg { font-size: 16.5px; }
+
+  .cfm-bar { padding-left: 20px; padding-right: 20px; }
+  .cfm-bar-title { font-size: 20px; padding-left: 14px; }
+  .cfm-fab { display: none; }
+
+  html body #pageContent { max-width: none; margin: 0; padding: 0; }
+  /* 桌面端这一条在正文列里（约 728px），别再加视口级的大左内边距，
+     否则 8 个 tab 会被挤到第二行、只剩一个孤零零的「Custom Invocation」 */
+  html body .second-level-menu { padding-left: 6px; padding-right: 6px; }
+  html body .second-level-menu li > a {
+    font-size: 11.5px !important;
+    letter-spacing: .03em;
+    padding: 0 10px;
+    height: 42px;
+  }
+
+  .cfm-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    column-gap: 32px;
+    align-items: start;
+    max-width: 1248px;
+    margin: 0 auto;
+    padding: 10px 24px 48px;
+  }
+  .cfm-cols > * { min-width: 0; }
+  .cfm-cols > .cfm-sidebar-wrap {
+    margin: 0;
+    position: sticky;
+    top: calc(var(--bar) + 20px);
+    max-height: calc(100vh - var(--bar) - 44px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* 没有侧栏的页面也居中 */
+  html body:not(:has(.cfm-cols)) #pageContent {
+    max-width: 1000px; margin: 0 auto; padding: 10px 24px 48px;
+  }
+
+  /* 桌面尺度排版 */
+  html body #pageContent .ttypography { font-size: 16px !important; line-height: 1.85 !important; }
+  html body #pageContent .problem-statement .header .title { font-size: 26px !important; }
+  html body #pageContent .problem-statement .section-title { font-size: 12px !important; }
+  html body #pageContent .ttypography pre { font-size: 13px !important; }
+
+  /* 桌面整表铺满容器，但「选手」列只占内容宽度（width:1px 是收缩列宽的经典写法），
+     多余宽度让给题目列，避免名字和总分被拉成两端的巨大空隙 */
+  html body table.standings { width: 100% !important; }
+  html body table.standings th.cfm-st-user-th,
+  html body table.standings td.cfm-st-user-td { width: 1px; white-space: nowrap; padding-right: 10px !important; }
+  html body .cfm-st-user {
+    grid-template-columns: 1.6em auto auto;
+    grid-template-rows: auto;
+    column-gap: 8px;
+  }
+  html body .cfm-st-rank { grid-area: 1 / 1 / 2 / 2; font-size: 10.5px !important; }
+  html body .cfm-st-name {
+    grid-area: 1 / 2 / 2 / 3;
+    max-width: none; font-size: 12.5px;
+    overflow: visible; text-overflow: clip;
+  }
+  html body .cfm-st-name a { font-size: 12.5px !important; }
+  html body .cfm-st-score { grid-area: 1 / 3 / 2 / 4; font-size: 11px !important; color: var(--tx2) !important; }
+
+  /* 桌面能放下整表，取消吸附与横滑提示 */
+  html body .cfm-scrollhint { display: none; }
+  html body .cfm-tbl thead th, html body .cfm-tbl tbody td { position: static !important; }
+  html body .cfm-tbl--boxed { max-height: none; }
+  html body .cfm-tbl { overflow-x: auto; }
+
+  /* 列表页栅格化 */
+  .cfm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 10px; align-items: start; }
+  .cfm-sub-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 10px; }
+  .cfm-list .cfm-empty, .cfm-sub-list .cfm-empty { grid-column: 1 / -1; }
+
+  /* 悬停反馈（触屏没有的必要，桌面补上） */
+  html body a:hover { text-decoration: underline; }
+  html body .cfm-card:hover { border-color: var(--ln2); }
+  html body .cfm-p:hover { background: var(--sf2); }
+  html body .cfm-sub:hover { background: var(--sf2); }
+  html body .cfm-nav-item:hover { background: var(--sf3); }
+  html body .cfm-icon-btn:hover { background: var(--sf3); color: var(--tx); }
+  html body table.standings tbody tr:hover td { background: var(--sf2) !important; }
+}
+`;
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  3. 样式注入
+   * ══════════════════════════════════════════════════════════════════════════ */
+
+  function injectCSS() {
+    const host = document.head || document.documentElement;
+    if (!host) return false;
+    if ($('style[data-cfm]')) return true;
+    const s = document.createElement('style');
+    s.setAttribute('data-cfm', '1');
+    s.textContent = CSS;
+    host.appendChild(s);
+    return true;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  4. 主题
+   * ══════════════════════════════════════════════════════════════════════════ */
+
+  const mqDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function resolveScheme() {
+    const t = kv.get('theme', 'auto');
+    if (t === 'light' || t === 'dark') return t;
+    return mqDark && mqDark.matches ? 'dark' : 'light';
+  }
+  function applyScheme() {
+    if (!document.documentElement) return;
+    document.documentElement.setAttribute('data-cfm-scheme', resolveScheme());
+    const btn = $('#cfmThemeBtn');
+    if (btn) {
+      btn.innerHTML = svg(resolveScheme() === 'dark' ? 'sun' : 'moon');
+      btn.setAttribute('title', resolveScheme() === 'dark' ? '切换到浅色' : '切换到深色');
+    }
+  }
+  function cycleTheme() {
+    const cur = kv.get('theme', 'auto');
+    let next;
+    if (cur === 'auto') next = resolveScheme() === 'dark' ? 'light' : 'dark';
+    else if (cur === 'dark') next = 'light';
+    else next = 'auto';
+    kv.set('theme', next);
+    applyScheme();
+    toast(next === 'auto' ? '主题：跟随系统' : next === 'dark' ? '主题：深色' : '主题：浅色');
+  }
+  if (mqDark && mqDark.addEventListener) {
+    mqDark.addEventListener('change', () => { if (kv.get('theme', 'auto') === 'auto') applyScheme(); });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  5. 页面识别
+   * ══════════════════════════════════════════════════════════════════════════ */
+
+  const PATH = location.pathname;
+
+  const isProblemPage = /^\/(?:problemset\/(?:problem|acmsguru\/problem)|\w*gym\/\d+\/problem|contest\/\d+\/problem|group\/[^/]+\/contest\/\d+\/problem)/.test(PATH) || /^\/gym\/\d+\/problem/.test(PATH);
+  const isStandingsPage = /\/(standings)(\/|$)/.test(PATH);
+  const isStatusPage = /^\/submissions/.test(PATH) || /\/(status|my)(\/|$)/.test(PATH) || /^\/problemset\/status/.test(PATH);
+  const isProblemsetList = /^\/problemset\/?$/.test(PATH) || /^\/problemset\/page\/\d+/.test(PATH) || /^\/problemsets\/acmsguru/.test(PATH) || /^\/problemset\/tags=/.test(PATH);
+  const isProfilePage = /^\/profile\//.test(PATH);
+  const isBlogPage = /^\/blog\/entry\//.test(PATH) || /^\/blog\/?$/.test(PATH);
+  const isSubmitPage = /\/(submit)(\/|$)/.test(PATH);
+  const isAuthPage = /^\/(enter|register)/.test(PATH);
+
+  function contestBase() {
+    let m = PATH.match(/^\/(group\/[^/]+)\/contest\/(\d+)/);
+    if (m) return '/' + m[1] + '/contest/' + m[2];
+    m = PATH.match(/^\/(contest|gym)\/(\d+)/);
+    if (m) return '/' + m[1] + '/' + m[2];
+    return null;
+  }
+
+  function detectHandle() {
+    // 已登录时，顶栏 lang-chooser 里有指向自己 profile 的链接（#header 只是被隐藏，节点还在）
+    const cands = $$('#header a[href*="/profile/"], .lang-chooser a[href*="/profile/"]');
+    for (const a of cands) {
+      const m = (a.getAttribute('href') || '').match(/\/profile\/([^/?#]+)/);
+      if (m && m[1]) return decodeURIComponent(m[1]);
+    }
+    return null;
+  }
+
+  /* 名字颜色：按 rating 落 CF 的等级色（这组类名 CSS 里已做暗色适配） */
+  function rankClassOf(rating) {
+    if (rating == null) return '';
+    if (rating < 1200) return 'user-gray';
+    if (rating < 1400) return 'user-green';
+    if (rating < 1600) return 'user-cyan';
+    if (rating < 1900) return 'user-blue';
+    if (rating < 2100) return 'user-violet';
+    if (rating < 2400) return 'user-orange';
+    return 'user-red';
+  }
+
+  let USER_INFO = null;
+  let userInfoAsked = false;
+
+  /** 头像有三条等价入口，手机上一张挂掉就换下一张：
+   *    /userpic/<uid>/avatar/<file>          同源，CSP 永远放行，最稳
+   *    https://userpic.codeforces.org/...    官方 CDN（API 返回的就是它）
+   *    https://codeforces.com/userpic/...    反代入口，个别网络下才通
+   *  以前直接把 API 里的绝对地址塞进 <img>，被 CSP / 隐私插件拦掉就是一片空白。
+   */
+  function avatarCandidates(raw) {
+    const s = String(raw || '').trim();
+    const out = [];
+    // 没有上传头像时 API 会给 no-avatar.jpg，别当成功
+    if (!s || /no-avatar/i.test(s)) return out;
+    const m = s.match(/(\d+)\/avatar\/([^/?#]+)/);
+    if (m) {
+      const tail = m[1] + '/avatar/' + m[2];
+      out.push('/userpic/' + tail);
+      out.push('https://userpic.codeforces.org/' + tail);
+      out.push('https://codeforces.com/userpic/' + tail);
+    } else if (s) {
+      // API 偶尔给协议相对地址（//userpic...）或纯路径
+      out.push(/^\/\//.test(s) ? 'https:' + s : s);
+    }
+    return Array.from(new Set(out.filter(Boolean)));
+  }
+
+  /** user.info 只打一次，结果缓存 6 小时（rating 变了也不会太旧） */
+  function loadUserInfo(done) {
+    if (!HANDLE) { done && done(null); return; }
+    // 只有「从 API 拿到的完整资料」才直接复用；个人页里先猜出来的 rating 没有头像/段位，必须继续打 API
+    if (USER_INFO && !USER_INFO.partial) { done && done(USER_INFO); return; }
+    const key = 'uinfo:' + HANDLE.toLowerCase();
+    let cached = null;
+    try { cached = JSON.parse(kv.get(key, 'null') || 'null'); } catch (e) { cached = null; }
+    if (cached && cached.v && Date.now() - cached.t < 6 * 3600 * 1000 && cached.v.avatar) {
+      USER_INFO = cached.v;
+      done && done(USER_INFO);
+      return;
+    }
+    if (userInfoAsked) { done && done(null); return; }
+    userInfoAsked = true;
+    gmRequest({
+      url: 'https://codeforces.com/api/user.info?handles=' + encodeURIComponent(HANDLE),
+      timeout: 15000
+    }).then((r) => {
+      const j = JSON.parse(r.text);
+      if (!j || j.status !== 'OK' || !j.result || !j.result[0]) throw new Error('bad payload');
+      const u = j.result[0];
+      USER_INFO = {
+        handle: u.handle || HANDLE,
+        rating: (typeof u.rating === 'number') ? u.rating : null,
+        maxRating: (typeof u.maxRating === 'number') ? u.maxRating : null,
+        contribution: (typeof u.contribution === 'number') ? u.contribution : null,
+        regTime: u.registrationTimeSeconds || null,
+        rank: u.rank || '',
+        // /avatar/ 是小方形缩略图；/title/ 是个人页那张大横图，别混用
+        avatar: u.avatar || ''
+      };
+      USER_INFO.avatars = avatarCandidates(USER_INFO.avatar);
+      kv.set(key, JSON.stringify({ t: Date.now(), v: USER_INFO }));
+      done && done(USER_INFO);
+    }).catch(() => { done && done(null); });
+  }
+
+  const RANK_ABBR = {
+    newbie: 'N', pupil: 'P', specialist: 'S', expert: 'E',
+    'candidate master': 'CM', master: 'M', 'international master': 'IM',
+    grandmaster: 'GM', 'international grandmaster': 'IGM',
+    'legendary grandmaster': 'LGM'
+  };
+
+  /** 抽屉左上角 44px 头像缩略图：多地址回退 + 全部失败退回首字母。
+   *  注意不能用 loading="lazy" —— 抽屉默认在视口外（translateX(-105%)），
+   *  懒加载会一直判定「不可见」，图片永远不发请求，于是打开抽屉是一片空白。 */
+  function paintDrawerAvatar(ava, u) {
+    if (!ava) return;
+    const initial = String((u && u.handle) || HANDLE || '?').slice(0, 1).toUpperCase() || '?';
+    const list = (u && u.avatars && u.avatars.length) ? u.avatars : avatarCandidates(u && u.avatar);
+    if (!list.length) {
+      if (!ava.querySelector('img')) ava.textContent = initial;
+      return;
+    }
+    if (ava.dataset.cfmAvaTry === list[0]) return;   // 同一组地址试过了，别重复发请求
+    ava.dataset.cfmAvaTry = list[0];
+    let i = 0;
+    const img = document.createElement('img');
+    img.alt = '';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => {
+      i += 1;
+      if (i < list.length) { img.src = list[i]; return; }
+      img.remove();
+      ava.textContent = initial;
+    });
+    img.addEventListener('load', () => { ava.dataset.cfmAvaOk = '1'; });
+    img.src = list[0];
+    ava.textContent = '';
+    ava.appendChild(img);
+  }
+
+  function renderDrawerUser() {
+    const ava = $('#cfmAva');
+    const name = $('#cfmDrawerName');
+    const sub = $('#cfmDrawerSub');
+    const u = USER_INFO;
+    if (ava && u) paintDrawerAvatar(ava, u);
+    if (name) {
+      const rc = rankClassOf(u && u.rating);
+      name.className = 'cfm-drawer-name' + (rc ? ' ' + rc : '');
+    }
+    if (sub && u) {
+      const abbr = RANK_ABBR[(u.rank || '').toLowerCase()] || (u.rank || '');
+      sub.textContent = (u.rating != null ? u.rating : '未定级') + (abbr ? ' · ' + abbr : '');
+      sub.title = (u.rank || '') + (u.maxRating ? ' · max ' + u.maxRating : '');
+    }
+  }
+
+  function initUserBadge() {
+    if (!HANDLE) return;
+    // 个人页自己能读到 rating，先用它把抽屉点亮，再去打 API
+    if (isProfilePage && !USER_INFO) {
+      const rt = $$('#pageContent .info li').map((li) => li.textContent.replace(/\s+/g, ' ').trim())
+        .find((t) => /^Rating:/.test(t));
+      if (rt) {
+        const v = parseInt((rt.match(/Rating:\s*(-?\d+)/) || [])[1], 10);
+        if (!isNaN(v)) { USER_INFO = { rating: v, rank: '', avatar: '', handle: HANDLE, partial: true }; }
+      }
+    }
+    renderDrawerUser();
+    loadUserInfo(() => { renderDrawerUser(); });
+  }
+
+  function pageTitle() {
+    if (isProblemPage && !isSubmitPage) {
+      const t = $('.problem-statement .header .title');
+      if (t) {
+        // 标题里可能挂着我们自己的状态徽标，别带进顶栏
+        const clone = t.cloneNode(true);
+        clone.querySelectorAll('.cfm-pstat').forEach((n) => n.remove());
+        return clone.textContent.replace(/\s+/g, ' ').trim();
+      }
+    }
+    let t = (document.title || '').replace(/\s*[-–|]\s*Codeforces.*$/i, '').trim();
+    return t || 'Codeforces';
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  6. 外壳：App Bar / 抽屉 / 弹层 / FAB / Toast / 灯箱
+   * ══════════════════════════════════════════════════════════════════════════ */
+
+  const NAV_GROUPS = [
+    {
+      title: '刷题', items: [
+        ['/', '首页', 'Home', 'home'],
+        ['/problemset', '题库', 'Problemset', 'list'],
+        ['/contests', '比赛', 'Contests', 'trophy'],
+        ['/gyms', 'Gym 训练', 'Gym', 'gym'],
+        ['/catalog', '题单', 'Catalog', 'book'],
+        ['/ratings', '排行榜', 'Rating', 'chart']
+      ]
+    },
+    {
+      // {h} 会在渲染时换成当前用户名：CF 的这些页面都挂在 /xxx/{handle} 下，
+      // 少了 handle 就是 404（/submissions、/favorites、/settings 本身都不是有效路由）
+      title: '我的', items: [
+        ['/profile/{h}', '我的主页', 'Profile', 'user'],
+        ['/submissions/{h}', '我的提交', 'Submissions', 'send'],
+        ['/contests/with/{h}', '我的比赛', 'My contests', 'trophy'],
+        ['/blog/{h}', '我的博客', 'My blog', 'chat'],
+        ['/teams', '我的团队', 'Teams', 'users'],
+        ['/groups/with/{h}', '我的小组', 'Groups', 'book'],
+        ['/settings/general', '设置', 'Settings', 'gear']
+      ]
+    },
+    {
+      title: '社区', items: [
+        ['/blog', '博客社区', 'Blogs', 'chat'],
+        ['/groups', '团队 / 小组', 'Groups', 'users'],
+        ['/calendar', '赛程日历', 'Calendar', 'cal'],
+        ['/edu/courses', 'Edu 课程', 'Edu', 'cap']
+      ]
+    },
+    {
+      title: '其他', items: [
+        ['/apiHelp', 'API 文档', 'API', 'code'],
+        ['/help', '帮助', 'Help', 'help']
+      ]
+    }
+  ];
+
+  let HANDLE = null;   // 当前登录用户名（buildShell 时探测，抽屉/比赛进度/头像都要用）
+  let elBar = null, elDrawer = null, elBackdrop = null, elFab = null, elToast = null, elLightbox = null;
+  let elSheet = null, elSheetBack = null;
+
+  function isActiveHref(href) {
+    if (href === '/') return PATH === '/' || PATH === '';
+    if (href === '/problemset') return /^\/problemset(\/|$)/.test(PATH) && !/^\/problemset\/status/.test(PATH);
+    if (href === '/submissions') return /^\/submissions/.test(PATH) || /\/(status|my)(\/|$)/.test(PATH);
+    return PATH.indexOf(href) === 0;
+  }
+
+  function buildShell() {
+    if (elBar || !document.body) return;
+
+    elBar = h(
+      '<header class="cfm-bar">' +
+        '<button class="cfm-icon-btn" id="cfmMenuBtn" aria-label="打开菜单">' + svg('menu', 22) + '</button>' +
+        '<div class="cfm-bar-title" id="cfmBarTitle"></div>' +
+        '<button class="cfm-icon-btn" id="cfmThemeBtn" aria-label="切换主题"></button>' +
+      '</header>'
+    );
+    document.body.appendChild(elBar);
+    $('#cfmBarTitle', elBar).textContent = pageTitle();
+
+    const handle = detectHandle();
+    HANDLE = handle;
+    const initial = handle ? handle.slice(0, 1).toUpperCase() : '?';
+
+    const hq = handle ? encodeURIComponent(handle) : '';
+    let navHTML = '';
+    for (const g of NAV_GROUPS) {
+      navHTML += '<div class="cfm-nav-group"><div class="cfm-nav-title">' + esc(g.title) + '</div>';
+      for (const it of g.items) {
+        // 未登录时把「我的」下的页面指到登录页，避免 404
+        const href = it[0].indexOf('{h}') >= 0
+          ? (handle ? it[0].replace('{h}', hq) : '/enter')
+          : it[0];
+        const on = isActiveHref(href) ? ' on' : '';
+        navHTML +=
+          '<a class="cfm-nav-item' + on + '" href="' + href + '">' +
+            '<span class="cfm-nav-ico">' + svg(it[3], 19) + '</span>' +
+            '<span>' + esc(it[1]) + '</span>' +
+            '<span class="cfm-nav-en">' + esc(it[2]) + '</span>' +
+          '</a>';
+      }
+      navHTML += '</div>';
+    }
+    if (handle) {
+      navHTML += '<div class="cfm-nav-group"><a class="cfm-nav-item" href="/logout">' +
+        '<span class="cfm-nav-ico">' + svg('logout', 19) + '</span><span>退出登录</span></a></div>';
+    } else {
+      navHTML = '<div class="cfm-auth-row">' +
+        '<a class="cfm-btn block" href="/enter">登录</a>' +
+        '<a class="cfm-btn block primary" href="/register">注册</a>' +
+      '</div>' + navHTML;
+    }
+
+    elDrawer = h(
+      '<aside class="cfm-drawer" id="cfmDrawer" aria-hidden="true">' +
+        '<div class="cfm-drawer-head">' +
+          (handle
+            ? '<a class="cfm-drawer-id" href="/profile/' + encodeURIComponent(handle) + '">' +
+                '<span class="cfm-ava" id="cfmAva">' + esc(initial) + '</span>' +
+                '<span class="cfm-drawer-text">' +
+                  '<span class="cfm-drawer-name" id="cfmDrawerName">' + esc(handle) + '</span>' +
+                  '<span class="cfm-drawer-sub" id="cfmDrawerSub">Codeforces</span>' +
+                '</span>' +
+              '</a>'
+            : '<div class="cfm-drawer-id">' +
+                '<span class="cfm-ava">' + svg('user', 22) + '</span>' +
+                '<span class="cfm-drawer-text">' +
+                  '<span class="cfm-drawer-name">未登录</span>' +
+                  '<span class="cfm-drawer-sub">登录以同步提交与收藏</span>' +
+                '</span>' +
+              '</div>') +
+          '<button class="cfm-icon-btn" id="cfmDrawerClose" aria-label="关闭菜单" style="margin-left:auto">' + svg('close', 20) + '</button>' +
+        '</div>' +
+        navHTML +
+        '<div class="cfm-drawer-foot">Codeforces Mobile · Reforged v2.4<br>官方样式已剥离 · 全站自绘</div>' +
+      '</aside>'
+    );
+
+    elBackdrop = h('<div class="cfm-backdrop" id="cfmBackdrop"></div>');
+    elSheetBack = h('<div class="cfm-backdrop" id="cfmSheetBackdrop"></div>');
+    elSheet = h('<section class="cfm-sheet" id="cfmSheet" aria-hidden="true"></section>');
+
+    elFab = h('<button class="cfm-fab" aria-label="回到顶部">' + svg('up', 20) + '</button>');
+    elToast = h('<div class="cfm-toast"></div>');
+    elLightbox = h('<div class="cfm-lightbox"></div>');
+
+    document.body.appendChild(elBackdrop);
+    document.body.appendChild(elDrawer);
+    document.body.appendChild(elSheetBack);
+    document.body.appendChild(elSheet);
+    document.body.appendChild(elFab);
+    document.body.appendChild(elToast);
+    document.body.appendChild(elLightbox);
+
+    $('#cfmMenuBtn', elBar).addEventListener('click', openDrawer);
+    const closeBtn = $('#cfmDrawerClose', elDrawer);
+    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    $('#cfmThemeBtn', elBar).addEventListener('click', cycleTheme);
+    elBackdrop.addEventListener('click', closeDrawer);
+    elSheetBack.addEventListener('click', closeSheet);
+    elFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    elLightbox.addEventListener('click', () => elLightbox.classList.remove('on'));
+    elDrawer.addEventListener('click', (e) => { if (e.target.closest('a')) setTimeout(closeDrawer, 60); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeDrawer(); closeSheet(); elLightbox.classList.remove('on'); }
+    });
+
+    let sx = 0, sy = 0, dragging = false;
+    elDrawer.addEventListener('touchstart', (e) => {
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; dragging = true;
+    }, { passive: true });
+    elDrawer.addEventListener('touchmove', (e) => {
+      if (!dragging) return;
+      const dx = e.touches[0].clientX - sx;
+      const dy = Math.abs(e.touches[0].clientY - sy);
+      if (dx < -40 && dy < 50) { dragging = false; closeDrawer(); }
+    }, { passive: true });
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    applyScheme();
+  }
+
+  function openDrawer() {
+    if (!elDrawer) return;
+    elDrawer.classList.add('on');
+    elBackdrop.classList.add('on');
+    elDrawer.setAttribute('aria-hidden', 'false');
+  }
+  function closeDrawer() {
+    if (!elDrawer) return;
+    elDrawer.classList.remove('on');
+    elBackdrop.classList.remove('on');
+    elDrawer.setAttribute('aria-hidden', 'true');
+  }
+
+  /** 底部弹层：body 与 footer 由调用方给 HTML，返回容器方便绑事件 */
+  function openSheet(title, bodyHTML, footHTML) {
+    if (!elSheet) return null;
+    elSheet.innerHTML =
+      '<div class="cfm-sheet-head">' +
+        '<span>' + esc(title) + '</span>' +
+        '<button class="cfm-icon-btn" id="cfmSheetClose" aria-label="关闭" style="margin-left:auto">' + svg('close', 20) + '</button>' +
+      '</div>' +
+      '<div class="cfm-sheet-body" id="cfmSheetBody">' + bodyHTML + '</div>' +
+      (footHTML ? '<div class="cfm-sheet-foot" id="cfmSheetFoot">' + footHTML + '</div>' : '');
+    elSheet.classList.add('on');
+    elSheetBack.classList.add('on');
+    elSheet.setAttribute('aria-hidden', 'false');
+    const cb = $('#cfmSheetClose', elSheet);
+    if (cb) cb.addEventListener('click', closeSheet);
+    return elSheet;
+  }
+  function closeSheet() {
+    if (!elSheet) return;
+    elSheet.classList.remove('on');
+    elSheetBack.classList.remove('on');
+    elSheet.setAttribute('aria-hidden', 'true');
+  }
+
+  let fabVisible = false;
+  function onScroll() {
+    const show = window.scrollY > 480;
+    if (show === fabVisible) return;
+    fabVisible = show;
+    if (elFab) elFab.classList.toggle('on', show);
+  }
+
+  let toastTimer = null;
+  function toast(msg, ms) {
+    if (!elToast) return;
+    elToast.textContent = msg;
+    elToast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => elToast.classList.remove('on'), ms || 2200);
+  }
+
+  function openLightbox(src) {
+    if (!elLightbox) return;
+    elLightbox.innerHTML = '<img src="' + esc(src) + '" alt="">';
+    elLightbox.classList.add('on');
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) { /* fallthrough */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  7. 通用增强
+   * ══════════════════════════════════════════════════════════════════════════ */
+
+  /** 7.1 数据表统一装进 .cfm-tbl（横滑 + 吸附表头 + 滑动提示） */
+  function enhanceTables() {
+    $$('#pageContent table').forEach((t) => {
+      if (t.dataset.cfmTbl) return;
+      if (t.closest('.cfm-tbl')) { t.dataset.cfmTbl = '1'; return; }
+      if (t.closest('[style*="display: none"]')) return;
+      const dt = t.closest('.datatable');
+      if (dt && dt.style.display === 'none') return;
+
+      const cols = t.rows[0] ? t.rows[0].cells.length : 0;
+      if (cols < 2) return;
+
+      t.dataset.cfmTbl = '1';
+      const wrap = document.createElement('div');
+      wrap.className = 'cfm-tbl';
+      if (cols >= 5) wrap.classList.add('cfm-tbl--wide');
+      if (t.classList.contains('standings')) wrap.classList.add('cfm-tbl--boxed');
+
+      t.parentNode.insertBefore(wrap, t);
+      wrap.appendChild(t);
+      watchTableOverflow(wrap);
+    });
+  }
+
+  function watchTableOverflow(wrap) {
+    if (wrap.dataset.cfmHintWatched) return;
+    wrap.dataset.cfmHintWatched = '1';
+    let hint = null;
+    const check = () => {
+      const need = wrap.scrollWidth > wrap.clientWidth + 4;
+      if (need && !hint) {
+        hint = h('<div class="cfm-scrollhint">' + svg('chevron', 14) +
+          '<span>表格可左右滑动</span></div>');
+        if (wrap.classList.contains('cfm-tbl--boxed')) wrap.parentNode.insertBefore(hint, wrap);
+        else wrap.parentNode.insertBefore(hint, wrap.nextSibling);
+      } else if (!need && hint) {
+        hint.remove(); hint = null;
+      }
+    };
+    requestAnimationFrame(check);
+    window.addEventListener('resize', () => setTimeout(check, 120), { passive: true });
+  }
+
+  /** 7.2 双击 → 单击（兜底：任何表格里带 ondblclick 的格子） */
+  function fixDblClickOnly() {
+    if (!isTouch) return;
+    $$('table [ondblclick]').forEach((node) => {
+      if (node.dataset.cfmDblFixed) return;
+      node.dataset.cfmDblFixed = '1';
+      const code = node.getAttribute('ondblclick');
+      if (!node.getAttribute('onclick') && code) node.setAttribute('onclick', code);
+      node.removeAttribute('ondblclick');
+    });
+  }
+
+  /** 7.3 榜单格子：单击直达提交 / 唤起历史 */
+  function fixStandingsTaps() {
+    $$('table.standings').forEach((table) => {
+      if (table.dataset.cfmTap) return;
+      table.dataset.cfmTap = '1';
+
+      table.addEventListener('click', (e) => {
+        const td = e.target.closest('td[problemId]');
+        if (!td) return;
+        if (e.target.closest('a')) return;
+        if (e.ctrlKey || e.metaKey) return;
+        e.stopPropagation();
+        e.preventDefault();
+        openStandingsCell(td);
+      }, true);
+
+      let lpTimer = null, moved = false;
+      table.addEventListener('touchstart', (e) => {
+        const td = e.target.closest('td[problemId]');
+        if (!td) return;
+        moved = false;
+        const x = e.touches[0].clientX, y = e.touches[0].clientY;
+        clearTimeout(lpTimer);
+        lpTimer = setTimeout(() => {
+          if (moved) return;
+          const title = (td.getAttribute('title') || '').trim();
+          if (title) toast(title, 2600);
+        }, 460);
+        const onMove = (ev) => {
+          if (Math.abs(ev.touches[0].clientX - x) > 12 || Math.abs(ev.touches[0].clientY - y) > 12) moved = true;
+        };
+        const onEnd = () => {
+          clearTimeout(lpTimer);
+          td.removeEventListener('touchmove', onMove);
+          td.removeEventListener('touchend', onEnd);
+          td.removeEventListener('touchcancel', onEnd);
+        };
+        td.addEventListener('touchmove', onMove, { passive: true });
+        td.addEventListener('touchend', onEnd);
+        td.addEventListener('touchcancel', onEnd);
+      }, { passive: true });
+    });
+  }
+
+  function openStandingsCell(td) {
+    const sid = td.getAttribute('acceptedSubmissionId') || td.getAttribute('submissionId');
+    const base = contestBase();
+    if (sid && base) { location.href = base + '/submission/' + sid; return; }
+    // 没有提交 ID（未通过 / 赛后）：唤起 CF 自带的历史弹层
+    const ev = new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window });
+    td.dispatchEvent(ev);
+    if (!base) toast('这里没有可打开的提交');
+  }
+
+  /** 7.4 榜单顶部那句「请双击单元格」改成符合新交互的说明 */
+  function fixStandingsHints() {
+    $$('#pageContent div').forEach((div) => {
+      if (div.dataset.cfmHint) return;
+      const txt = (div.textContent || '').trim();
+      if (!txt || txt.length > 240) return;
+      if (txt.indexOf('double click into cells') < 0 && txt.indexOf('ctrl+click') < 0) return;
+      div.dataset.cfmHint = '1';
+      div.style.cssText = 'width:auto;margin:0 0 10px;font-size:12px;line-height:1.6;color:var(--tx3);text-align:left;';
+      div.textContent = '单击格子即可打开该次提交（有 AC 记录时直达代码），长按查看该格的判定信息。';
+    });
+  }
+
+  /** 7.5 榜单：收掉用不上的 Hacks(*) 列 */
+  function compactStandings() {
+    $$('table.standings').forEach((table) => {
+      if (table.dataset.cfmCompact) return;
+      const head = table.rows[0];
+      if (!head) return;
+      const hideIdx = [];
+      Array.prototype.forEach.call(head.cells, (th, i) => {
+        const txt = th.textContent.trim();
+        const title = (th.getAttribute('title') || '').toLowerCase();
+        if (txt === '*' || title === 'hacks') hideIdx.push(i);
+      });
+      if (!hideIdx.length) return;
+      table.dataset.cfmCompact = '1';
+      Array.prototype.forEach.call(table.rows, (row) => {
+        hideIdx.forEach((i) => { if (row.cells[i]) row.cells[i].style.display = 'none'; });
+      });
+    });
+  }
+
+  /** 7.5b 榜单：#／选手／总分 三列合并成一格
+   *  原来两列各占 46px + 108px 并且 sticky 吸附，390px 宽的屏上题目格只剩窄缝。
+   *  合并后不再吸附，题目列（分数 + 用时）能拿到大部分横向空间。 */
+  function mergeStandingsColumns() {
+    $$('table.standings').forEach((table) => {
+      if (table.dataset.cfmMerged) return;
+      const rows = Array.prototype.slice.call(table.rows);
+      const head = rows[0];
+      if (!head || head.cells.length < 4) return;
+      // 只处理「# / Who」这种标准榜单表头，避免误伤别的表
+      const h1 = head.cells[1];
+      if (!h1 || !/^(who|participant)$/i.test((h1.textContent || '').trim())) return;
+      table.dataset.cfmMerged = '1';
+
+      const th = document.createElement('th');
+      th.className = 'cfm-st-user-th';
+      th.innerHTML =
+        '<div class="cfm-st-user">' +
+          '<span class="cfm-st-rank">#</span>' +
+          '<span class="cfm-st-name">选手</span>' +
+          '<span class="cfm-st-score">总分</span>' +
+        '</div>';
+      head.insertBefore(th, head.cells[0]);
+      for (let i = 0; i < 3; i++) head.deleteCell(1);
+
+      for (let r = 1; r < rows.length; r++) {
+        const row = rows[r];
+        if (row.cells.length < 4) continue;
+        const cRank = row.cells[0], cWho = row.cells[1], cScore = row.cells[2];
+        if (cRank.tagName !== 'TD' || cWho.tagName !== 'TD') continue;
+
+        const td = document.createElement('td');
+        td.className = 'cfm-st-user-td';
+        if (cScore.classList.contains('dark')) td.classList.add('dark');
+
+        const box = document.createElement('div');
+        box.className = 'cfm-st-user';
+
+        const rank = document.createElement('span');
+        rank.className = 'cfm-st-rank';
+        rank.textContent = (cRank.textContent || '').replace(/\s+/g, ' ').trim();
+
+        const name = document.createElement('span');
+        name.className = 'cfm-st-name';
+        while (cWho.firstChild) name.appendChild(cWho.firstChild);
+
+        const score = document.createElement('span');
+        score.className = 'cfm-st-score';
+        score.textContent = (cScore.textContent || '').replace(/\s+/g, ' ').trim();
+
+        box.appendChild(rank);
+        box.appendChild(name);
+        box.appendChild(score);
+        td.appendChild(box);
+
+        row.insertBefore(td, row.cells[0]);
+        for (let i = 0; i < 3; i++) row.deleteCell(1);
+      }
+    });
+  }
+
+  /** 7.6 代码块复制按钮 */
+  function enhanceCodeBlocks() {
+    $$('#pageContent pre').forEach((pre) => {
+      if (pre.dataset.cfmCopy) return;
+      if (pre.closest('.sample-test')) return;
+      if (pre.closest('#facebox')) return;
+      pre.dataset.cfmCopy = '1';
+      const box = document.createElement('div');
+      box.className = 'cfm-codecard';
+      pre.parentNode.insertBefore(box, pre);
+      box.appendChild(pre);
+
+      const btn = h('<button class="cfm-copy" type="button">复制</button>');
+      btn.addEventListener('click', async (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const ok = await copyText(pre.innerText.replace(/\u00a0/g, ' '));
+        btn.textContent = ok ? '已复制' : '复制失败';
+        setTimeout(() => { btn.textContent = '复制'; }, 1400);
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  /** 7.7 题面图片点击放大 */
+  function enhanceImages() {
+    $$('.ttypography img, .problem-statement img').forEach((img) => {
+      if (img.dataset.cfmLb) return;
+      if (img.closest('a')) return;
+      if (/icon|emoji/i.test(img.className || '')) return;
+      img.dataset.cfmLb = '1';
+      img.addEventListener('click', () => openLightbox(img.currentSrc || img.src));
+    });
+  }
+
+  /** 7.8 通用 [title] 长按提示（移动端没有 hover） */
+  function enhanceTitles() {
+    if (!isTouch) return;
+    let timer = null, moved = false, startX = 0, startY = 0, cur = null;
+
+    document.addEventListener('touchstart', (e) => {
+      const t = e.target.closest('[title]');
+      if (!t || t.closest('a[href]') || t.closest('.standings')) return;
+      cur = t; moved = false;
+      startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (moved || !cur) return;
+        const txt = (cur.getAttribute('title') || '').trim();
+        if (txt) toast(txt, 2600);
+      }, 480);
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!cur) return;
+      if (Math.abs(e.touches[0].clientX - startX) > 12 || Math.abs(e.touches[0].clientY - startY) > 12) {
+        moved = true; clearTimeout(timer);
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => { clearTimeout(timer); cur = null; }, { passive: true });
+    document.addEventListener('touchcancel', () => { clearTimeout(timer); cur = null; }, { passive: true });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  8. 页面级适配
+   * ══════════════════════════════════════════════════════════════════════════ */
+
+  /** 8.1 整理 CF 的 .datatable 结构（去四角、标题栏变 flex） */
+  function normalizeDataTables() {
+    $$('#pageContent .datatable').forEach((dt) => {
+      if (dt.dataset.cfmNorm) return;
+      dt.dataset.cfmNorm = '1';
+      dt.style.background = 'transparent';
+      dt.style.padding = '0';
+      dt.style.margin = '0 0 12px';
+      Array.prototype.slice.call(dt.children).forEach((c) => {
+        if (/^(lt|rt|lb|rb|ilt|irt|ilb|irb)$/.test(c.className)) { c.remove(); return; }
+        if (/background-color/i.test(c.getAttribute('style') || '')) {
+          c.style.backgroundColor = 'transparent';
+        }
+      });
+      // 有 rowCount 的那条就是标题栏
+      const counter = dt.querySelector('.rowCount');
+      if (counter) {
+        let bar = counter;
+        let guard = 0;
+        while (bar && bar.parentElement && bar.parentElement !== dt && guard++ < 8) bar = bar.parentElement;
+        if (bar && bar.parentElement !== dt) bar = null;
+        if (bar && bar !== dt) {
+          bar.classList.add('cfm-listhead');
+          bar.style.cssText += ';padding:10px 12px;font-size:15px;font-weight:700;position:static;';
+        }
+      }
+    });
+
+    $$('#pageContent .datatable .filter input').forEach((inp) => {
+      inp.setAttribute('style',
+        'height:32px;min-height:32px;width:150px;font-size:14px;border-radius:0;padding:0 8px 0 28px;' +
+        'border:1px solid var(--ln2);background:var(--sf);color:var(--tx);box-shadow:none');
+    });
+    $$('#pageContent .datatable .filter img, #pageContent .datatable .closed').forEach((img) => {
+      img.setAttribute('style', 'width:20px;height:20px;opacity:.6;padding:8px;margin-right:2px;vertical-align:middle');
+    });
+    // 标题栏右侧那一坨原来是 absolute 定位，现在由 flex 接管
+    $$('#pageContent .datatable .cfm-listhead > div[style*="position:absolute"]').forEach((box) => {
+      box.setAttribute('style', 'position:static;margin-left:auto;display:flex;align-items:center;gap:4px;');
+    });
+  }
+
+  /** 8.2 题库列表 → 卡片流 */
+  function adaptProblemset() {
+    const table = $('#pageContent table.problems');
+    if (!table || table.dataset.cfmCards) return;
+
+    const rows = Array.prototype.slice.call(table.rows).filter((tr) =>
+      tr.querySelector('a[href*="/problemset/problem/"], a[href*="/problemset/acmsguru/problem/"]'));
+    if (!rows.length) return;
+
+    table.dataset.cfmCards = '1';
+    const dt = table.closest('.datatable');
+    const anchorNode = dt || table;
+    const list = document.createElement('div');
+    list.className = 'cfm-plist';
+
+    rows.forEach((tr) => {
+      // 题号列也有一个同样的链接，题名要取非题号列里的那个
+      const link = tr.querySelector('td:not(.id) a[href*="/problem"]') ||
+                   tr.querySelector('a[href*="/problem"]');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      const name = link.textContent.replace(/\s+/g, ' ').trim();
+
+      const idCell = tr.querySelector('td.id') || tr.cells[0];
+      const pid = idCell ? idCell.textContent.replace(/\s+/g, '').trim() : '';
+
+      const ratingEl = tr.querySelector('.ProblemRating');
+      const rating = ratingEl ? parseInt(ratingEl.textContent.replace(/[^\d]/g, ''), 10) : NaN;
+
+      const seenTag = {};
+      const tags = [];
+      $$('a[href*="tags="]', tr).forEach((a) => {
+        const h2 = a.getAttribute('href') || a.textContent.trim();
+        const label = a.textContent.trim();
+        if (!label || seenTag[h2]) return;
+        seenTag[h2] = 1;
+        tags.push(label);
+      });
+
+      const lastCell = tr.cells[tr.cells.length - 1];
+      const solved = lastCell ? (lastCell.textContent.match(/(\d+)/) || [])[1] : '';
+
+      let side = '';
+      if (!isNaN(rating)) side += '<span class="cfm-rate ' + diffClass(rating) + '">' + rating + '</span>';
+      if (solved) side += '<span class="cfm-p-solved">✓ ' + esc(formatNum(solved)) + '</span>';
+
+      list.appendChild(h(
+        '<a class="cfm-p" href="' + esc(href) + '">' +
+          '<div class="cfm-p-id">' + esc(pid) + '</div>' +
+          '<div class="cfm-p-main">' +
+            '<div class="cfm-p-name">' + esc(name) + '</div>' +
+            (tags.length ? '<div class="cfm-p-tags">' + tags.map((t) =>
+              '<span class="cfm-chip">' + esc(t) + '</span>').join('') + '</div>' : '') +
+          '</div>' +
+          '<div class="cfm-p-side">' + side + '</div>' +
+        '</a>'
+      ));
+    });
+
+    if (!list.children.length) return;
+
+    // 列表头（「Problems」标题 + 搜索/过滤）原本在 .datatable 里，
+    // 而 .datatable 紧接着要被隐藏，所以先把它拎出来，否则搜索入口会一起消失。
+    const head = dt ? dt.querySelector('.cfm-listhead') : null;
+    if (head) anchorNode.parentNode.insertBefore(head, anchorNode);
+    anchorNode.parentNode.insertBefore(list, head ? head.nextSibling : anchorNode);
+    anchorNode.style.display = 'none';
+    if (head) addListSearch(head, list, '.cfm-p', '搜索题目 / 标签');
+
+  }
+
+  /**
+   * 搜索：CF 原生的放大镜输入框在触屏上又小又隐蔽（还得先点图标才出现），
+   * 所以额外在列表头里放一个常驻搜索框，两者共用一个过滤函数。
+   */
+  function filterCards(list, itemSel, head, q) {
+    const kw = String(q || '').trim().toLowerCase();
+    let shown = 0;
+    $$(itemSel, list).forEach((el) => {
+      const hit = !kw || (el.textContent || '').toLowerCase().indexOf(kw) >= 0;
+      el.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    const counter = head.querySelector('.rowCount');
+    if (counter) counter.textContent = String(shown);
+    const empty = head.parentNode.querySelector('.cfm-empty');
+    if (!shown && kw) {
+      if (!empty) {
+        const e = h('<div class="cfm-empty">没有匹配的条目</div>');
+        list.parentNode.insertBefore(e, list.nextSibling);
+      }
+    } else if (empty) {
+      empty.remove();
+    }
+  }
+
+  function addListSearch(head, list, itemSel, placeholder) {
+    if (!head || head.dataset.cfmSearch) return;
+    head.dataset.cfmSearch = '1';
+    head.style.flexWrap = 'wrap';
+    head.style.rowGap = '8px';
+
+    const box = h(
+      '<div class="cfm-search">' + svg('search', 18) +
+        '<input type="search" enterkeyhint="search" placeholder="' + esc(placeholder || '搜索') + '" aria-label="搜索"></div>'
+    );
+    const inp = $('input', box);
+    let timer = null;
+    inp.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => filterCards(list, itemSel, head, inp.value), 120);
+    });
+
+    // 原生那个（点开放大镜后会出现）也接上，避免两套行为不一致
+    const native = head.querySelector('.filter input');
+    if (native && !native.dataset.cfmFilter) {
+      native.dataset.cfmFilter = '1';
+      native.addEventListener('input', () => filterCards(list, itemSel, head, native.value));
+    }
+
+    // 搜索框放在标题行下面一行
+    const abs = head.querySelector('div[style*="position:absolute"], div[style*="static"]');
+    if (abs && abs.parentElement === head) head.appendChild(box);
+    else head.appendChild(box);
+  }
+
+  function diffClass(r) {
+    if (r < 1200) return 'cfm-d1';
+    if (r < 1400) return 'cfm-d2';
+    if (r < 1600) return 'cfm-d3';
+    if (r < 1900) return 'cfm-d4';
+    if (r < 2200) return 'cfm-d5';
+    if (r < 2400) return 'cfm-d6';
+    if (r < 2600) return 'cfm-d7';
+    return 'cfm-d8';
+  }
+
+  function formatNum(s) {
+    const n = parseInt(String(s).replace(/\D/g, ''), 10);
+    if (!isFinite(n)) return String(s);
+    if (n < 10000) return String(n);
+    return Math.round(n / 1000) + 'k';
+  }
+
+  /** 8.3 提交记录表 → 卡片 */
+  function adaptStatusTable() {
+    $$('#pageContent table.status-frame-datatable, #pageContent table.status-frame').forEach((table) => {
+      if (table.dataset.cfmCards) return;
+      const headRow = table.rows[0];
+      if (!headRow || headRow.cells.length < 6 || !headRow.querySelector('th')) return;
+
+      const heads = Array.prototype.map.call(headRow.cells, (c) => c.textContent.trim().toLowerCase());
+      if (!heads.some((t) => t.indexOf('verdict') >= 0)) return;
+
+      const idx = {};
+      heads.forEach((t, i) => {
+        if (/^#/.test(t)) idx.id = i;
+        else if (t.indexOf('when') >= 0) idx.when = i;
+        else if (t.indexOf('who') >= 0) idx.who = i;
+        else if (t.indexOf('problem') >= 0) idx.problem = i;
+        else if (t.indexOf('lang') >= 0) idx.lang = i;
+        else if (t.indexOf('verdict') >= 0) idx.verdict = i;
+        else if (t.indexOf('time') === 0) idx.ms = i;
+        else if (t.indexOf('memory') >= 0) idx.mem = i;
+      });
+      if (idx.verdict == null) return;
+
+      const rows = Array.prototype.slice.call(table.rows, 1).filter((tr) => tr.cells.length === heads.length);
+      if (!rows.length) return;
+
+      table.dataset.cfmCards = '1';
+      const list = document.createElement('div');
+      list.className = 'cfm-sub-list';
+
+      rows.forEach((tr) => {
+        const cells = tr.cells;
+        const value = (i) => (i != null && cells[i] ? cells[i].textContent.replace(/\s+/g, ' ').trim() : '');
+
+        const link = tr.querySelector('a[href*="/submission/"]');
+        const href = link ? link.getAttribute('href') : '';
+
+        const verdict = value(idx.verdict);
+        const tone = verdictTone(verdict);
+
+        const probCell = idx.problem != null ? cells[idx.problem] : null;
+        const probText = probCell ? probCell.textContent.replace(/\s+/g, ' ').trim() : '';
+        const probHref = probCell && probCell.querySelector('a') ? probCell.querySelector('a').getAttribute('href') : '';
+
+        const card = h(
+          '<div class="cfm-sub ' + tone + '">' +
+            '<div class="cfm-sub-top">' +
+              '<span class="cfm-verdict ' + tone + '">' + esc(verdict || '—') + '</span>' +
+              '<span class="cfm-sub-id">#' + esc(value(idx.id)) + '</span>' +
+            '</div>' +
+            '<div class="cfm-sub-prob">' + esc(probText || '—') + '</div>' +
+            '<div class="cfm-sub-meta">' +
+              [idx.who, idx.when, idx.lang, idx.ms, idx.mem]
+                .map((i) => (i != null ? value(i) : ''))
+                .filter((t) => t && !/^0\s*(KB|MB|B|ms|s)$/i.test(t))
+                .map((t) => '<span>' + esc(t) + '</span>')
+                .join('') +
+            '</div>' +
+          '</div>'
+        );
+
+        const probAnchor = card.querySelector('.cfm-sub-prob');
+        if (probAnchor && probHref) {
+          probAnchor.innerHTML = '<a href="' + esc(probHref) + '">' + esc(probText) + '</a>';
+        }
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          if (href) location.href = href;
+        });
+
+        list.appendChild(card);
+      });
+
+      const dt = table.closest('.datatable');
+      const host = dt || table;
+      const head = dt ? dt.querySelector('.cfm-listhead') : null;
+      if (head) host.parentNode.insertBefore(head, host);
+      host.parentNode.insertBefore(list, head ? head.nextSibling : host);
+      host.style.display = 'none';
+      if (head) addListSearch(head, list, '.cfm-sub', '搜索提交 / 用户 / 题号');
+    });
+  }
+
+  function verdictTone(v) {
+    const s = (v || '').toLowerCase();
+    if (!s) return 'gray';
+    if (s.indexOf('accepted') >= 0 || s === 'ok') return 'good';
+    if (s.indexOf('wrong') >= 0 || s.indexOf('runtime') >= 0 || s.indexOf('compilation') >= 0 ||
+        s.indexOf('memory') >= 0 || s.indexOf('idleness') >= 0 || s.indexOf('presentation') >= 0) return 'bad';
+    if (s.indexOf('time limit') >= 0 || s.indexOf('testing') >= 0 || s.indexOf('waiting') >= 0 ||
+        s.indexOf('challenged') >= 0 || s.indexOf('skipped') >= 0 || s.indexOf('partial') >= 0) return 'warn';
+    return 'gray';
+  }
+
+  /** 8.4 侧栏 → 折叠卡片 */
+  function adaptSidebar() {
+    const sidebar = $('#sidebar');
+    if (!sidebar || sidebar.dataset.cfmDone) return;
+    sidebar.dataset.cfmDone = '1';
+
+    $$('.roundbox.sidebox', sidebar).forEach((box) => {
+      const cap = box.querySelector('.caption.titled');
+      let label = cap ? cap.textContent.replace(/[→\s]+/g, ' ').trim() : '';
+      if (!label) {
+        const firstLink = box.querySelector('a');
+        label = firstLink ? firstLink.textContent.replace(/\s+/g, ' ').trim() : '侧栏信息';
+      }
+      const details = document.createElement('details');
+      details.className = 'cfm-acc';
+      const summary = document.createElement('summary');
+      summary.innerHTML = '<span class="cfm-acc-label">' + esc(label) + '</span>';
+      const body = document.createElement('div');
+      body.className = 'cfm-acc-body';
+      body.appendChild(box);
+      details.appendChild(summary);
+      details.appendChild(body);
+      sidebar.appendChild(details);
+    });
+
+    const swipe = $('#swipe-sidebar');
+    if (swipe) {
+      const wrap = document.createElement('div');
+      wrap.className = 'cfm-sidebar-wrap';
+      while (sidebar.firstChild) wrap.appendChild(sidebar.firstChild);
+      swipe.parentNode.insertBefore(wrap, swipe.nextSibling);
+      swipe.remove();
+    }
+  }
+
+  /** 8.4b 排序方式表单：float:right 的老写法在小屏上会堆成一列 */
+  function polishSortForms() {
+    $$('#pageContent form.choose-order').forEach((f) => {
+      if (f.dataset.cfmSort) return;
+      f.dataset.cfmSort = '1';
+      f.classList.add('cfm-order');
+      const holder = f.parentElement;
+      if (holder && holder.parentElement) {
+        holder.style.setProperty('float', 'none', 'important');
+        holder.style.display = 'block';
+        holder.style.marginLeft = '0';
+      }
+    });
+    $$('#pageContent div[style*="float: right"], #pageContent div[style*="float:right"]').forEach((d) => {
+      if (d.dataset.cfmFloat) return;
+      d.dataset.cfmFloat = '1';
+      d.style.setProperty('float', 'none', 'important');
+      d.style.display = 'block';
+      d.style.marginLeft = '0';
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  8.4  个人页重写：hero → 数字条 → rating 曲线 → 提交热力图
+   *
+   *  官方那两张图是照桌面比例画的：rating 用 canvas 拉满 1000px，390px 屏上被
+   *  压成一条几乎平的线、日期标签互相叠；热力图则横向溢出、格子挤到 2px。
+   *  这里整块接管：数据走 CF API（user.info / user.rating / user.status），
+   *  图形自己画（SVG + CSS Grid），按容器宽度重排，点一下给读数。
+   * ══════════════════════════════════════════════════════════════════════════ */
+
+  const PROF_RE = /^\/profile\/([^/?#]+)\/?$/;
+  const DAY_MS = 86400000;
+  const RATING_BANDS = [1200, 1400, 1600, 1900, 2100, 2400];
+  const MONTH_CN = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+
+  function profilePageHandle() {
+    const m = PATH.match(PROF_RE);
+    if (!m) return null;
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+
+  function fmtNum(n) {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function dayStart(ms) {
+    const d = new Date(ms);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
+  function dayKey(ms) {
+    const d = new Date(ms);
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function dateLabel(ms) {
+    const d = new Date(ms);
+    const p = (n) => (n < 10 ? '0' + n : '' + n);
+    return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate());
+  }
+
+  function cacheGet(key, ttl) {
+    try {
+      const c = JSON.parse(kv.get(key, 'null') || 'null');
+      if (c && c.t && Date.now() - c.t < ttl) return c.v;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+  function cacheSet(key, v) {
+    try { kv.set(key, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* 超配额就算了 */ }
+  }
+
+  /* ---- 8.4a 先把官方那两张图摘掉 ---------------------------------------- */
+
+  const LEGACY_CHART_RE = /(user-?rate-?graph|rating-?graph|rate-?graph|contribution-?graph|activity-?graph|heatmap|calendar-?graph|graph-?wrapper|profile-?chart)/i;
+
+  function stripLegacyCharts() {
+    const roots = [$('#pageContent'), $('#sidebar')].filter(Boolean);
+    if (!roots.length) return;
+    roots.forEach((root) => {
+      // canvas 在个人页只有一种用途：画图
+      $$('canvas', root).forEach((n) => { n.setAttribute('data-cfm-legacy', '1'); });
+      // 类名带 graph / heatmap / contribution 的整块
+      $$('[class]', root).forEach((n) => {
+        if (n.closest('.cfm-prof-card') || n.closest('[data-cfm-chart-host]')) return;
+        const cls = typeof n.className === 'string' ? n.className : '';
+        if (cls && LEGACY_CHART_RE.test(cls)) n.setAttribute('data-cfm-legacy', '1');
+      });
+      // 兜底：又宽又密的 <svg> 基本就是那张 rating 图
+      $$('svg', root).forEach((n) => {
+        if (n.closest('.cfm-prof-card') || n.hasAttribute('data-cfm-legacy')) return;
+        const r = n.getBoundingClientRect();
+        if (r.width > 200 && n.querySelectorAll('rect,circle,path,polyline,line').length > 12) {
+          n.setAttribute('data-cfm-legacy', '1');
+        }
+      });
+      // 有的版本不画 canvas，直接给一张图
+      $$('img', root).forEach((n) => {
+        const src = n.getAttribute('src') || '';
+        if (/(userpic|avatar)/i.test(src)) return;
+        if (/(graph|rating-chart|heatmap|calendar)/i.test(src) && n.getBoundingClientRect().width > 200) {
+          n.setAttribute('data-cfm-legacy', '1');
+        }
+      });
+      // 图摘掉了，只剩一个空标题的 roundbox 也要一起收走，否则页面上留一排空的
+      // 「RATING / CONTRIBUTION」标题，比不摘还难看
+      $$('[data-cfm-legacy]', root).forEach((n) => {
+        const box = n.closest('.roundbox, .sidebox');
+        if (!box || box.hasAttribute('data-cfm-legacy')) return;
+        const clone = box.cloneNode(true);
+        clone.querySelectorAll('[data-cfm-legacy], .caption, .titled').forEach((c) => c.remove());
+        if ((clone.textContent || '').replace(/\s+/g, '').length <= 20) {
+          box.setAttribute('data-cfm-legacy', '1');
+        }
+      });
+    });
+  }
+
+  let lastStrip = 0;
+  function sweepLegacyCharts() {
+    if (Date.now() - lastStrip < 1500) return;
+    lastStrip = Date.now();
+    stripLegacyCharts();
+  }
+
+  /* ---- 8.4b 数字：优先 API，读不到就退回去解析 .info --------------------- */
+
+  function parseInfoNumbers() {
+    const out = { rating: null, maxRating: null, contribution: null };
+    $$('#pageContent .info li').forEach((li) => {
+      const t = li.textContent.replace(/\s+/g, ' ').trim();
+      let m;
+      if (out.rating == null && (m = t.match(/(?:contest\s+)?rating[^\d-]*(-?\d+)/i))) out.rating = +m[1];
+      if (out.maxRating == null && (m = t.match(/max[^\d]*(\d+)/i))) out.maxRating = +m[1];
+      if (out.contribution == null && (m = t.match(/contribution[^\d+-]*([+-]?\d+)/i))) out.contribution = +m[1];
+    });
+    return out;
+  }
+
+  function fillProfStats(el, d) {
+    if (!el) return;
+    const cells = [
+      ['当前 Rating', d.rating != null ? String(d.rating) : '—', d.rating != null ? rankClassOf(d.rating) : ''],
+      ['最高 Rating', d.maxRating != null ? String(d.maxRating) : '—', d.maxRating != null ? rankClassOf(d.maxRating) : ''],
+      ['贡献', d.contribution != null ? (d.contribution > 0 ? '+' : '') + d.contribution : '—', ''],
+      ['参赛场次', d.contests != null ? fmtNum(d.contests) : '—', '']
+    ];
+    el.innerHTML = cells.map((c) =>
+      '<div class="cfm-prof-stat"><div class="k">' + esc(c[0]) + '</div>' +
+      '<div class="v ' + c[2] + '">' + esc(c[1]) + '</div></div>'
+    ).join('');
+  }
+
+  /* ---- 8.4c 骨架：hero / 数字条 / 两张图各一张卡 ------------------------- */
+
+  function profShell(handle) {
+    const pc = $('#pageContent');
+    if (!pc) return null;
+
+    const box = $('.userbox', pc);
+    if (box) box.classList.add('cfm-prof-hero');
+
+    const old = $('.cfm-prof-stats', pc);
+    if (old) {
+      return {
+        stats: old,
+        rate: $('.cfm-prof-rate', pc),
+        heat: $('.cfm-prof-heat', pc)
+      };
+    }
+
+    const stats = h(
+      '<div class="cfm-prof-stats" data-cfm-chart-host="1">' +
+      '</div>'
+    );
+
+    const rateCard = h(
+      '<section class="cfm-prof-card cfm-prof-rate" data-cfm-chart-host="1">' +
+        '<div class="hd"><h3>Rating 曲线</h3><span class="meta" data-cfm-rt-meta>加载中…</span></div>' +
+        '<div class="bd">' +
+          '<div class="cfm-chart-wrap" data-cfm-chart="rating"><div class="cfm-skel"></div></div>' +
+          '<div class="cfm-rt-list"></div>' +
+        '</div>' +
+      '</section>'
+    );
+
+    const heatCard = h(
+      '<section class="cfm-prof-card cfm-prof-heat" data-cfm-chart-host="1">' +
+        '<div class="hd"><h3>提交热力图</h3>' +
+          '<div class="cfm-tog" data-cfm-seg>' +
+            '<button type="button" data-weeks="26" aria-pressed="false">半年</button>' +
+            '<button type="button" data-weeks="53" aria-pressed="true">一年</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bd">' +
+          '<div class="cfm-heat-stats">加载中…</div>' +
+          '<div class="cfm-heat"></div>' +
+          '<div class="cfm-heat-detail"></div>' +
+        '</div>' +
+      '</section>'
+    );
+
+    const anchor = box || pc.firstElementChild;
+    if (!anchor || !anchor.parentNode) {
+      pc.appendChild(stats); pc.appendChild(rateCard); pc.appendChild(heatCard);
+    } else {
+      let ref = anchor;
+      [stats, rateCard, heatCard].forEach((n) => {
+        ref.parentNode.insertBefore(n, ref.nextSibling);
+        ref = n;
+      });
+    }
+
+    return { stats, rate: rateCard, heat: heatCard };
+  }
+
+  /* ---- 8.4d rating 曲线：SVG 折线 + 分数段参考线 + 点选读数 -------------- */
+
+  function renderRatingChart(wrap, list) {
+    const last = list && list.length ? list[list.length - 1] : null;
+    if (!list || list.length < 2) {
+      wrap.innerHTML = '<div class="cfm-empty">还没有 rating 记录 —— 打一场 rated 比赛就有了。</div>';
+      return;
+    }
+
+    const W = Math.max(240, Math.round(wrap.clientWidth || 300));
+    const compact = W < 430;
+    const wide = W >= 700;
+    const H = wide ? 240 : (compact ? 148 : 196);
+    const padL = wide ? 44 : (compact ? 30 : 36);
+    const padR = wide ? 52 : (compact ? 34 : 42);
+    const padT = 12;
+    const padB = wide ? 26 : 20;
+    const iw = W - padL - padR;
+    const ih = H - padT - padB;
+
+    const t0 = list[0].t;
+    const t1 = list[list.length - 1].t;
+    let lo = Infinity;
+    let hi = -Infinity;
+    list.forEach((p) => { if (p.r < lo) lo = p.r; if (p.r > hi) hi = p.r; });
+    lo = Math.floor((lo - 60) / 100) * 100;
+    hi = Math.ceil((hi + 60) / 100) * 100;
+    if (hi - lo < 300) { lo -= 100; hi += 100; }
+
+    const X = (t) => padL + (t1 === t0 ? iw / 2 : ((t - t0) / (t1 - t0)) * iw);
+    const Y = (r) => padT + (1 - (r - lo) / (hi - lo)) * ih;
+    const rk = rankClassOf(last.r) || 'user-gray';
+
+    let s = '<svg class="cfm-chart-svg ' + rk + (wide ? ' cfm-chart-svg--wide' : '') + '" width="' + W + '" height="' + H +
+      '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="rating 变化曲线">';
+
+    // 分数段参考线（1200 / 1400 / … 就是 CF 的段位分界）
+    let bands = 0;
+    RATING_BANDS.forEach((b) => {
+      if (b <= lo || b >= hi) return;
+      bands += 1;
+      const y = Y(b).toFixed(1);
+      s += '<line class="cfm-chart-grid" x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '"/>';
+      s += '<text class="cfm-chart-ax" x="' + (padL - 4) + '" y="' + (+y + 3).toFixed(1) + '" text-anchor="end">' + b + '</text>';
+    });
+    if (!bands) {
+      [lo, hi].forEach((b) => {
+        const y = Y(b).toFixed(1);
+        s += '<line class="cfm-chart-grid" x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '"/>';
+        s += '<text class="cfm-chart-ax" x="' + (padL - 4) + '" y="' + (+y + 3).toFixed(1) + '" text-anchor="end">' + b + '</text>';
+      });
+    }
+
+    // 折线 + 面积
+    let d = '';
+    list.forEach((p, i) => {
+      d += (i ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.r).toFixed(1);
+    });
+    s += '<path class="cfm-chart-area" d="' + d + 'L' + X(t1).toFixed(1) + ' ' + (H - padB) +
+      'L' + X(t0).toFixed(1) + ' ' + (H - padB) + 'Z"/>';
+    s += '<path class="cfm-chart-line" d="' + d + '"/>';
+
+    list.forEach((p) => {
+      s += '<circle class="cfm-chart-dot" cx="' + X(p.t).toFixed(1) + '" cy="' + Y(p.r).toFixed(1) + '" r="' + (wide ? 2.6 : 1.8) + '"/>';
+    });
+    s += '<circle class="cfm-chart-now" cx="' + X(t1).toFixed(1) + '" cy="' + Y(last.r).toFixed(1) + '" r="' + (wide ? 4.2 : 3.4) + '"/>';
+    s += '<text class="cfm-chart-nowlbl" x="' + (X(t1) + 6).toFixed(1) + '" y="' + (Y(last.r) + 3.4).toFixed(1) + '">' +
+      last.r + '</text>';
+
+    // 横轴：按索引均分，最多 5 个，避免手机上标签叠在一起
+    const ticks = wide ? 5 : (compact ? 3 : 4);
+    for (let i = 0; i < ticks; i++) {
+      const idx = Math.round((list.length - 1) * (i / (ticks - 1)));
+      const p = list[idx];
+      const x = X(p.t);
+      const anchor = i === 0 ? 'start' : (i === ticks - 1 ? 'end' : 'middle');
+      s += '<text class="cfm-chart-ax" x="' + x.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' +
+        new Date(p.t).getFullYear() + '</text>';
+    }
+    s += '</svg><div class="cfm-chart-tip" aria-hidden="true"></div>';
+    wrap.innerHTML = s;
+    wrap.dataset.cfmW = String(W);
+    wrap._cfmList = list;   // 宽度变了要按同一份数据重画
+
+    // 点选：手指或鼠标滑到哪一点，就报那一场
+    const tip = wrap.querySelector('.cfm-chart-tip');
+    const pts = list.map((p) => ({ x: X(p.t), y: Y(p.r), p }));
+    const show = (clientX) => {
+      const rect = wrap.getBoundingClientRect();
+      const x = clientX - rect.left;
+      let best = pts[0];
+      let bd = Infinity;
+      pts.forEach((q) => { const dd = Math.abs(q.x - x); if (dd < bd) { bd = dd; best = q; } });
+      const p = best.p;
+      const delta = p.r - (p.o != null ? p.o : p.r);
+      tip.innerHTML =
+        '<b>' + esc(p.name || 'Contest') + '</b>' +
+        '<span>' + dateLabel(p.t) + ' · ' + p.r +
+        (delta ? '（' + (delta > 0 ? '+' : '') + delta + '）' : '') + '</span>';
+      const w = tip.offsetWidth || 120;
+      const left = Math.max(6, Math.min(W - w - 6, best.x - w / 2));
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(0, best.y - tip.offsetHeight - 10) + 'px';
+      tip.classList.add('on');
+    };
+    const hide = () => tip.classList.remove('on');
+
+    wrap.addEventListener('pointerdown', (e) => { show(e.clientX); }, { passive: true });
+    wrap.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' || e.buttons) show(e.clientX);
+    }, { passive: true });
+    wrap.addEventListener('pointerleave', hide);
+    wrap.addEventListener('pointercancel', hide);
+  }
+
+  function renderRecentContests(listEl, list) {
+    if (!listEl) return;
+    if (!list || !list.length) { listEl.innerHTML = ''; return; }
+    const last = list.slice(-4).reverse();
+    listEl.innerHTML = last.map((p) => {
+      const delta = p.r - (p.o != null ? p.o : p.r);
+      const cls = delta > 0 ? 'up' : (delta < 0 ? 'down' : 'flat');
+      const dTxt = delta === 0 ? '±0' : (delta > 0 ? '+' : '') + delta;
+      return '<a class="cfm-rt-item" href="/contest/' + encodeURIComponent(p.id || '') + '">' +
+        '<span class="cfm-rt-name">' + esc(p.name || 'Contest') + '</span>' +
+        '<span class="cfm-rt-rank">#' + esc(p.rank != null ? p.rank : '—') + '</span>' +
+        '<span class="cfm-rt-delta ' + cls + '">' + esc(dTxt) + '</span>' +
+      '</a>';
+    }).join('');
+  }
+
+  /* ---- 8.4e 提交热力图：CSS Grid，一周一列 ------------------------------- */
+
+  function heatRender(card, agg, weeks) {
+    const host = card.querySelector('.cfm-heat');
+    const statsEl = card.querySelector('.cfm-heat-stats');
+    const detailEl = card.querySelector('.cfm-heat-detail');
+    if (!host) return;
+
+    const days = (agg && agg.days) || {};
+    const avail = Math.max(200, Math.round(host.clientWidth || (host.parentElement && host.parentElement.clientWidth) || 300));
+    const labelW = 15;
+    const pick = (g) => Math.floor((avail - labelW - (weeks - 1) * g) / weeks);
+    let gap = 2;
+    let cell = pick(gap);
+    if (cell < 6) { gap = 1; cell = pick(gap); }
+    cell = Math.max(4, Math.min(13, cell));
+
+    const today = dayStart(Date.now());
+    const dow = (new Date(today).getDay() + 6) % 7;              // 周一 = 0
+    const endSunday = today + (6 - dow) * DAY_MS;
+    const start = endSunday - (weeks * 7 - 1) * DAY_MS;
+
+    // 分档用「这个人自己的分布」而不是绝对次数：
+    // 一天 1 次的人和一天 30 次的人，都应该看到有层次的图，而不是一整片最深色
+    const perDay = [];
+    for (const k in days) if (days[k] && days[k][0] > 0) perDay.push(days[k][0]);
+    perDay.sort((a, b) => a - b);
+    const qt = (p) => (perDay.length ? perDay[Math.min(perDay.length - 1, Math.floor(p * perDay.length))] : 1);
+    const th1 = Math.max(1, qt(0.35));
+    const th2 = Math.max(th1 + 1, qt(0.62));
+    const th3 = Math.max(th2 + 1, qt(0.85));
+    const lvOf = (n) => (n <= 0 ? 0 : (n <= th1 ? 1 : (n <= th2 ? 2 : (n <= th3 ? 3 : 4))));
+
+    let total = 0;
+    let ac = 0;
+    let activeDays = 0;
+    let run = 0;
+    let best = 0;
+    let cells = '';
+    let months = '';
+    let lastMonth = -1;
+    let lastLabelX = -999;
+
+    for (let w = 0; w < weeks; w++) {
+      const weekStart = start + w * 7 * DAY_MS;
+      const m = new Date(weekStart).getMonth();
+      if (m !== lastMonth) {
+        lastMonth = m;
+        const left = labelW + w * (cell + gap);
+        // 格子窄的时候（一年视图）月份标签会互相压住，隔得太近就跳过
+        if (left - lastLabelX >= 20) {
+          lastLabelX = left;
+          months += '<span class="cfm-heat-m" style="left:' + left + 'px">' + MONTH_CN[m] + '</span>';
+        }
+      }
+      for (let d = 0; d < 7; d++) {
+        const ms = weekStart + d * DAY_MS;
+        if (ms > today) { cells += '<i class="cfm-heat-c lv0 out"></i>'; continue; }
+        const k = dayKey(ms);
+        const rec = days[k];
+        const all = rec ? rec[0] : 0;
+        const ok = rec ? rec[1] : 0;
+        const lv = lvOf(all);
+        total += all;
+        ac += ok;
+        if (all > 0) {
+          activeDays += 1;
+          run += 1;
+          if (run > best) best = run;
+        } else {
+          run = 0;
+        }
+        cells += '<i class="cfm-heat-c lv' + lv + '" data-ms="' + ms + '" data-a="' + all + '" data-b="' + ok +
+          '" title="' + dateLabel(ms) + ' · 提交 ' + all + ' · 通过 ' + ok + '"></i>';
+      }
+    }
+
+    // 当前连续：从今天往回数（今天没交就从昨天数）
+    let cur = 0;
+    for (let i = 0; i < weeks * 7; i++) {
+      const ms = today - i * DAY_MS;
+      const rec = days[dayKey(ms)];
+      if (rec && rec[0] > 0) cur += 1;
+      else if (i === 0) continue;
+      else break;
+    }
+
+    host.style.setProperty('--cell', cell + 'px');
+    host.style.setProperty('--gap', gap + 'px');
+    host.innerHTML =
+      '<div class="cfm-heat-months" style="height:14px">' + months + '</div>' +
+      '<div class="cfm-heat-body">' +
+        '<div class="cfm-heat-wd">' +
+          '<span style="grid-row:1">一</span><span style="grid-row:3">三</span><span style="grid-row:5">五</span>' +
+        '</div>' +
+        '<div class="cfm-heat-grid">' + cells + '</div>' +
+      '</div>';
+
+    if (statsEl) {
+      const span = weeks >= 53 ? '近一年' : '近半年';
+      statsEl.innerHTML =
+        '<span><b>' + fmtNum(total) + '</b> 次提交</span>' +
+        '<span><b>' + fmtNum(ac) + '</b> 次通过</span>' +
+        '<span><b>' + fmtNum(activeDays) + '</b> 个活跃日</span>' +
+        '<span>最长连续 <b>' + best + '</b> 天</span>' +
+        '<span>当前连续 <b>' + cur + '</b> 天</span>' +
+        (agg && agg.capped ? '<span class="cfm-heat-note">近 ' + fmtNum(agg.total) + ' 次提交</span>' : '');
+      statsEl.setAttribute('title', span + ' · 每天提交次数（含未通过）');
+    }
+
+    // 默认读数：今天；今天没提交就找最近有提交的一天
+    let sel = today;
+    if (!days[dayKey(sel)]) {
+      for (let i = 1; i < weeks * 7; i++) {
+        const ms = today - i * DAY_MS;
+        if (days[dayKey(ms)] && days[dayKey(ms)][0] > 0) { sel = ms; break; }
+      }
+    }
+    const paintSel = (ms) => {
+      $$('.cfm-heat-c[aria-current]', host).forEach((n) => n.removeAttribute('aria-current'));
+      const c = host.querySelector('.cfm-heat-c[data-ms="' + ms + '"]');
+      if (c) c.setAttribute('aria-current', 'true');
+      const rec = days[dayKey(ms)];
+      if (detailEl) {
+        detailEl.innerHTML = rec && rec[0]
+          ? '<b>' + dateLabel(ms) + '</b> · 提交 ' + rec[0] + ' 次，通过 ' + rec[1] + ' 次'
+          : '<b>' + dateLabel(ms) + '</b> · 没有提交';
+      }
+    };
+    paintSel(sel);
+
+    host.addEventListener('click', (e) => {
+      const c = e.target.closest('.cfm-heat-c');
+      if (!c || !c.dataset.ms) return;
+      paintSel(+c.dataset.ms);
+    });
+  }
+
+  /* ---- 8.4f 数据装载 + 接线 --------------------------------------------- */
+
+  function loadRatingData(handle) {
+    const key = 'prt:' + handle.toLowerCase();
+    const c = cacheGet(key, 6 * 3600 * 1000);
+    if (c) return Promise.resolve(c);
+    return gmRequest({
+      url: 'https://codeforces.com/api/user.rating?handle=' + encodeURIComponent(handle),
+      timeout: 20000
+    }).then((r) => {
+      const j = JSON.parse(r.text);
+      if (!j || j.status !== 'OK' || !Array.isArray(j.result)) throw new Error('rating');
+      const v = j.result
+        .filter((x) => x && x.ratingUpdateTimeSeconds && typeof x.newRating === 'number')
+        .map((x) => ({
+          t: x.ratingUpdateTimeSeconds * 1000,
+          r: x.newRating,
+          o: x.oldRating,
+          rank: x.rank,
+          id: x.contestId,
+          name: x.contestName || ''
+        }));
+      cacheSet(key, v);
+      return v;
+    });
+  }
+
+  function loadSubsAgg(handle) {
+    const key = 'psb:' + handle.toLowerCase();
+    const c = cacheGet(key, 12 * 3600 * 1000);
+    if (c) return Promise.resolve(c);
+    return gmRequest({
+      url: 'https://codeforces.com/api/user.status?handle=' + encodeURIComponent(handle) + '&from=1&count=10000',
+      timeout: 30000
+    }).then((r) => {
+      const j = JSON.parse(r.text);
+      if (!j || j.status !== 'OK' || !Array.isArray(j.result)) throw new Error('status');
+      const days = {};
+      let ac = 0;
+      j.result.forEach((s) => {
+        const t = (s && s.creationTimeSeconds ? s.creationTimeSeconds : 0) * 1000;
+        if (!t) return;
+        const k = dayKey(t);
+        const rec = days[k] || (days[k] = [0, 0]);
+        rec[0] += 1;
+        if (s.verdict === 'OK') { rec[1] += 1; ac += 1; }
+      });
+      const v = { days, total: j.result.length, ac, capped: j.result.length >= 10000 };
+      cacheSet(key, v);
+      return v;
+    });
+  }
+
+  function initProfileCharts() {
+    const handle = profilePageHandle();
+    if (!handle) return;
+    const shell = profShell(handle);
+    if (!shell) return;
+
+    const info = parseInfoNumbers();
+    fillProfStats(shell.stats, {
+      rating: info.rating,
+      maxRating: info.maxRating,
+      contribution: info.contribution,
+      contests: null
+    });
+
+    // 数字条已经在顶部展示，info 里重复的几行就没有必要了
+    // （注意 KV 拆分后文本变成 "Contest rating3408 (max. …)"，中间没有空格也没有冒号）
+    $$('#pageContent .info li').forEach((li) => {
+      const t = li.textContent.replace(/\s+/g, ' ').trim();
+      if (/^(contest\s*rating|max\s*rating|rating|contribution)(?:[\s\d(+]|$)/i.test(t)) {
+        li.setAttribute('data-cfm-dup', '1');
+      }
+    });
+
+    const rateWrap = shell.rate.querySelector('[data-cfm-chart]');
+    const rateMeta = shell.rate.querySelector('[data-cfm-rt-meta]');
+    const rtList = shell.rate.querySelector('.cfm-rt-list');
+
+    loadRatingData(handle).then((list) => {
+      renderRatingChart(rateWrap, list);
+      renderRecentContests(rtList, list);
+      if (rateMeta) {
+        if (!list || !list.length) { rateMeta.textContent = '暂无比赛'; }
+        else {
+          const last = list[list.length - 1];
+          const delta = last.r - (last.o != null ? last.o : last.r);
+          rateMeta.textContent = list.length + ' 场 · 最近 ' + (delta > 0 ? '+' : '') + delta;
+        }
+      }
+      fillProfStats(shell.stats, {
+        rating: list && list.length ? list[list.length - 1].r : info.rating,
+        maxRating: info.maxRating,
+        contribution: info.contribution,
+        contests: list ? list.length : null
+      });
+    }).catch(() => {
+      rateWrap.innerHTML = '<div class="cfm-empty">rating 数据没取到（CF API 超时或被墙），下拉刷新再试。</div>';
+      if (rateMeta) rateMeta.textContent = '加载失败';
+    });
+
+    // 热力图：分段控件 + 按宽度选默认跨度
+    const width = ($('#pageContent') || document.body).clientWidth || 360;
+    let weeks = 0;
+    try { weeks = parseInt(kv.get('heatweeks', '0'), 10) || 0; } catch (e) { weeks = 0; }
+    if (!weeks) weeks = width < 480 ? 26 : 53;
+
+    let agg = null;
+    const paintHeat = () => {
+      heatRender(shell.heat, agg, weeks);
+      $$('[data-cfm-seg] button', shell.heat).forEach((b) => {
+        b.setAttribute('aria-pressed', String(+b.dataset.weeks === weeks));
+      });
+    };
+    $$('[data-cfm-seg] button', shell.heat).forEach((b) => {
+      b.addEventListener('click', () => {
+        weeks = parseInt(b.dataset.weeks, 10) || 26;
+        try { kv.set('heatweeks', String(weeks)); } catch (e) { /* ignore */ }
+        paintHeat();
+      });
+    });
+
+    loadSubsAgg(handle).then((a) => {
+      agg = a;
+      paintHeat();
+    }).catch(() => {
+      const statsEl = shell.heat.querySelector('.cfm-heat-stats');
+      if (statsEl) statsEl.textContent = '提交数据没取到（CF API 超时或被墙），下拉刷新再试。';
+    });
+
+    // 卡片宽度会随旋转 / 分栏变化，重画一次即可
+    if (typeof ResizeObserver === 'function') {
+      let lastW = 0;
+      const ro = new ResizeObserver(() => {
+        const w = rateWrap.clientWidth || 0;
+        if (!w || Math.abs(w - lastW) < 8) return;
+        lastW = w;
+        if (rateWrap.dataset.cfmW && Math.abs(+rateWrap.dataset.cfmW - w) < 8) return;
+        const list = rateWrap._cfmList;
+        if (list) renderRatingChart(rateWrap, list);
+        if (agg) heatRender(shell.heat, agg, weeks);
+      });
+      ro.observe(rateWrap);
+    }
+  }
+
+  /** 个人页头像：CF 那套是「外框 88px + 内层背景图 / img 带位移」，
+   *  不管它原来怎么摆，这里统一抽成一张背景层、居中裁切，永不偏。 */
+  function rebaseAvatar() {
+    const box = $('.title-photo');
+    if (!box || box.dataset.cfmAva) return;
+    let src = '';
+    const img = box.querySelector('img[src]');
+    if (img) src = img.getAttribute('src') || img.src || '';
+    if (!src) {
+      const cands = [box].concat(Array.prototype.slice.call(box.querySelectorAll('*')));
+      for (const el of cands) {
+        const style = (el.getAttribute('style') || '') + ' ';
+        const computed = (function () { try { return getComputedStyle(el).backgroundImage || ''; } catch (e) { return ''; } })();
+        const m = (style + computed).match(/url\((['"]?)([^'")]+)\1\)/);
+        if (m && m[2]) { src = m[2]; break; }
+      }
+    }
+    if (!src) return;
+    box.dataset.cfmAva = '1';
+    box.innerHTML = '<div class="cfm-ava-img" style="background-image:url(&quot;' + esc(src) + '&quot;)"></div>';
+  }
+
+  function adaptProfile() {
+    safe(rebaseAvatar, 'rebaseAvatar');
+    $$('#pageContent .info li').forEach((li) => {
+      if (li.dataset.cfmKV) return;
+      const txt = li.textContent.replace(/\s+/g, ' ').trim();
+      const m = txt.match(/^([^:]{2,40}):\s*(.+)$/);
+      if (!m) return;
+      li.dataset.cfmKV = '1';
+      li.innerHTML = '<b>' + esc(m[1]) + '</b><span>' + esc(m[2]) + '</span>';
+    });
+    // 只有主个人页才接管图表（/profile/xxx/blog 之类仍然走普通排版）
+    if (profilePageHandle()) {
+      safe(stripLegacyCharts, 'stripLegacyCharts');
+      safe(initProfileCharts, 'initProfileCharts');
+    }
+  }
+
+  /** 8.4b 顶栏自动收起：往下滑动时藏起来，往上滑或回到顶部再出现
+   *  （顶栏是 fixed 的，不收起就会一直压住正文） */
+  let barHideBound = false;
+  function initBarAutoHide() {
+    if (barHideBound || !elBar) return;
+    barHideBound = true;
+    let last = window.scrollY || 0;
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        if (!elBar) return;
+        const y = window.scrollY || 0;
+        const dy = y - last;
+        if (y > 140 && dy > 6) elBar.classList.add('is-hidden');
+        else if (dy < -6 || y < 80) elBar.classList.remove('is-hidden');
+        last = y;
+      });
+    }, { passive: true });
+  }
+
+  /** 8.5a 比赛题目进度：已通过 / 尝试过（contest.status 一次，缓存 10 分钟）
+   *  提交页 CF 会给每道题标状态，题目页没有；这里按同一套语义补上：
+   *  列表里给题号上色 + 标题旁挂徽标，题目页标题旁挂徽标。 */
+  function contestIdOf() {
+    const base = contestBase();
+    if (!base) return null;
+    const m = base.match(/(\d+)$/);
+    return m ? m[1] : null;
+  }
+
+  function statusChip(st) {
+    const el = document.createElement('span');
+    el.className = 'cfm-pstat ' + (st === 'ok' ? 'cfm-pstat--ok' : 'cfm-pstat--try');
+    el.textContent = st === 'ok' ? '已通过' : '尝试未通过';
+    return el;
+  }
+
+  function applyContestStatus(map) {
+    if (!map) return;
+
+    // 比赛页的题目列表
+    $$('table.problems tr').forEach((tr) => {
+      const link = tr.querySelector('td.id a') || tr.querySelector('td:first-child a');
+      if (!link) return;
+      const idx = (link.textContent || '').trim().toUpperCase();
+      const st = map[idx];
+      if (!st) return;
+      tr.dataset.cfmPstat = st;
+      link.classList.add(st === 'ok' ? 'cfm-has-ok' : 'cfm-has-try');
+      const titleCell = tr.cells[1];
+      if (titleCell && !titleCell.querySelector('.cfm-pstat')) {
+        const a = titleCell.querySelector('a');
+        if (a) a.insertAdjacentElement('afterend', statusChip(st));
+      }
+    });
+
+    // 单题页面：标题旁
+    const header = $('.problem-statement .header');
+    const title = header && header.querySelector('.title');
+    if (header && title && !header.querySelector('.cfm-pstat')) {
+      const m = (title.textContent || '').trim().match(/^([A-Z][0-9]?)\s*\./);
+      const st = m && map[m[1]];
+      // 直接挂在标题文字后面，读起来就是「A. XXX 已通过」
+      if (st) title.appendChild(statusChip(st));
+    }
+  }
+
+  function initContestStatus() {
+    const cid = contestIdOf();
+    if (!cid || !HANDLE) return;
+    const key = 'cstat:' + cid + ':' + HANDLE.toLowerCase();
+    let cached = null;
+    try { cached = JSON.parse(kv.get(key, 'null') || 'null'); } catch (e) { cached = null; }
+    if (cached && cached.map) {
+      applyContestStatus(cached.map);
+      if (Date.now() - cached.t < 10 * 60 * 1000) return;
+    }
+    gmRequest({
+      url: 'https://codeforces.com/api/contest.status?contestId=' + cid +
+           '&handle=' + encodeURIComponent(HANDLE) + '&from=1&count=10000',
+      timeout: 20000
+    }).then((r) => {
+      const j = JSON.parse(r.text);
+      if (!j || j.status !== 'OK' || !Array.isArray(j.result)) return;
+      const map = {};
+      j.result.forEach((sub) => {
+        const idx = sub && sub.problem && sub.problem.index;
+        if (!idx) return;
+        if (sub.verdict === 'OK') map[idx] = 'ok';          // AC 优先，别再被后面的 WA 覆盖
+        else if (!map[idx]) map[idx] = 'try';
+      });
+      kv.set(key, JSON.stringify({ t: Date.now(), map }));
+      applyContestStatus(map);
+    }).catch(() => { /* 未参加 / 网络失败就静默 */ });
+  }
+
+  /** 8.5b 宽屏两栏：把 #pageContent 与侧栏的共同父节点标成栅格容器（细节交给 CSS 媒体查询） */
+  function markTwoColumn() {
+    if (markTwoColumn.done) return;
+    const pc = $('#pageContent');
+    if (!pc || !pc.parentElement) return;
+    const parent = pc.parentElement;
+    let sib = null;
+    for (const c of parent.children) {
+      if (c !== pc && c.classList.contains('cfm-sidebar-wrap')) { sib = c; break; }
+    }
+    if (!sib) return;
+    parent.classList.add('cfm-cols');
+    markTwoColumn.done = true;
+  }
+
+  /** 8.6 提交页：CodeMirror → 原生 textarea */
+  function adaptSubmitPage() {
+    if (!isSubmitPage) return;
+    const ta = $('#sourceCodeTextarea') || $('textarea[name="source"]');
+    const cmHost = $('.CodeMirror');
+    if (!ta || !cmHost || cmHost.dataset.cfmDone) return;
+    cmHost.dataset.cfmDone = '1';
+
+    const inst = cmHost.CodeMirror;
+    ta.style.cssText = 'width:100%;min-height:52vh;font-family:var(--mono);font-size:13px;line-height:1.6;' +
+      'tab-size:4;padding:12px;background:var(--sf);color:var(--tx);border:1px solid var(--ln2);border-radius:0';
+    ta.value = inst ? inst.getValue() : ta.value;
+
+    const btn = h('<button type="button" class="cfm-btn block" style="margin:10px 0">切换到纯文本编辑器</button>');
+    btn.addEventListener('click', () => {
+      const plain = cmHost.style.display !== 'none';
+      if (inst && plain) ta.value = inst.getValue();
+      cmHost.style.display = plain ? 'none' : '';
+      ta.style.display = plain ? 'block' : 'none';
+      btn.textContent = plain ? '切换到语法高亮编辑器' : '切换到纯文本编辑器';
+      if (plain) ta.focus();
+    });
+
+    if (isTouch) {
+      cmHost.style.display = 'none';
+      ta.style.display = 'block';
+      btn.textContent = '切换到语法高亮编辑器';
+    } else {
+      ta.style.display = 'none';
+    }
+
+    cmHost.parentNode.insertBefore(btn, cmHost.nextSibling);
+
+    const form = ta.closest('form');
+    if (form && inst) form.addEventListener('submit', () => { ta.value = inst.getValue(); }, true);
+  }
+
+  /** 8.7 表单页包一层卡片 */
+  function wrapForms() {
+    if (!isAuthPage && !isSubmitPage) return;
+    document.body.classList.add('cfm-form-page');
+    $$('#pageContent form').forEach((f) => {
+      if (f.closest('.cfm-card')) return;
+      if (f.querySelector('input[name="csrf_token"]') && f.children.length < 2) return;
+      const card = document.createElement('div');
+      card.className = 'cfm-card';
+      f.parentNode.insertBefore(card, f);
+      card.appendChild(f);
+      $$('input[type="submit"], button', f).forEach((b) => {
+        b.classList.add('cfm-btn', 'primary');
+      });
+    });
+  }
+
+  /** 8.8 比赛标题区 → 页面头卡片 */
+  function styleContestHeader() {
+    $$('#pageContent .contest-name').forEach((el) => {
+      if (el.dataset.cfmHdr) return;
+      el.dataset.cfmHdr = '1';
+      const parent = el.parentElement;
+      if (!parent || parent.id === 'pageContent' || parent.classList.contains('cfm-card')) return;
+      if (parent.children.length > 5) return;
+      if ((parent.textContent || '').trim().length > 260) return;
+      parent.classList.add('cfm-card');
+      parent.style.cssText += ';width:auto;margin:0 0 12px;padding:12px 14px;text-align:left;';
+
+      const form = $('#pageContent .toggle-show-unofficial');
+      const wrapEl = form ? form.parentElement : null;
+      if (wrapEl && wrapEl !== parent && parent.parentElement) {
+        wrapEl.style.cssText = 'float:none;position:static;bottom:auto;margin:0 0 10px;font-size:13px;color:var(--tx2);';
+        parent.parentElement.insertBefore(wrapEl, parent.nextSibling);
+      }
+    });
+  }
+
+  /** 8.9 题面元信息压缩成中文：时限 1s / 内存 256MB */
+  const META_ZH = {
+    'time limit per test': '时限',
+    'memory limit per test': '内存',
+    'input': '输入',
+    'output': '输出',
+    'interaction': '交互'
+  };
+
+  function compactProblemMeta() {
+    const head = $('.problem-statement .header');
+    if (!head) return;
+
+    $$('.property-title', head).forEach((pt) => {
+      if (pt.dataset.cfmMeta) return;
+      const k = pt.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+      const zh = META_ZH[k];
+      if (!zh) return;
+      pt.dataset.cfmMeta = '1';
+      pt.textContent = zh;
+    });
+
+    $$('.time-limit, .memory-limit', head).forEach((box) => {
+      if (box.dataset.cfmVal) return;
+      box.dataset.cfmVal = '1';
+      const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null);
+      let n, last = null;
+      while ((n = walker.nextNode())) { if (n.nodeValue.trim()) last = n; }
+      if (!last) return;
+      last.nodeValue = last.nodeValue
+        .replace(/milliseconds?/gi, 'ms')
+        .replace(/seconds?/gi, 's')
+        .replace(/megabytes?/gi, 'MB')
+        .replace(/kilobytes?/gi, 'KB')
+        .replace(/gigabytes?/gi, 'GB')
+        .replace(/\s+(ms|s|MB|KB|GB)\b/g, '$1');
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  9. 题面翻译
+   * ══════════════════════════════════════════════════════════════════════════
+   *  设计要点
+   *  · 按「块」翻译：p / li / 标题 / 无块级子元素的 div，译文插在原块后面，
+   *    结构不变、公式不动，双语/仅译文只是显隐切换，不需要重排页面。
+   *  · 行内数学（.tex-span、MathJax、sup/sub、图片）替换成 ⟦n⟧ 占位符后再送翻译，
+   *    拿到结果再把原节点塞回去 —— 否则公式会被机器翻译碾碎。
+   *  · 三引擎：有道智云 / DeepL / DeepSeek（OpenAI 兼容接口），共用一层请求封装，
+   *    油猴环境下走 GM_xmlhttpRequest 绕过 CORS。
+   *  · 逐段缓存，同一题切模式 / 重进页面不再重复花钱。
+   */
+
+  const TR_PROVIDERS = [
+    ['youdao', '有道'],
+    ['deepl', 'DeepL'],
+    ['ai', 'DeepSeek']
+  ];
+
+  const TR_LANGS = [
+    ['zh', '简体中文'],
+    ['zht', '繁體中文'],
+    ['en', 'English'],
+    ['ja', '日本語'],
+    ['ko', '한국어']
+  ];
+
+  const TR_TARGET = {
+    youdao: { zh: 'zh-CHS', zht: 'zh-CHT', en: 'en', ja: 'ja', ko: 'ko' },
+    deepl: { zh: 'ZH', zht: 'ZH', en: 'EN', ja: 'JA', ko: 'KO' },
+    ai: { zh: '简体中文', zht: '繁體中文', en: 'English', ja: '日本語', ko: '한국어' }
+  };
+
+  const TR_DEFAULT = {
+    provider: 'ai',
+    target: 'zh',
+    mode: 'bi',
+    youdao: { key: '', secret: '' },
+    deepl: { key: '' },
+    ai: { key: '', base: 'https://api.deepseek.com', model: 'deepseek-chat' }
+  };
+
+  let trCfg = null;
+  let trCache = null;
+  let trBusy = false;
+
+  function trLoadCfg() {
+    let raw = kv.get('tr:cfg', '');
+    let o = null;
+    try { o = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw; } catch (e) { o = null; }
+    const cfg = JSON.parse(JSON.stringify(TR_DEFAULT));
+    if (o && typeof o === 'object') {
+      Object.keys(cfg).forEach((k) => {
+        if (k === 'youdao' || k === 'deepl' || k === 'ai') {
+          if (o[k]) Object.assign(cfg[k], o[k]);
+        } else if (o[k] != null) {
+          cfg[k] = o[k];
+        }
+      });
+    }
+    return cfg;
+  }
+  function trSaveCfg() {
+    try { kv.set('tr:cfg', JSON.stringify(trCfg)); } catch (e) { /* ignore */ }
+  }
+
+  function trLoadCache() {
+    if (trCache) return trCache;
+    let raw = kv.get('tr:cache', '');
+    try { trCache = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {}); } catch (e) { trCache = {}; }
+    if (!trCache || typeof trCache !== 'object') trCache = {};
+    return trCache;
+  }
+  function trCacheKey(text) {
+    let hh = 2166136261;
+    for (let i = 0; i < text.length; i++) { hh ^= text.charCodeAt(i); hh = (hh * 16777619) >>> 0; }
+    return trCfg.provider + '|' + trCfg.target + '|' + hh.toString(36) + '|' + text.length;
+  }
+  function trCacheGet(text) {
+    const c = trLoadCache();
+    return Object.prototype.hasOwnProperty.call(c, trCacheKey(text)) ? c[trCacheKey(text)] : null;
+  }
+  function trCacheSet(text, val) {
+    const c = trLoadCache();
+    c[trCacheKey(text)] = val;
+    const keys = Object.keys(c);
+    if (keys.length > 600) {
+      // 简单的先进先出淘汰
+      keys.slice(0, keys.length - 500).forEach((k) => { delete c[k]; });
+    }
+    try { kv.set('tr:cache', JSON.stringify(c)); } catch (e) { /* 超配额就算了 */ }
+  }
+  function trClearCache() {
+    trCache = {};
+    kv.del('tr:cache');
+  }
+
+  /* ---- 9.1 请求封装 ---- */
+
+  function gmRequest(opts) {
+    const method = opts.method || 'GET';
+    const headers = opts.headers || {};
+    const timeout = opts.timeout || 30000;
+    return new Promise((resolve, reject) => {
+      const gm = (typeof GM_xmlhttpRequest === 'function') ? GM_xmlhttpRequest
+        : (typeof window.GM_xmlhttpRequest === 'function' ? window.GM_xmlhttpRequest : null);
+      if (gm) {
+        gm({
+          method, url: opts.url, headers, data: opts.body, timeout,
+          onload: (r) => resolve({ ok: r.status >= 200 && r.status < 300, status: r.status, text: r.responseText || '' }),
+          onerror: () => reject(new Error('网络请求失败（若为跨域问题，请在油猴里允许该域名）')),
+          ontimeout: () => reject(new Error('请求超时')),
+          onabort: () => reject(new Error('请求被中断'))
+        });
+        return;
+      }
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, timeout);
+      fetch(opts.url, { method, headers, body: opts.body, signal: ctrl ? ctrl.signal : undefined })
+        .then(async (r) => {
+          clearTimeout(timer);
+          resolve({ ok: r.ok, status: r.status, text: await r.text() });
+        })
+        .catch((e) => {
+          clearTimeout(timer);
+          reject(new Error(e && e.name === 'AbortError' ? '请求超时' : '网络请求失败（可能是跨域限制）'));
+        });
+    });
+  }
+
+  function sha256Hex(input) {
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const bytes = [];
+    if (typeof TextEncoder === 'function') {
+      const arr = new TextEncoder().encode(String(input));
+      for (let i = 0; i < arr.length; i++) bytes.push(arr[i]);
+    } else {
+      const s = unescape(encodeURIComponent(String(input)));
+      for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i));
+    }
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    bytes.push(0, 0, 0, 0);
+    bytes.push((bitLen >>> 24) & 255, (bitLen >>> 16) & 255, (bitLen >>> 8) & 255, bitLen & 255);
+    const rr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let off = 0; off < bytes.length; off += 64) {
+      const w = new Array(64);
+      for (let i = 0; i < 16; i++) {
+        w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) |
+               (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], hh = H[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (hh + S1 + ch + K[i] + w[i]) | 0;
+        const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + hh) | 0;
+    }
+    return H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  /* ---- 9.2 引擎实现 ---- */
+
+  const YOUDAO_ERR = {
+    '101': '缺少必填参数', '102': '不支持的语言类型', '103': '翻译文本过长',
+    '108': '应用 ID 无效（检查 appKey）', '110': '无相关服务的订阅',
+    '202': '签名校验失败（检查 appSecret）', '206': '时间戳无效',
+    '401': '账户已欠费', '411': '访问频率受限', '412': '请求频率超限'
+  };
+
+  async function youdaoOne(q) {
+    const key = (trCfg.youdao.key || '').trim();
+    const secret = (trCfg.youdao.secret || '').trim();
+    if (!key || !secret) throw new Error('请先在翻译设置里填写有道 appKey 与 appSecret');
+    const salt = String(Date.now() % 1000000) + String(Math.floor(Math.random() * 900) + 100);
+    const curtime = String(Math.floor(Date.now() / 1000));
+    const input = q.length <= 20 ? q : q.slice(0, 10) + q.length + q.slice(-10);
+    const sign = sha256Hex(key + input + salt + curtime + secret);
+    const body = 'q=' + encodeURIComponent(q) +
+      '&from=auto&to=' + encodeURIComponent(TR_TARGET.youdao[trCfg.target] || 'zh-CHS') +
+      '&appKey=' + encodeURIComponent(key) +
+      '&salt=' + salt + '&sign=' + sign + '&signType=v3&curtime=' + curtime;
+    const r = await gmRequest({
+      method: 'POST',
+      url: 'https://openapi.youdao.com/api',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body
+    });
+    let j = null;
+    try { j = JSON.parse(r.text); } catch (e) { throw new Error('有道返回了非 JSON 内容'); }
+    if (String(j.errorCode) !== '0') {
+      const tip = YOUDAO_ERR[String(j.errorCode)] || '';
+      throw new Error('有道错误 ' + j.errorCode + (tip ? '：' + tip : ''));
+    }
+    return (j.translation || []).join('\n');
+  }
+
+  async function youdaoBatch(texts) {
+    if (texts.length === 1) return [await youdaoOne(texts[0])];
+    const joined = texts.join('\n');
+    if (joined.length <= 1800) {
+      try {
+        const r = await youdaoOne(joined);
+        const parts = r.split(/\n+/).map((x) => x.trim());
+        if (parts.length === texts.length) return parts;
+      } catch (e) { /* 退回逐条 */ }
+    }
+    const out = [];
+    for (const t of texts) out.push(await youdaoOne(t));
+    return out;
+  }
+
+  async function deeplBatch(texts) {
+    const key = (trCfg.deepl.key || '').trim();
+    if (!key) throw new Error('请先在翻译设置里填写 DeepL Auth Key');
+    const url = /:fx$/i.test(key) ? 'https://api-free.deepl.com/v2/translate' : 'https://api.deepl.com/v2/translate';
+    const params = new URLSearchParams();
+    params.set('auth_key', key);
+    texts.forEach((t) => params.append('text', t));
+    params.set('target_lang', TR_TARGET.deepl[trCfg.target] || 'ZH');
+    const r = await gmRequest({
+      method: 'POST', url,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    });
+    if (!r.ok) {
+      throw new Error('DeepL 返回 ' + r.status +
+        (r.status === 403 ? '（密钥无效或额度用尽）' : r.status === 456 ? '（本月额度已用完）' : ''));
+    }
+    let j = null;
+    try { j = JSON.parse(r.text); } catch (e) { throw new Error('DeepL 返回了非 JSON 内容'); }
+    const arr = (j.translations || []).map((t) => t.text);
+    if (arr.length !== texts.length) throw new Error('DeepL 返回条数与请求不一致');
+    return arr;
+  }
+
+  function parseJsonLoose(text) {
+    if (!text) return null;
+    const tries = [];
+    tries.push(text);
+    const i = text.indexOf('{'), k = text.lastIndexOf('}');
+    if (i >= 0 && k > i) tries.push(text.slice(i, k + 1));
+    const ai2 = text.indexOf('['), ak = text.lastIndexOf(']');
+    if (ai2 >= 0 && ak > ai2) tries.push(text.slice(ai2, ak + 1));
+    for (const t of tries) {
+      try {
+        const v = JSON.parse(t);
+        if (Array.isArray(v)) return v;
+        if (v && Array.isArray(v.t)) return v.t;
+        if (v && Array.isArray(v.translations)) return v.translations;
+      } catch (e) { /* next */ }
+    }
+    return null;
+  }
+
+  async function aiBatch(texts) {
+    const key = (trCfg.ai.key || '').trim();
+    if (!key) throw new Error('请先在翻译设置里填写 DeepSeek API Key');
+    const base = (trCfg.ai.base || 'https://api.deepseek.com').replace(/\/+$/, '');
+    const lang = TR_TARGET.ai[trCfg.target] || '简体中文';
+    const sys = '你是竞赛编程（competitive programming）题面的专业译者。' +
+      '用户会给出一个 JSON 字符串数组，请把每一项翻译成' + lang + '，' +
+      '并只返回合法 JSON：{"t":["译文1","译文2", ...]}，数组长度必须与输入完全一致。' +
+      '规则：1) ⟦数字⟧ 形式的占位符代表数学公式，必须原样保留、位置不变；' +
+      '2) 保留代码、变量名、数字与 LaTeX 命令；' +
+      '3) 使用竞赛编程通行译法（test case→测试点，verdict→判定，hack 保留，pretest→预测试，' +
+      'time limit→时间限制，memory limit→内存限制）；' +
+      '4) 不要输出任何解释、不要合并或拆分条目。';
+    const payload = {
+      model: (trCfg.ai.model || 'deepseek-chat').trim(),
+      temperature: 0.2,
+      messages: [
+        { role: 'system', content: sys },
+        { role: 'user', content: JSON.stringify(texts) }
+      ]
+    };
+    const r = await gmRequest({
+      method: 'POST',
+      url: base + '/chat/completions',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      body: JSON.stringify(payload),
+      timeout: 60000
+    });
+    if (!r.ok) {
+      let msg = '';
+      try { const e = JSON.parse(r.text); msg = (e.error && (e.error.message || e.error)) || ''; } catch (e2) { /* ignore */ }
+      throw new Error('AI 返回 ' + r.status + (r.status === 401 ? '（API Key 无效）' : '') +
+        (msg ? '：' + String(msg).slice(0, 80) : ''));
+    }
+    let j = null;
+    try { j = JSON.parse(r.text); } catch (e) { throw new Error('AI 返回了非 JSON 内容'); }
+    const content = j && j.choices && j.choices[0] && j.choices[0].message
+      ? (j.choices[0].message.content || '') : '';
+    const arr = parseJsonLoose(content);
+    if (!arr || arr.length !== texts.length) throw new Error('AI 返回的条目数与请求不一致，请重试');
+    return arr.map((x) => (typeof x === 'string' ? x : String(x == null ? '' : x)));
+  }
+
+  function trBatch(texts) {
+    if (trCfg.provider === 'deepl') return deeplBatch(texts);
+    if (trCfg.provider === 'youdao') return youdaoBatch(texts);
+    return aiBatch(texts);
+  }
+
+  const TR_CHUNK = {
+    youdao: { chars: 1500, items: 8 },
+    deepl: { chars: 4200, items: 20 },
+    ai: { chars: 4000, items: 8 }
+  };
+
+  async function translateAll(texts, onProgress) {
+    const out = new Array(texts.length).fill(null);
+    const todo = [];
+    texts.forEach((t, i) => {
+      const c = trCacheGet(t);
+      if (c != null) out[i] = c; else todo.push(i);
+    });
+    if (onProgress) onProgress(texts.length - todo.length, texts.length);
+
+    const lim = TR_CHUNK[trCfg.provider] || TR_CHUNK.ai;
+    const chunks = [];
+    let cur = [], len = 0;
+    todo.forEach((i) => {
+      const L = texts[i].length + 4;
+      if (cur.length && (len + L > lim.chars || cur.length >= lim.items)) { chunks.push(cur); cur = []; len = 0; }
+      cur.push(i); len += L;
+    });
+    if (cur.length) chunks.push(cur);
+
+    let done = texts.length - todo.length;
+    let okCount = 0;
+    let lastErr = null;
+
+    for (const idxs of chunks) {
+      try {
+        const subs = idxs.map((i) => texts[i]);
+        const res = await trBatch(subs);
+        res.forEach((t, k) => {
+          if (t == null) return;
+          out[idxs[k]] = t;
+          trCacheSet(texts[idxs[k]], t);
+        });
+        okCount += idxs.length;
+      } catch (e) {
+        lastErr = e;
+        // 整批失败时再逐条试一次：避免一条超长文本拖垮整段
+        if (idxs.length > 1) {
+          for (const i of idxs) {
+            try {
+              const r = await trBatch([texts[i]]);
+              if (r && r[0] != null) { out[i] = r[0]; trCacheSet(texts[i], r[0]); okCount++; }
+            } catch (e2) { lastErr = e2; }
+          }
+        }
+      }
+      done += idxs.length;
+      if (onProgress) onProgress(done, texts.length);
+    }
+
+    if (!okCount && lastErr) throw lastErr;
+    return out;
+  }
+
+  /* ---- 9.3 文本抽取 / 回填 ---- */
+
+  const TR_TOKEN_RE = /⟦\s*(\d+)\s*⟧/g;
+
+  function extractText(el) {
+    const tokens = [];
+    let out = '';
+    const walk = (node) => {
+      if (node.nodeType === 3) {
+        out += node.nodeValue.replace(/[\s\u00a0]+/g, ' ');
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      const tag = node.tagName.toLowerCase();
+      if (tag === 'script' || tag === 'style' || tag === 'button') return;
+      if (node.matches('mjx-container, .MathJax, .MathJax_Display, .tex-span, sup, sub, img, .tex-font-style-tt')) {
+        tokens.push(node.outerHTML);
+        out += '⟦' + (tokens.length - 1) + '⟧';
+        return;
+      }
+      for (let i = 0; i < node.childNodes.length; i++) walk(node.childNodes[i]);
+    };
+    walk(el);
+    return { text: out.replace(/\s+/g, ' ').trim(), tokens };
+  }
+
+  function restoreTokens(text, tokens) {
+    let s = esc(text);
+    s = s.replace(/⟦\s*(\d+)\s*⟧/g, (m, i) => {
+      const t = tokens[Number(i)];
+      return t == null ? '' : t;
+    });
+    s = s.replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>');
+    return s;
+  }
+
+  function collectTrBlocks() {
+    const root = $('.problem-statement');
+    if (!root) return [];
+    const SEL = 'p, li, h1, h2, h3, h4, blockquote, .section-title';
+    const cands = $$(SEL, root).filter((el) => {
+      if (el.closest('.header')) return false;
+      if (el.closest('.sample-test') && !el.classList.contains('section-title')) return false;
+      if (el.dataset.cfmTrDone) return false;
+      return true;
+    });
+
+    $$('div', root).forEach((d) => {
+      if (d.dataset.cfmTrDone) return;
+      if (d.classList.contains('section-title')) return;   // 已在 SEL 里，别重复收
+      if (d.closest('.header') || d.closest('.sample-test')) return;
+      if (d.matches('.problem-statement, .ttypography, .sample-tests, .section-content')) return;
+      if (d.querySelector('p, li, div, h1, h2, h3, h4, pre, table, ul, ol, blockquote')) return;
+      if ((d.textContent || '').trim().length < 2) return;
+      cands.push(d);
+    });
+
+    // 去重 + 只保留最深的候选，避免「祖先 + 子孙」或同一个节点被翻两次
+    const uniq = Array.from(new Set(cands));
+    const keep = uniq.filter((el) => !uniq.some((o) => o !== el && el.contains(o)));
+
+    return keep.map((el) => {
+      const r = extractText(el);
+      return { el, text: r.text, tokens: r.tokens, isTitle: el.classList.contains('section-title') };
+    }).filter((b) => b.text.replace(/⟦\d+⟧/g, '').trim().length > 1);
+  }
+
+  /* ---- 9.4 阅读条 / 模式切换 ---- */
+
+  let elReadBar = null;
+  let elTrStatus = null;
+  let elImmExit = null;
+
+  function providerName() {
+    for (const p of TR_PROVIDERS) if (p[0] === trCfg.provider) return p[1];
+    return trCfg.provider;
+  }
+  function langName() {
+    for (const l of TR_LANGS) if (l[0] === trCfg.target) return l[1];
+    return trCfg.target;
+  }
+
+  function setStatus(txt, isErr) {
+    if (!elTrStatus) return;
+    elTrStatus.textContent = txt;
+    elTrStatus.classList.toggle('err', !!isErr);
+  }
+
+  function updateModeButtons() {
+    if (!elReadBar) return;
+    const mode = document.documentElement.getAttribute('data-cfm-tr') || 'bi';
+    $$('[data-tr-mode]', elReadBar).forEach((b) => {
+      b.classList.toggle('on', b.getAttribute('data-tr-mode') === mode);
+    });
+  }
+
+  function applyTrMode(mode) {
+    const m = (mode === 'orig' || mode === 'only' || mode === 'bi') ? mode : 'bi';
+    document.documentElement.setAttribute('data-cfm-tr', m);
+    kv.set('tr:mode', m);
+    updateModeButtons();
+  }
+
+  function setImm(on) {
+    document.documentElement.classList.toggle('cfm-imm', !!on);
+    kv.set('tr:imm', on ? '1' : '0');
+    const btn = $('#cfmImmBtn');
+    if (btn) {
+      btn.innerHTML = svg(on ? 'fullscreen-exit' : 'fullscreen');
+      btn.classList.toggle('is-on', !!on);
+    }
+    window.scrollTo({ top: 0 });
+  }
+
+  function buildReadBar() {
+    if (elReadBar) return;
+    const anchor = $('.problemindexholder') || $('.problem-statement');
+    if (!anchor || !anchor.parentNode) return;
+
+    const segs = ['orig', 'bi', 'only'].map((m) => {
+      const label = m === 'orig' ? '原文' : m === 'bi' ? '双语' : '译文';
+      return '<button type="button" data-tr-mode="' + m + '">' + label + '</button>';
+    }).join('');
+
+    elReadBar = h(
+      '<section class="cfm-readbar" id="cfmReadBar">' +
+        '<div class="cfm-readbar-row">' +
+          '<div class="cfm-seg" role="group" aria-label="显示模式">' + segs + '</div>' +
+          '<button class="cfm-icon-btn" id="cfmImmBtn" aria-label="沉浸模式" title="沉浸模式">' + svg('fullscreen') + '</button>' +
+          '<button class="cfm-icon-btn" id="cfmTrSet" aria-label="翻译设置" title="翻译设置">' + svg('sliders') + '</button>' +
+        '</div>' +
+        '<div class="cfm-readbar-row">' +
+          '<button class="cfm-btn primary sm" id="cfmTrGo">翻译这道题</button>' +
+          '<span class="cfm-readbar-status" id="cfmTrStatus"></span>' +
+        '</div>' +
+      '</section>'
+    );
+    anchor.parentNode.insertBefore(elReadBar, anchor);
+    elTrStatus = $('#cfmTrStatus', elReadBar);
+
+    $$('[data-tr-mode]', elReadBar).forEach((b) => {
+      b.addEventListener('click', () => {
+        const mode = b.getAttribute('data-tr-mode');
+        applyTrMode(mode);
+        if (mode !== 'orig' && !document.querySelector('.cfm-tr')) {
+          runTranslate(false);
+        }
+      });
+    });
+    $('#cfmImmBtn', elReadBar).addEventListener('click', () => {
+      setImm(!document.documentElement.classList.contains('cfm-imm'));
+    });
+    $('#cfmTrSet', elReadBar).addEventListener('click', openTrSettings);
+    $('#cfmTrGo', elReadBar).addEventListener('click', () => runTranslate(!!document.querySelector('.cfm-tr')));
+
+    elImmExit = h('<button class="cfm-imm-exit" type="button">' + svg('fullscreen-exit', 16) + '<span>退出沉浸</span></button>');
+    elImmExit.addEventListener('click', () => setImm(false));
+    document.body.appendChild(elImmExit);
+
+    setStatus(providerName() + ' · ' + langName());
+    updateModeButtons();
+  }
+
+  /* ---- 9.5 主流程 ---- */
+
+  async function runTranslate(force) {
+    if (trBusy) { toast('正在翻译，请稍候…'); return; }
+    if (!trCfg) trCfg = trLoadCfg();
+
+    if (force) {
+      $$('.cfm-tr').forEach((n) => n.remove());
+      $$('.cfm-src').forEach((n) => n.classList.remove('cfm-src'));
+      $$('[data-cfm-tr-done]').forEach((n) => { n.removeAttribute('data-cfm-tr-done'); });
+    }
+
+    const blocks = collectTrBlocks();
+    if (!blocks.length) {
+      setStatus('这页没有可翻译的正文', true);
+      toast('没有找到可翻译的题面');
+      return;
+    }
+
+    trBusy = true;
+    const goBtn = $('#cfmTrGo');
+    if (goBtn) { goBtn.setAttribute('disabled', 'disabled'); goBtn.textContent = '翻译中…'; }
+
+    blocks.forEach((b) => {
+      b.el.dataset.cfmTrDone = '1';
+      const node = document.createElement('div');
+      node.className = 'cfm-tr is-pending';
+      node.textContent = '翻译中…';
+      b.el.parentNode.insertBefore(node, b.el.nextSibling);
+      b.node = node;
+    });
+
+    setStatus('准备翻译…');
+    try {
+      const results = await translateAll(blocks.map((b) => b.text), (done2, total) => {
+        setStatus('翻译中 ' + done2 + ' / ' + total);
+      });
+
+      let ok = 0;
+      blocks.forEach((b, i) => {
+        const t = results[i];
+        if (t == null || !String(t).trim()) {
+          if (b.node) b.node.remove();
+          b.el.classList.remove('cfm-src');
+          delete b.el.dataset.cfmTrDone;
+          return;
+        }
+        ok++;
+        b.el.classList.add('cfm-src');
+        if (!b.node) {
+          b.node = document.createElement('div');
+          b.el.parentNode.insertBefore(b.node, b.el.nextSibling);
+        }
+        b.node.className = 'cfm-tr' + (b.isTitle ? ' cfm-tr--title' : '');
+        b.node.innerHTML = restoreTokens(t, b.tokens);
+      });
+
+      if (!ok) {
+        setStatus('全部段落翻译失败', true);
+        toast('翻译失败：请检查翻译设置里的密钥', 3600);
+        return;
+      }
+      setStatus('已翻译 ' + ok + ' 段 · ' + providerName());
+      const mode = document.documentElement.getAttribute('data-cfm-tr') || 'bi';
+      applyTrMode(mode === 'orig' ? 'bi' : mode);
+      if (goBtn) goBtn.textContent = '重新翻译';
+    } catch (e) {
+      blocks.forEach((b) => {
+        if (b.node) b.node.remove();
+        b.el.classList.remove('cfm-src');
+        delete b.el.dataset.cfmTrDone;
+      });
+      const msg = (e && e.message) ? e.message : '未知错误';
+      setStatus('翻译失败：' + msg, true);
+      toast('翻译失败：' + msg, 4200);
+    } finally {
+      trBusy = false;
+      if (goBtn) {
+        goBtn.removeAttribute('disabled');
+        if (goBtn.textContent === '翻译中…') goBtn.textContent = '翻译这道题';
+      }
+    }
+  }
+
+  /* ---- 9.6 设置弹层 ---- */
+
+  function openTrSettings() {
+    if (!trCfg) trCfg = trLoadCfg();
+    const provSeg = TR_PROVIDERS.map((p) =>
+      '<button type="button" data-prov="' + p[0] + '"' + (trCfg.provider === p[0] ? ' class="on"' : '') + '>' + p[1] + '</button>'
+    ).join('');
+    const langOpts = TR_LANGS.map((l) =>
+      '<option value="' + l[0] + '"' + (trCfg.target === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'
+    ).join('');
+
+    const body =
+      '<div class="cfm-field"><label>翻译引擎</label>' +
+        '<div class="cfm-seg" id="cfmProvSeg">' + provSeg + '</div>' +
+      '</div>' +
+      '<div class="cfm-field"><label>目标语言</label>' +
+        '<select id="cfmTrLang">' + langOpts + '</select>' +
+      '</div>' +
+      '<div data-prov="youdao">' +
+        '<div class="cfm-field"><label>有道 appKey</label>' +
+          '<input type="text" id="cfmYdKey" autocomplete="off" value="' + esc(trCfg.youdao.key) + '" placeholder="应用 ID">' +
+        '</div>' +
+        '<div class="cfm-field"><label>有道 appSecret</label>' +
+          '<input type="password" id="cfmYdSecret" autocomplete="off" value="' + esc(trCfg.youdao.secret) + '" placeholder="应用密钥">' +
+          '<p class="cfm-hint">有道智云控制台 → 文本翻译 → 应用管理里创建应用，取「应用 ID / 应用密钥」。签名走 v3（SHA-256），文本不会经过第三方服务器以外的任何地方。</p>' +
+        '</div>' +
+      '</div>' +
+      '<div data-prov="deepl">' +
+        '<div class="cfm-field"><label>DeepL Auth Key</label>' +
+          '<input type="password" id="cfmDlKey" autocomplete="off" value="' + esc(trCfg.deepl.key) + '" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx">' +
+          '<p class="cfm-hint">免费版密钥以 <code>:fx</code> 结尾，会自动走 api-free 端点；Pro 密钥走 api.deepl.com。</p>' +
+        '</div>' +
+      '</div>' +
+      '<div data-prov="ai">' +
+        '<div class="cfm-field"><label>DeepSeek API Key</label>' +
+          '<input type="password" id="cfmAiKey" autocomplete="off" value="' + esc(trCfg.ai.key) + '" placeholder="sk-...">' +
+        '</div>' +
+        '<div class="cfm-field"><label>接口地址</label>' +
+          '<input type="text" id="cfmAiBase" autocomplete="off" value="' + esc(trCfg.ai.base) + '" placeholder="https://api.deepseek.com">' +
+        '</div>' +
+        '<div class="cfm-field"><label>模型</label>' +
+          '<input type="text" id="cfmAiModel" autocomplete="off" value="' + esc(trCfg.ai.model) + '" placeholder="deepseek-chat">' +
+          '<p class="cfm-hint">任何 OpenAI 兼容接口都能用：把地址换成别的网关、模型换成对应名字即可。AI 模式会保留公式占位符与术语，译文质量通常最好。</p>' +
+        '</div>' +
+      '</div>';
+
+    const sheet = openSheet('翻译设置', body,
+      '<button class="cfm-btn" id="cfmTrClear">清除缓存</button>' +
+      '<button class="cfm-btn primary" id="cfmTrSave">保存</button>');
+    if (!sheet) return;
+
+    const syncProv = () => {
+      $$('#cfmProvSeg button', sheet).forEach((b) => {
+        b.classList.toggle('on', b.getAttribute('data-prov') === trCfg.provider);
+      });
+      $$('[data-prov]', $('#cfmSheetBody', sheet)).forEach((box) => {
+        if (!box.hasAttribute('data-prov') || box.tagName === 'BUTTON') return;
+        box.style.display = box.getAttribute('data-prov') === trCfg.provider ? '' : 'none';
+      });
+    };
+    $$('#cfmProvSeg button', sheet).forEach((b) => {
+      b.addEventListener('click', () => {
+        trCfg.provider = b.getAttribute('data-prov');
+        syncProv();
+      });
+    });
+    syncProv();
+
+    $('#cfmTrClear', sheet).addEventListener('click', () => {
+      trClearCache();
+      toast('翻译缓存已清除');
+    });
+    $('#cfmTrSave', sheet).addEventListener('click', () => {
+      trCfg.target = $('#cfmTrLang', sheet).value;
+      trCfg.youdao.key = $('#cfmYdKey', sheet).value.trim();
+      trCfg.youdao.secret = $('#cfmYdSecret', sheet).value.trim();
+      trCfg.deepl.key = $('#cfmDlKey', sheet).value.trim();
+      trCfg.ai.key = $('#cfmAiKey', sheet).value.trim();
+      trCfg.ai.base = $('#cfmAiBase', sheet).value.trim() || 'https://api.deepseek.com';
+      trCfg.ai.model = $('#cfmAiModel', sheet).value.trim() || 'deepseek-chat';
+      trSaveCfg();
+      setStatus(providerName() + ' · ' + langName());
+      closeSheet();
+      toast('已保存');
+    });
+  }
+
+  function initTranslate() {
+    if (!isProblemPage || isSubmitPage) return;
+    trCfg = trLoadCfg();
+    buildReadBar();
+    applyTrMode(kv.get('tr:mode', 'bi'));
+    if (kv.get('tr:imm', '0') === '1') setImm(true);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   *  10. 启动
+   * ══════════════════════════════════════════════════════════════════════════ */
+
+  function safe(fn, name) {
+    try { fn(); } catch (e) { if (window.console) console.warn('[CFM] ' + (name || 'adapter') + ' failed:', e); }
+  }
+
+  function runAll() {
+    safe(normalizeDataTables, 'normalizeDataTables');
+    safe(fixDblClickOnly, 'fixDblClickOnly');
+    safe(fixStandingsTaps, 'fixStandingsTaps');
+    safe(compactStandings, 'compactStandings');
+    safe(mergeStandingsColumns, 'mergeStandingsColumns');
+    safe(fixStandingsHints, 'fixStandingsHints');
+    if (isStatusPage) safe(adaptStatusTable, 'adaptStatusTable');
+    if (isProblemsetList) safe(adaptProblemset, 'adaptProblemset');
+    safe(adaptSidebar, 'adaptSidebar');
+    safe(markTwoColumn, 'markTwoColumn');
+    safe(enhanceTables, 'enhanceTables');
+    safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
+    safe(enhanceImages, 'enhanceImages');
+    safe(styleContestHeader, 'styleContestHeader');
+    safe(compactProblemMeta, 'compactProblemMeta');
+    safe(initBarAutoHide, 'initBarAutoHide');
+    safe(initContestStatus, 'initContestStatus');
+    safe(initUserBadge, 'initUserBadge');
+    if (isProfilePage) safe(adaptProfile, 'adaptProfile');
+    if (isSubmitPage) safe(adaptSubmitPage, 'adaptSubmitPage');
+    safe(wrapForms, 'wrapForms');
+    safe(initTranslate, 'initTranslate');
+  }
+
+  let mo = null;
+  function watchMutations() {
+    if (mo) return;
+    let queued = false;
+    mo = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        safe(fixDblClickOnly, 'fixDblClickOnly');
+        safe(enhanceTables, 'enhanceTables');
+        safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
+        safe(fixStandingsTaps, 'fixStandingsTaps');
+        safe(mergeStandingsColumns, 'mergeStandingsColumns');
+        safe(applyContestStatus, 'applyContestStatus');
+        // 个人页的官方图表是页面后期注入的，第一次没拦住就在这里补刀（内部有 1.5s 节流）
+        if (isProfilePage) safe(sweepLegacyCharts, 'sweepLegacyCharts');
+      });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* ---- document-start 阶段：立刻生效 ---- */
+  // @run-at document-start 时 <html> 可能都还不存在，
+  // 所有早期操作都必须等到 documentElement 出现，否则会抛异常让整个脚本静默失效。
+  let earlyDone = false;
+  function earlyPhase() {
+    if (earlyDone || !document.documentElement) return;
+    earlyDone = true;
+    safe(injectCSS, 'injectCSS');
+    safe(fixViewport, 'fixViewport');
+    safe(applyScheme, 'applyScheme');
+    safe(guardViewport, 'guardViewport');
+    safe(stripLegacyCSS, 'stripLegacyCSS');
+    safe(watchLegacyCSS, 'watchLegacyCSS');
+  }
+  earlyPhase();
+  if (!earlyDone) {
+    const earlyMo = new MutationObserver(() => {
+      if (document.documentElement) { earlyMo.disconnect(); earlyPhase(); }
+    });
+    try { earlyMo.observe(document, { childList: true, subtree: true }); } catch (e) { /* ignore */ }
+    const poll = setInterval(() => {
+      if (document.documentElement) { clearInterval(poll); earlyPhase(); }
+    }, 8);
+    setTimeout(() => clearInterval(poll), 5000);
+  }
+
+  /* ---- DOM 就绪 ---- */
+  function boot() {
+    injectCSS();
+    fixViewport();
+    applyScheme();
+    stripLegacyCSS();
+    safe(buildShell, 'buildShell');
+    safe(enhanceTitles, 'enhanceTitles');
+    runAll();
+    safe(watchMutations, 'watchMutations');
+    // 页面标题可能被 CF 的 JS 后置修改
+    setTimeout(() => {
+      const t = $('#cfmBarTitle');
+      if (t) t.textContent = pageTitle();
+      runAll();
+    }, 600);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+
+  window.addEventListener('load', () => {
+    fixViewport();
+    stripLegacyCSS();
+    safe(runAll, 'runAll@load');
+  });
+
+  let vt = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(vt);
+    vt = setTimeout(fixViewport, 120);
+  }, { passive: true });
+
+})();

@@ -1,0 +1,111 @@
+# Codeforces Mobile · Reforged
+
+给 Codeforces 重写一套移动端 UI：油猴脚本 + 浏览器插件两版，同一份源码。
+
+Codeforces 的移动端不是「响应式」，而是把 885px 的桌面站用 `viewport: initial-scale=0.01` 加 JS 缩放硬塞进手机屏幕——390px 的屏上正文只有 6~7px，再叠 20 多个样式表、一堆 `!important` 和运行时注入的 `<style>`。这个项目不再打补丁，而是**把官方 CSS 全部摘掉，从零画一套界面**。
+
+![题库](preview/01-题库.png)
+
+## 特性
+
+**框架**
+
+- `@run-at document-start` 抢占首帧：删 `link[rel=stylesheet]`、删 `<style>`，并用 `MutationObserver` 拦住运行时再注入的样式（MathJax 的样式表要留，否则公式会渲染两遍）
+- 直角 Google / Material 语言：`#1a73e8`、`#202124`、`#dadce0`，Material Tabs 下划线，卡片一律 1px 描边、0 圆角
+- 自建顶栏 + 抽屉导航 + 回到顶部 FAB，顶栏下滑自动收起（不再压住正文）
+- 深色模式全量适配，跟随系统 / 手动切换并记忆
+
+**页面**
+
+| 页面 | 做了什么 |
+| --- | --- |
+| 题库 / 题单 | 100 题一页的表格重排成卡片，标签、难度色、通过人数、搜索框 |
+| 题面 | 阅读工具栏：双语 / 仅原文 / 仅译文、沉浸模式、翻译（有道 / DeepL / DeepSeek） |
+| 榜单 | 前两列合并成一格、表头首列吸附、单击直达提交（原来是双击或 Ctrl+左键） |
+| 比赛 | 二级导航超出换行平铺；题目列表瘦身；每道题标「已通过 / 尝试未通过」 |
+| 个人页 | hero 卡 + 数字条 + 自绘 rating 曲线 + 提交热力图（见下） |
+| 提交记录 / 源码 | 深色也能看清的代码块，源码弹层从底部升起 |
+
+**个人页的图表是重写的，不是换皮**
+
+官方那张 rating 图按桌面比例画（canvas 拉满 1000px），手机上压成一条平线、日期标签互相叠；贡献热力图横向溢出、格子挤到 2px。这里整块接管：
+
+- 数据走 CF API（`user.rating` / `user.status`），图形自己算坐标画 SVG
+- 折线按段位着色，横向按容器宽度重排，纵向留 1200/1400/…/2400 的段位参考线
+- 手指按住 / 鼠标滑过任一点，报出那场比赛：赛事名、日期、rating、增减
+- 提交热力图用 CSS Grid 排 53 周 × 7 天，格子大小随宽度自适应，分档用「自己的提交分布」取分位，点某天给出当日提交 / 通过数
+- 半年 / 一年切换，选择会记住
+
+![rating 曲线](preview/24-rating曲线.png)
+![提交热力图](preview/25-提交热力图.png)
+
+## 安装
+
+### 油猴（手机 Edge / Chrome / Safari 都行）
+
+1. 浏览器装 Tampermonkey
+2. 打开 [cf-mobile-reforged.user.js](cf-mobile-reforged.user.js) → 油猴会弹安装页
+   （或复制全文，在 Tampermonkey 面板「+」里粘贴保存）
+3. 打开 codeforces.com，左上角出现 ☰ 即生效
+
+### 插件（Edge / Chrome 桌面版）
+
+1. 解压 `extension/` 到固定目录
+2. `edge://extensions` → 打开「开发人员模式」→「加载解压缩的扩展」→ 选这个目录
+3. 插件版把 CSS 写进 manifest（首帧前生效），并用 `declarativeNetRequest` 在网络层拦掉 15 个官方样式表，少 15 个请求、少约 150KB，页面到可用状态比油猴版更快
+
+> Edge for Android 目前不支持加载本地扩展，手机请用油猴版。
+
+## 翻译
+
+题面顶部的阅读工具栏里选服务商：
+
+| 服务商 | 需要的凭据 | 说明 |
+| --- | --- | --- |
+| 有道智云 | `appKey` + `appSecret` | v3 接口，签名在本地算（手写 SHA-256） |
+| DeepL | Auth Key | 按结尾 `:fx` 自动选 `api-free` / `api` |
+| DeepSeek（或任意 OpenAI 兼容网关） | API Key + Base URL + 模型名 | 批量 JSON 翻译，公式/代码用占位符保护，不参与翻译 |
+
+翻译结果按段落哈希缓存，同一道题二次打开不再发请求。公式（MathJax）、`sup/sub`、图片、代码块都会被占位符保护，不会被翻译破坏。
+
+## 目录结构
+
+```
+.build/                 源码分片（构建脚本把它们拼成两个产物）
+  00-head.js            头部元信息、工具函数、CSS 剥离
+  10-style.css          全站样式
+  20-app.js             主题、页面识别、外壳、各页适配器（含个人页图表）
+  30-translate.js       翻译子系统 + 启动编排
+  build.mjs             构建：→ cf-mobile-reforged.user.js / extension/
+extension/              插件产物（已被构建覆盖）
+fixtures/               本地测试用的 CF 页面快照
+preview/                截图
+test-*.mjs              Playwright 回归
+```
+
+改代码只改 `.build/` 里的分片，然后：
+
+```bash
+node .build/build.mjs      # 生成 .user.js + extension/
+node test-render.mjs       # 16 个页面/主题组合：溢出、遗留官方 CSS、MathJax
+node test-interact.mjs     # 榜单合并、导航换行、头像、抽屉、翻译弹层
+node test-translate.mjs    # mock 三个服务商，校验签名与占位符
+node test-v23.mjs          # 吸顶、吸附表头、深色源码、比赛进度
+node test-profile.mjs      # 个人页图表与头像回退
+node test-extension.mjs    # Edge 无头加载真扩展，验证 DNR 拦截
+```
+
+测试依赖 `playwright-core`（`npm i`），用本机 Chrome 跑，不需要下载浏览器。
+
+## 已知限制
+
+- 榜单在 ≤390px 下超长用户名会省略到 90px
+- `Custom Invocation` 这类超长 tab 在手机上仍会独占一行
+- 比赛进度依赖 `contest.status`：未登录 / 未参加不显示
+- 抽屉里的 rating / 头像缓存 6 小时，热力图数据缓存 12 小时
+- 热力图基于最近 10000 次提交，超过这个量的远古日期会是空的
+- 个人页图表需要 CF API 可达；取不到会给一行提示，不阻塞页面
+
+## License
+
+MIT

@@ -1,0 +1,4134 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html lang="en">
+<head>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-743380-5"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'UA-743380-5');
+        </script>
+
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta name="X-Csrf-Token" content="581c2c03446b93ab5e56e105f73a3549"/>
+    <meta id="viewport" name="viewport" content="width=device-width, initial-scale=0.01"/>
+    <meta name="robots" content="noai">
+    <meta name="robots" content="noimageai">
+
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery-1.8.3.js"></script>
+    <script type="application/javascript">
+        window.locale = "en";
+        window.standaloneContest = false;
+        function adjustViewport() {
+            var screenWidthPx = Math.min($(window).width(), window.screen.width);
+            var siteWidthPx = 900; // min width of site
+            var ratio = Math.min(screenWidthPx / siteWidthPx, 1.0);
+            var viewport = "width=device-width, initial-scale=" + ratio;
+            $('#viewport').attr('content', viewport);
+            var style = $('<style>html * { max-height: 1000000px; }</style>');
+            $('html > head').append(style);
+        }
+
+        if ( /Android|webOS|iPhone|iPad|iPod|BlackBerry/i.test(navigator.userAgent) ) {
+            adjustViewport();
+        }
+
+        /* Protection against trailing dot in domain. */
+        let hostLength = window.location.host.length;
+        if (hostLength > 1 && window.location.host[hostLength - 1] === '.') {
+            window.location = window.location.protocol + "//" + window.location.host.substring(0, hostLength - 1);
+        }
+    </script>
+
+    <meta http-equiv="pragma" content="no-cache">
+    <meta http-equiv="expires" content="-1">
+    <meta http-equiv="profileName" content="k1">
+    <meta name="google-site-verification" content="OTd2dN5x4nS4OPknPI9JFg36fKxjqY0i1PSfFPv_J90"/>
+    <meta property="fb:admins" content="100001352546622" />
+    <meta property="og:image" content="https://codeforces.com/codeforces.org/s/26451/images/codeforces-telegram-square-1024x1024.png" />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1024" />
+        <meta property="og:image:height" content="1024" />
+        <meta property="og:image:alt" content="Codeforces" />
+    <link rel="image_src" href="https://codeforces.com/codeforces.org/s/26451/images/codeforces-telegram-square-1024x1024.png" />
+    <meta property="og:title" content="Status - Codeforces Round 911 (Div. 2) - Codeforces"/>
+    <meta property="og:description" content=""/>
+    
+    <meta property="og:site_name" content="Codeforces"/>
+    
+    
+    
+    <meta name="cc" content="3b2b377b9ff0a1d8590c7523882b51e4c931b2f1"/>
+    
+    
+    <meta name="utc_offset" content="+03:00"/>
+    <meta name="verify-reformal" content="f56f99fd7e087fb6ccb48ef2" />
+    <title>Status - Codeforces Round 911 (Div. 2) - Codeforces</title>
+        <meta name="description" content="Codeforces. Programming competitions and contests, programming community" />
+        <meta name="keywords" content="programming algorithm contest competition informatics olympiads c++ java graphs vkcup" />
+    <meta name="robots" content="index, follow" />
+
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/font-awesome.min.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/line-awesome.min.css" type="text/css" charset="utf-8" />
+
+        <link rel="preconnect" href="https://challenges.cloudflare.com">
+        <link rel="dns-prefetch" href="https://challenges.cloudflare.com">
+        <style type="text/css">@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:400;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/cyrillic/400/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:400;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/cyrillic-ext/400/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:400;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/latin/400/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:400;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/latin-ext/400/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:700;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/latin-ext/700/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:700;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/cyrillic-ext/700/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:700;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/cyrillic/700/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'PT Sans Narrow';font-style:normal;font-weight:700;src:url(/cf-fonts/s/pt-sans-narrow/5.2.8/latin/700/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}</style>
+        <style type="text/css">@font-face {font-family:'Cuprum';font-style:normal;font-weight:400;src:url(/cf-fonts/s/cuprum/5.2.8/cyrillic-ext/400/normal.woff2);unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;font-display:swap;}@font-face {font-family:'Cuprum';font-style:normal;font-weight:400;src:url(/cf-fonts/s/cuprum/5.2.8/latin/400/normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap;}@font-face {font-family:'Cuprum';font-style:normal;font-weight:400;src:url(/cf-fonts/s/cuprum/5.2.8/cyrillic/400/normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap;}@font-face {font-family:'Cuprum';font-style:normal;font-weight:400;src:url(/cf-fonts/s/cuprum/5.2.8/vietnamese/400/normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;font-display:swap;}@font-face {font-family:'Cuprum';font-style:normal;font-weight:400;src:url(/cf-fonts/s/cuprum/5.2.8/latin-ext/400/normal.woff2);unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap;}</style>
+
+
+    <link rel="apple-touch-icon" sizes="57x57" href="//codeforces.com/codeforces.org/s/26451/apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="//codeforces.com/codeforces.org/s/26451/apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="//codeforces.com/codeforces.org/s/26451/apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="//codeforces.com/codeforces.org/s/26451/apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="//codeforces.com/codeforces.org/s/26451/apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="//codeforces.com/codeforces.org/s/26451/apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="//codeforces.com/codeforces.org/s/26451/apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="//codeforces.com/codeforces.org/s/26451/apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="//codeforces.com/codeforces.org/s/26451/apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192"  href="//codeforces.com/codeforces.org/s/26451/android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="//codeforces.com/codeforces.org/s/26451/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="//codeforces.com/codeforces.org/s/26451/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="//codeforces.com/codeforces.org/s/26451/favicon-16x16.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="//codeforces.com/codeforces.org/s/26451/ms-icon-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+
+    <!--CombineResourcesFilter-->
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/prettify.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/clear.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/style.css" type="text/css" charset="utf-8" />
+        <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/mobile.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/ttypography.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/problem-statement.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/second-level-menu.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/roundbox.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/datatable.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/table-form.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/topic.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/jquery.jgrowl.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/facebox.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/jquery.wysiwyg.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/jquery.autocomplete.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/codeforces.datepick.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/colorbox.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/jquery.drafts.css" type="text/css" charset="utf-8" />
+        <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/community.css" type="text/css" charset="utf-8" />
+        <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/css/sidebar-menu.css" type="text/css" charset="utf-8" />
+
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      tex2jax: {inlineMath: [['$$$','$$$']], displayMath: [['$$$$$$','$$$$$$']]}
+    });
+    MathJax.Hub.Register.StartupHook("End", function () {
+        Codeforces.runMathJaxListeners();
+    });
+    </script>
+    <script type="text/javascript" async
+            src="https://codeforces.com/mathjax.codeforces.org/MathJax.js?config=TeX-AMS_HTML-full"
+    >
+    </script>
+    <!-- /MathJax -->
+
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/prettify/prettify.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/moment-with-locales.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/pushstream.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.easing.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.lavalamp.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.jgrowl.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.swipe.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.hotkeys.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/facebox.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.wysiwyg.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/controls/wysiwyg.colorpicker.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/controls/wysiwyg.table.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/controls/wysiwyg.image.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/controls/wysiwyg.link.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.autocomplete.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.datepick.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.ie6blocker.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.colorbox-min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.ba-bbq.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/jquery.drafts.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/clipboard.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/autosize.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/sjcl.js"></script>
+    <script type="text/javascript" src="/scripts/0a5bc203759af317e8c7ee8b0451e8b1/en/codeforces-options.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/codeforces.js?v=20160131"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/EventCatcher.js?v=20160131"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/preparedVerdictFormats-en.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/confetti.min.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/js/purify.min.js"></script>
+    <!--/CombineResourcesFilter-->
+
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/markitup/skins/markitup/style.css" type="text/css" charset="utf-8" />
+    <link rel="stylesheet" href="//codeforces.com/codeforces.org/s/26451/markitup/sets/markdown/style.css" type="text/css" charset="utf-8" />
+
+
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/markitup/jquery.markitup.js"></script>
+    <script type="text/javascript" src="//codeforces.com/codeforces.org/s/26451/markitup/sets/markdown/set.js"></script>
+
+    <!--[if IE]>
+    <style>
+        #sidebar {
+            padding-left: 1em;
+            margin: 1em 1em 1em 0;
+        }
+    </style>
+    <![endif]-->
+
+
+
+
+</head>
+<body class=" "><span style='display:none;' class='csrf-token' data-csrf='581c2c03446b93ab5e56e105f73a3549'>&nbsp;</span>
+
+<!-- .notificationTextCleaner used in Codeforces.showAnnouncements() -->
+<div class="notificationTextCleaner" style="font-size: 0"></div>
+<div class="button-up" style="display: none; opacity: 0.7; width: 50px; height:100%; position: fixed; left: 0; top: 0; cursor: pointer; text-align: center; line-height: 35px; color: #d3dbe4; font-weight: bold; font-size: 3.0rem;"><i class="icon-circle-arrow-up"></i></div>
+<div class="verdictPrototypeDiv" style="display: none;"></div>
+
+<!-- Codeforces JavaScripts. -->
+<script type="text/javascript">
+    String.prototype.hashCode = function() {
+        var hash = 0, i, chr;
+        if (this.length === 0) return hash;
+        for (i = 0; i < this.length; i++) {
+            chr   = this.charCodeAt(i);
+            hash  = ((hash << 5) - hash) + chr;
+            hash |= 0; // Convert to 32bit integer
+        }
+        return hash;
+    };
+
+    var queryMobile = Codeforces.queryString.mobile;
+    if (queryMobile === "true" || queryMobile === "false") {
+        Codeforces.putToStorage("useMobile", queryMobile === "true");
+    } else {
+        var useMobile = Codeforces.getFromStorage("useMobile");
+        if (useMobile === true || useMobile === false) {
+            if (useMobile != true) {
+                Codeforces.redirect(Codeforces.updateUrlParameter(document.location.href, "mobile", useMobile));
+            }
+        }
+    }
+</script>
+
+<script type="text/javascript">
+    if (window.parent.frames.length > 0) {
+        window.stop();
+    }
+</script>
+
+
+
+
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+    (function () {
+        jQuery.expr[':'].containsCI = function(elem, index, match) {
+            return !match || !match.length || match.length < 4 || !match[3] || (
+                    elem.textContent || elem.innerText || jQuery(elem).text() || ''
+            ).toLowerCase().indexOf(match[3].toLowerCase()) >= 0;
+        }
+    }(jQuery));
+
+    $.ajaxPrefilter(function(options, originalOptions, xhr) {
+        var csrf = Codeforces.getCsrfToken();
+
+        if (csrf) {
+            var data = originalOptions.data;
+            if (originalOptions.data !== undefined) {
+                if (Object.prototype.toString.call(originalOptions.data) === '[object String]') {
+                    data = $.deparam(originalOptions.data);
+                }
+            } else {
+                data = {};
+            }
+            options.data = $.param($.extend(data, { csrf_token: csrf }));
+        }
+    });
+
+    window.getCodeforcesServerTime = function(callback) {
+        $.post("/data/time", {}, callback, "json");
+    }
+
+    window.updateTypography = function () {
+        $("div.ttypography code").addClass("tt");
+        $("div.ttypography pre>code").addClass("prettyprint").removeClass("tt");
+        $("div.ttypography table").addClass("bordertable");
+        prettyPrint();
+    }
+
+    $.ajaxSetup({ scriptCharset: "utf-8" ,contentType: "application/x-www-form-urlencoded; charset=UTF-8", headers: {
+        'X-Csrf-Token': Codeforces.getCsrfToken()
+    }, beforeSend: function(jqXHR, settings) {
+        const url = new URL(settings.url, window.location.href);
+        const urlHref = url.href;
+        url.searchParams.set('rv', Math.random().toString(36).substr(2, 9)); // Generate a random value
+        settings.url = url.href;
+    }});
+
+    window.updateTypography();
+    Codeforces.signForms();
+    Codeforces.applyDatatableJs("Hold Ctrl+Alt and click to hide column. Also, you can drag&drop columns to reorder them.");
+
+    setTimeout(function() {
+        $(".second-level-menu-list").lavaLamp({
+            fx: "backout",
+            speed: 700
+        });
+    }, 100);
+
+
+    Codeforces.countdown();
+    $("a[rel='photobox']").colorbox();
+
+
+    function showAnnouncements(json) {
+        if (json.t === "a") {
+            setTimeout(function() {
+               Codeforces.showAnnouncements(json.d, "en");
+            }, Math.random() * 500);
+        }
+    }
+
+    function showEventCatcherUserMessage(json) {
+        if (json.t === "s") {
+            var points = json.d[5];
+            var passedTestCount = json.d[7];
+            var judgedTestCount = json.d[8];
+            var verdict = preparedVerdictFormats[json.d[12]];
+            var verdictPrototypeDiv = $(".verdictPrototypeDiv");
+            verdictPrototypeDiv.html(verdict);
+            if (judgedTestCount != null && judgedTestCount != undefined) {
+                verdictPrototypeDiv.find(".verdict-format-judged").text(judgedTestCount);
+            }
+            if (passedTestCount != null && passedTestCount != undefined) {
+                verdictPrototypeDiv.find(".verdict-format-passed").text(passedTestCount);
+            }
+            if (points != null && points != undefined) {
+                verdictPrototypeDiv.find(".verdict-format-points").text(points);
+            }
+            Codeforces.showMessage(verdictPrototypeDiv.text());
+        }
+    }
+
+    $(".clickable-title").each(function() {
+        var title = $(this).attr("data-title");
+        if (title) {
+            var tmp = document.createElement("DIV");
+            tmp.innerHTML = title;
+            $(this).attr("title", tmp.textContent || tmp.innerText || "");
+        }
+    });
+
+    $(".clickable-title").click(function() {
+        const title = $(this).attr("data-title");
+        const clazz = $(this).attr("data-clazz");
+        const props = {};
+        if (typeof (clazz) !== 'undefined') {
+            props['clazz'] = clazz;
+        }
+        if (title) {
+            Codeforces.alert(title, null, null, props);
+        } else {
+            Codeforces.alert($(this).attr("title"), null, null, props);
+        }
+    }).css("position", "relative").css("bottom", "3px");
+
+        Codeforces.showDelayedMessage();
+
+    Codeforces.reformatTimes();
+
+    //Codeforces.initializePubSub();
+    if (window.codeforcesOptions.subscribeServerUrl) {
+        window.eventCatcher = new EventCatcher(
+            window.codeforcesOptions.subscribeServerUrl,
+            [
+                Codeforces.getGlobalChannel(),
+                Codeforces.getUserChannel(),
+                Codeforces.getUserShowMessageChannel(),
+                Codeforces.getContestChannel(),
+                Codeforces.getParticipantChannel(),
+                Codeforces.getTalkChannel()
+            ]
+        );
+
+        if (Codeforces.getParticipantChannel()) {
+            window.eventCatcher.subscribe(Codeforces.getParticipantChannel(), function(json) {
+                showAnnouncements(json);
+            });
+        }
+
+        if (Codeforces.getContestChannel()) {
+            window.eventCatcher.subscribe(Codeforces.getContestChannel(), function(json) {
+                showAnnouncements(json);
+            });
+        }
+
+        if (Codeforces.getGlobalChannel()) {
+            window.eventCatcher.subscribe(Codeforces.getGlobalChannel(), function(json) {
+                showAnnouncements(json);
+            });
+        }
+
+        if (Codeforces.getUserChannel()) {
+            window.eventCatcher.subscribe(Codeforces.getUserChannel(), function(json) {
+                showAnnouncements(json);
+            });
+        }
+
+        if (Codeforces.getUserShowMessageChannel()) {
+            window.eventCatcher.subscribe(Codeforces.getUserShowMessageChannel(), function(json) {
+                showEventCatcherUserMessage(json);
+            });
+        }
+    }
+
+    Codeforces.setupContestTimes("/data/contests");
+    Codeforces.setupSpoilers();
+    Codeforces.setupTutorials("/data/problemTutorial");
+        });
+    </script>
+
+
+<style type="text/css">
+    .mobile-toolbar {
+        background-color: #eeeeef;
+        border-bottom: 1px solid #C6C7CC;
+        margin: 0 auto 10px auto;
+    }
+
+    .mobile-toolbar-internals {
+        width: 885px;
+        height: 100%;
+    }
+
+    .mobile-toolbar-menu {
+        float:left;
+    }
+
+    .mobile-toolbar-sidebar {
+        float:right;
+    }
+</style>
+<div class="mobile-toolbar">
+    <div class="mobile-toolbar-internals">
+        <img src="//codeforces.com/codeforces.org/s/26451/images/icons/icon-bars.png" class="mobile-toolbar-menu"/>
+        <img src="//codeforces.com/codeforces.org/s/26451/images/icons/icons-ellipsis-v.png" class="mobile-toolbar-sidebar"/>
+    </div>
+</div>
+<div id="body">
+        
+
+<div id="header" style="position: relative;">
+
+    <div style="float:left; max-height: 60px;">
+                <a href="/"><img height="65" style="height: 65px;" alt="Codeforces"
+                                                         title="Codeforces"
+                                                         src="//codeforces.com/codeforces.org/s/26451/images/codeforces-logo-with-telegram-555x130.png"/></a>
+    </div>
+    <div class="lang-chooser">
+            <div style="text-align: right;">
+                <a href="?locale=en"><img src="//codeforces.com/codeforces.org/s/26451/images/flags/24/gb.png" title="In English"
+                                                         alt="In English"/></a>
+                <a href="?locale=ru"><img src="//codeforces.com/codeforces.org/s/26451/images/flags/24/ru.png" title="По-русски"
+                                                         alt="По-русски"/></a>
+            </div>
+
+        <div >
+                        <a href="/enter?back=%2Fcontest%2F1900%2Fstatus">Enter</a>
+                     | 
+                        <a href="/register">Register</a>
+                    
+        </div>
+
+    </div>
+    <br style="clear: both;"/>
+</div>
+
+        
+
+    <div class="menu-box">
+    <div class="menu-list-container">
+    <ul class="menu-list main-menu-list">
+                <li class=""><a href="/">Home</a></li>
+                <li class=""><a href="/top">Top</a></li>
+                <li class=""><a href="/catalog">Catalog</a></li>
+                <li class="current"><a href="/contests">Contests</a></li>
+                <li class=""><a href="/gyms">Gym</a></li>
+                <li class=""><a href="/problemset">Problemset</a></li>
+                <li class=""><a href="/groups">Groups</a></li>
+                <li class=""><a href="/ratings">Rating</a></li>
+                <li class=""><a href="/edu/courses"><span class="edu-menu-item">Edu</span></a></li>
+                <li class=""><a href="/apiHelp">API</a></li>
+                <li class=""><a href="/calendar">Calendar</a></li>
+                <li class=""><a href="/help">Help</a></li>
+    </ul>
+        <form method="post" action="/search"><input type='hidden' name='csrf_token' value='581c2c03446b93ab5e56e105f73a3549'/>
+            <input class="search" name="query" data-isPlaceholder="true" value=""/>
+        </form>
+    <br style="clear: both;"/>
+</div>
+
+    </div>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("input.search").focus(function () {
+                if ($(this).attr("data-isPlaceholder") === "true") {
+                    $(this).val("");
+                    $(this).removeAttr("data-isPlaceholder");
+                }
+            });
+        });
+    </script>
+        
+<style data-nocturne="true" type="text/css">
+._BlitzInfoFrame_info {
+  margin: 1em;
+  text-align: center;
+  position: relative;
+}
+._BlitzInfoFrame_button {
+  font-size: 1.1rem;
+  position: absolute;
+  top: 8px;
+  right: 1rem;
+}
+</style>
+
+
+
+<script data-nocturne="true"> $(function () {
+
+}); </script>
+
+
+
+        <div style="position: relative;margin-top: 1em;">
+                <script type="text/javascript">
+                    $(function(){
+                        function openSidebar() {
+                            $("#swipe-sidebar").animate({right: 0}, 200, function() {
+                                $("html").addClass("swipe-sidebar-opened");
+                            });
+                        }
+
+                        function closeSidebar() {
+                            $("#swipe-sidebar").animate({right: "-600px"}, 200, function() {
+                                $(this).scrollTop(0);
+                                $("html").removeClass("swipe-sidebar-opened");
+                            });
+                        }
+
+                        function openMenuBox() {
+                            $(".menu-box").animate({left: "-40px"}, 200, function() {
+                                $("html").addClass("menu-box-opened");
+                            });
+                        }
+
+                        function closeMenuBox() {
+                            $(".menu-box").animate({left: "-450px"}, 200, function() {
+                                $("html").removeClass("menu-box-opened");
+                            });
+                        }
+
+                        $("html").swipe({
+                            left: function () {
+                                if ($("html").hasClass("menu-box-opened"))
+                                    closeMenuBox();
+                                else
+                                    openSidebar();
+                            },
+                            right: function () {
+                                if ($("html").hasClass("swipe-sidebar-opened"))
+                                    closeSidebar();
+                                else
+                                    openMenuBox();
+                            }
+                        });
+
+                        $("#pageContent").swipe({
+                            touch: function () {
+                                if ($("html").hasClass("menu-box-opened"))
+                                    closeMenuBox();
+                                if ($("html").hasClass("swipe-sidebar-opened"))
+                                    closeSidebar();
+                            }
+                        });
+
+                        $(".mobile-toolbar-menu").click(function() {
+                            if ($("html").hasClass("menu-box-opened"))
+                                closeMenuBox();
+                            else
+                                openMenuBox();
+                        });
+
+                        $(".mobile-toolbar-sidebar").click(function() {
+                            if ($("html").hasClass("swipe-sidebar-opened"))
+                                closeSidebar();
+                            else
+                                openSidebar();
+                        });
+
+                        //openSidebar();
+                        //openMenuBox();
+                    });
+                </script>
+
+                <div id="pageContent">
+                        <div class="second-level-menu">
+<ul class="second-level-menu-list">
+        <li><a
+                                        href="/contest/1900">Problems</a></li>
+        <li><a
+                                        href="/contest/1900/submit">Submit Code</a></li>
+        <li><a
+                                        href="/contest/1900/my">My Submissions</a></li>
+        <li class="current selectedLava"><a
+                                        href="/contest/1900/status">Status</a></li>
+        <li><a
+                                        href="/contest/1900/hacks">Hacks</a></li>
+        <li><a
+                                        href="/contest/1900/room/1">Room</a></li>
+        <li><a
+                                        href="/contest/1900/standings">Standings</a></li>
+        <li><a
+                                        href="/contest/1900/customtest">Custom Invocation</a></li>
+</ul>
+</div>
+
+    <script type="application/javascript">
+        $(function() {
+            $(".closeUserList").click(function() {
+                document.location = Codeforces.updateUrlParameter(document.location.href, "list", "");
+                return false;
+            });
+        })
+    </script>
+
+
+
+
+<style type="text/css">
+    .diagnosticsHint {
+        cursor: pointer;
+    }
+    .status-party-cell {
+        text-align:left;
+        padding-left:1em;
+    }
+</style>
+
+<div class="datatable"
+     
+     style="background-color: #E1E1E1; padding-bottom: 3px;">
+            <div class="lt">&nbsp;</div>
+            <div class="rt">&nbsp;</div>
+            <div class="lb">&nbsp;</div>
+            <div class="rb">&nbsp;</div>
+
+            <div style="padding: 4px 0 0 6px;font-size:1.4rem;position:relative;">
+                Contest status
+                        <i style="cursor: pointer; font-size: 1.5rem; position: relative; top: 2px;" class="icon-list userListMarker"></i>
+
+                <div style="position:absolute;right:0.25em;top:0.35em;">
+                    <span style="padding:0;position:relative;bottom:2px;" class="rowCount"></span>
+
+                    <img class="closed" src="//codeforces.com/codeforces.org/s/26451/images/icons/magnifier-medium.png"/>
+
+                    <span class="filter" style="display:none;">
+                        <img class="opened" src="//codeforces.com/codeforces.org/s/26451/images/icons/control-270.png"/>
+                        <input style="padding:0 0 0 20px;position:relative;bottom:2px;border:1px solid #aaa;height:17px;font-size:1.3rem;"/>
+                    </span>
+                </div>
+            </div>
+            <div style="background-color: white;margin:0.3em 3px 0 3px;position:relative;">
+            <div class="ilt">&nbsp;</div>
+            <div class="irt">&nbsp;</div>
+            <table class="status-frame-datatable">
+<tr class="first-row">
+    <th style="width:6em;">#</th>
+    <th>When</th>
+    <th style="text-align:center;">Who</th>
+    <th>Problem</th>
+    <th>Lang</th>
+    <th>Verdict</th>
+        <th style="width: 1em;">Time</th>
+        <th style="width: 1em;">Memory</th>
+</tr>
+
+
+<tr data-submission-id="400047007" data-a="5429245288172748801" partyMemberIds=";6376199;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400047007" submissionId="400047007">400047007</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 18:44</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251241271">
+<a href="/profile/Anshurajsidar" title="Unrated, Anshurajsidar" class="rated-user user-black">Anshurajsidar</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        GNU C11
+    </td>
+    <td partyMemberIds=";6376199;" class="status-cell status-small status-verdict-cell" submissionId="400047007" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400047007" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";6376199;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                15&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                100&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400043316" data-a="5429074863870443521" partyMemberIds=";6376199;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400043316" submissionId="400043316">400043316</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 18:35</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251241271">
+<a href="/profile/Anshurajsidar" title="Unrated, Anshurajsidar" class="rated-user user-black">Anshurajsidar</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        GNU C11
+    </td>
+    <td partyMemberIds=";6376199;" class="status-cell status-small status-verdict-cell" submissionId="400043316" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400043316" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";6376199;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400041183" data-a="5428972901346836483" partyMemberIds=";6524984;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400041183" submissionId="400041183">400041183</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 18:30</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251241155">
+<a href="/profile/shreya01g" title="Unrated, shreya01g" class="rated-user user-black">shreya01g</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6524984;" class="status-cell status-small status-verdict-cell" submissionId="400041183" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400041183" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";6524984;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">3</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                703&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                1800&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400038026" data-a="5428803228663808011" partyMemberIds=";5414758;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400038026" submissionId="400038026">400038026</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 18:23</span>
+    </td>
+    <td class="status-party-cell" data-participantId="226051578">
+<a href="/profile/abhijeetsingh9825" title="Unrated, abhijeetsingh9825" class="rated-user user-black">abhijeetsingh9825</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++17 (GCC 7-32)
+    </td>
+    <td partyMemberIds=";5414758;" class="status-cell status-small status-verdict-cell" submissionId="400038026" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400038026" submissionVerdict="OK" contestType="CF" partyMemberIds=";5414758;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                46&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400036840" data-a="5428748424881111043" partyMemberIds=";6524984;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400036840" submissionId="400036840">400036840</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 18:20</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251241155">
+<a href="/profile/shreya01g" title="Unrated, shreya01g" class="rated-user user-black">shreya01g</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6524984;" class="status-cell status-small status-verdict-cell" submissionId="400036840" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400036840" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";6524984;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">3</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                671&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                1300&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400035084" data-a="5428665695221055499" partyMemberIds=";5389736;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400035084" submissionId="400035084">400035084</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 18:16</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251230949">
+<a href="/profile/Shivraj_1711" title="Newbie Shivraj_1711" class="rated-user user-gray">Shivraj_1711</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++17 (GCC 7-32)
+    </td>
+    <td partyMemberIds=";5389736;" class="status-cell status-small status-verdict-cell" submissionId="400035084" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400035084" submissionVerdict="OK" contestType="CF" partyMemberIds=";5389736;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                31&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400030940" data-a="5428470815374966785" partyMemberIds=";6524984;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400030940" submissionId="400030940">400030940</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 18:09</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251241155">
+<a href="/profile/shreya01g" title="Unrated, shreya01g" class="rated-user user-black">shreya01g</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6524984;" class="status-cell status-small status-verdict-cell" submissionId="400030940" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400030940" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";6524984;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                187&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400030450" data-a="5428442756353622016" partyMemberIds=";5389736;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400030450" submissionId="400030450">400030450</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 18:08</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251230949">
+<a href="/profile/Shivraj_1711" title="Newbie Shivraj_1711" class="rated-user user-gray">Shivraj_1711</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++17 (GCC 7-32)
+    </td>
+    <td partyMemberIds=";5389736;" class="status-cell status-small status-verdict-cell" submissionId="400030450" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400030450" submissionVerdict="COMPILATION_ERROR" contestType="CF" partyMemberIds=";5389736;">Compilation error</span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400025656" data-a="5428234076777611265" partyMemberIds=";6524984;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400025656" submissionId="400025656">400025656</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 18:00</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251241155">
+<a href="/profile/shreya01g" title="Unrated, shreya01g" class="rated-user user-black">shreya01g</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6524984;" class="status-cell status-small status-verdict-cell" submissionId="400025656" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400025656" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";6524984;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                109&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                800&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400024730" data-a="5428188936671330304" partyMemberIds=";6524984;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400024730" submissionId="400024730">400024730</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 17:58</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251241155">
+<a href="/profile/shreya01g" title="Unrated, shreya01g" class="rated-user user-black">shreya01g</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        GNU C11
+    </td>
+    <td partyMemberIds=";6524984;" class="status-cell status-small status-verdict-cell" submissionId="400024730" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400024730" submissionVerdict="COMPILATION_ERROR" contestType="CF" partyMemberIds=";6524984;">Compilation error</span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400020278" data-a="5428070086336315453" partyMemberIds=";5300339;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400020278" submissionId="400020278">400020278</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 17:51</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251231594">
+<a href="/profile/Dannning" title="Specialist Dannning" class="rated-user user-cyan">Dannning</a>    </td>
+    <td class="status-small" data-problemId="2348161">
+            <a href="/contest/1900/problem/D">
+                D - Small GCD
+            </a>
+    </td>
+    <td>
+        C++23 (GCC 14-64, msys2)
+    </td>
+    <td partyMemberIds=";5300339;" class="status-cell status-small status-verdict-cell" submissionId="400020278" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400020278" submissionVerdict="OK" contestType="CF" partyMemberIds=";5300339;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                578&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                18700&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400008158" data-a="5427529620536688701" partyMemberIds=";3860183;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400008158" submissionId="400008158">400008158</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 17:16</span>
+    </td>
+    <td class="status-party-cell" data-participantId="247136251">
+<a href="/profile/reddynikhil1910" title="Newbie reddynikhil1910" class="rated-user user-gray">reddynikhil1910</a>    </td>
+    <td class="status-small" data-problemId="2348161">
+            <a href="/contest/1900/problem/D">
+                D - Small GCD
+            </a>
+    </td>
+    <td>
+        C++20 (GCC 13-64)
+    </td>
+    <td partyMemberIds=";3860183;" class="status-cell status-small status-verdict-cell" submissionId="400008158" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400008158" submissionVerdict="OK" contestType="CF" partyMemberIds=";3860183;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                312&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400007864" data-a="5427511573084110859" partyMemberIds=";3860183;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400007864" submissionId="400007864">400007864</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 17:13</span>
+    </td>
+    <td class="status-party-cell" data-participantId="247136251">
+<a href="/profile/reddynikhil1910" title="Newbie reddynikhil1910" class="rated-user user-gray">reddynikhil1910</a>    </td>
+    <td class="status-small" data-problemId="2348161">
+            <a href="/contest/1900/problem/D">
+                D - Small GCD
+            </a>
+    </td>
+    <td>
+        C++20 (GCC 13-64)
+    </td>
+    <td partyMemberIds=";3860183;" class="status-cell status-small status-verdict-cell" submissionId="400007864" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400007864" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";3860183;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">11</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                281&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400003288" data-a="5427208490126934027" partyMemberIds=";4878612;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400003288" submissionId="400003288">400003288</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 16:28</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251231031">
+<a href="/profile/Vex-15" title="Newbie Vex-15" class="rated-user user-gray">Vex-15</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";4878612;" class="status-cell status-small status-verdict-cell" submissionId="400003288" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400003288" submissionVerdict="OK" contestType="CF" partyMemberIds=";4878612;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                265&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                1400&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400001643" data-a="5427098075107688459" partyMemberIds=";5062318;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400001643" submissionId="400001643">400001643</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 16:12</span>
+    </td>
+    <td class="status-party-cell" data-participantId="243925197">
+<a href="/profile/mdragib.mth2005" title="Newbie mdragib.mth2005" class="rated-user user-gray">mdragib.mth2005</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++23 (GCC 14-64, msys2)
+    </td>
+    <td partyMemberIds=";5062318;" class="status-cell status-small status-verdict-cell" submissionId="400001643" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400001643" submissionVerdict="OK" contestType="CF" partyMemberIds=";5062318;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                31&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400001567" data-a="5427092788002947085" partyMemberIds=";3452281;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400001567" submissionId="400001567">400001567</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 16:11</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251214411">
+<a href="/profile/siam-35862" title="Pupil siam-35862" class="rated-user user-green">siam-35862</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        C++23 (GCC 14-64, msys2)
+    </td>
+    <td partyMemberIds=";3452281;" class="status-cell status-small status-verdict-cell" submissionId="400001567" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400001567" submissionVerdict="OK" contestType="CF" partyMemberIds=";3452281;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                93&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400001552" data-a="5427092362801184769" partyMemberIds=";5062318;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400001552" submissionId="400001552">400001552</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 16:11</span>
+    </td>
+    <td class="status-party-cell" data-participantId="243925197">
+<a href="/profile/mdragib.mth2005" title="Newbie mdragib.mth2005" class="rated-user user-gray">mdragib.mth2005</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++23 (GCC 14-64, msys2)
+    </td>
+    <td partyMemberIds=";5062318;" class="status-cell status-small status-verdict-cell" submissionId="400001552" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400001552" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";5062318;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400001442" data-a="5427085310464884737" partyMemberIds=";5062318;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400001442" submissionId="400001442">400001442</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 16:10</span>
+    </td>
+    <td class="status-party-cell" data-participantId="243925197">
+<a href="/profile/mdragib.mth2005" title="Newbie mdragib.mth2005" class="rated-user user-gray">mdragib.mth2005</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++23 (GCC 14-64, msys2)
+    </td>
+    <td partyMemberIds=";5062318;" class="status-cell status-small status-verdict-cell" submissionId="400001442" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400001442" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";5062318;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                31&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400001422" data-a="5427083996204892163" partyMemberIds=";3452281;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400001422" submissionId="400001422">400001422</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 16:09</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251214411">
+<a href="/profile/siam-35862" title="Pupil siam-35862" class="rated-user user-green">siam-35862</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        C++23 (GCC 14-64, msys2)
+    </td>
+    <td partyMemberIds=";3452281;" class="status-cell status-small status-verdict-cell" submissionId="400001422" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400001422" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";3452281;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">3</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                31&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="400000513" data-a="5427019958242508811" partyMemberIds=";5896950;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/400000513" submissionId="400000513">400000513</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 16:01</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251230562">
+<a href="/profile/neuvillette1218" title="Newbie neuvillette1218" class="rated-user user-gray">neuvillette1218</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++23 (GCC 14-64, msys2)
+    </td>
+    <td partyMemberIds=";5896950;" class="status-cell status-small status-verdict-cell" submissionId="400000513" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="400000513" submissionVerdict="OK" contestType="CF" partyMemberIds=";5896950;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                31&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399997123" data-a="5426802289299947521" partyMemberIds=";6523835;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399997123" submissionId="399997123">399997123</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 15:28</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251229658">
+<a href="/profile/SAIRAM1609" title="Unrated, SAIRAM1609" class="rated-user user-black">SAIRAM1609</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523835;" class="status-cell status-small status-verdict-cell" submissionId="399997123" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399997123" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";6523835;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                171&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                500&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399995494" data-a="5426709724164784139" partyMemberIds=";5266457;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399995494" submissionId="399995494">399995494</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 15:10</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251188303">
+<a href="/profile/Soham1547" title="Newbie Soham1547" class="rated-user user-gray">Soham1547</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++17 (GCC 7-32)
+    </td>
+    <td partyMemberIds=";5266457;" class="status-cell status-small status-verdict-cell" submissionId="399995494" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399995494" submissionVerdict="OK" contestType="CF" partyMemberIds=";5266457;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                31&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399992378" data-a="5426510519286628353" partyMemberIds=";5953453;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399992378" submissionId="399992378">399992378</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 14:36</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251196055">
+<a href="/profile/monk66" title="Newbie monk66" class="rated-user user-gray">monk66</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++20 (GCC 13-64)
+    </td>
+    <td partyMemberIds=";5953453;" class="status-cell status-small status-verdict-cell" submissionId="399992378" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399992378" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";5953453;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                31&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399989385" data-a="5426308097477967883" partyMemberIds=";5576883;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399989385" submissionId="399989385">399989385</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 14:00</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251221368">
+<a href="/profile/Anu_20" title="Unrated, Anu_20" class="rated-user user-black">Anu_20</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";5576883;" class="status-cell status-small status-verdict-cell" submissionId="399989385" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399989385" submissionVerdict="OK" contestType="CF" partyMemberIds=";5576883;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                234&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                900&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399988851" data-a="5426273192278753291" partyMemberIds=";4531112;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399988851" submissionId="399988851">399988851</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 13:53</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251222861">
+<a href="/profile/dresucas" title="Unrated, dresucas" class="rated-user user-black">dresucas</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++20 (GCC 13-64)
+    </td>
+    <td partyMemberIds=";4531112;" class="status-cell status-small status-verdict-cell" submissionId="399988851" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399988851" submissionVerdict="OK" contestType="CF" partyMemberIds=";4531112;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                46&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399988775" data-a="5426269769189818379" partyMemberIds=";6432933;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399988775" submissionId="399988775">399988775</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 13:52</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251195563">
+<a href="/profile/pandyakaran2606" title="Unrated, pandyakaran2606" class="rated-user user-black">pandyakaran2606</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++17 (GCC 7-32)
+    </td>
+    <td partyMemberIds=";6432933;" class="status-cell status-small status-verdict-cell" submissionId="399988775" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399988775" submissionVerdict="OK" contestType="CF" partyMemberIds=";6432933;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                31&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399986817" data-a="5426165461614067723" partyMemberIds=";5776235;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399986817" submissionId="399986817">399986817</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 13:25</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251222350">
+<a href="/profile/Prathamesh_S" title="Unrated, Prathamesh_S" class="rated-user user-black">Prathamesh_S</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";5776235;" class="status-cell status-small status-verdict-cell" submissionId="399986817" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399986817" submissionVerdict="OK" contestType="CF" partyMemberIds=";5776235;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                218&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                1800&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399985997" data-a="5426110700781043723" partyMemberIds=";6396700;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399985997" submissionId="399985997">399985997</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 13:14</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251220953">
+<a href="/profile/aditya0514" title="Unrated, aditya0514" class="rated-user user-black">aditya0514</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++23 (GCC 14-64, msys2)
+    </td>
+    <td partyMemberIds=";6396700;" class="status-cell status-small status-verdict-cell" submissionId="399985997" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399985997" submissionVerdict="OK" contestType="CF" partyMemberIds=";6396700;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                46&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399983651" data-a="5425936844799868939" partyMemberIds=";6510678;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399983651" submissionId="399983651">399983651</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 12:42</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251220377">
+<a href="/profile/Shiling_He" title="Unrated, Shiling_He" class="rated-user user-black">Shiling_He</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++17 (GCC 7-32)
+    </td>
+    <td partyMemberIds=";6510678;" class="status-cell status-small status-verdict-cell" submissionId="399983651" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399983651" submissionVerdict="OK" contestType="CF" partyMemberIds=";6510678;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                31&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399982058" data-a="5425822121928425502" partyMemberIds=";3751793;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399982058" submissionId="399982058">399982058</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 12:25</span>
+    </td>
+    <td class="status-party-cell" data-participantId="181204822">
+<a href="/profile/ValaHardikV08" title="Specialist ValaHardikV08" class="rated-user user-cyan">ValaHardikV08</a>    </td>
+    <td class="status-small" data-problemId="2348160">
+            <a href="/contest/1900/problem/C">
+                C - Anji's Binary Tree
+            </a>
+    </td>
+    <td>
+        C++20 (GCC 13-64)
+    </td>
+    <td partyMemberIds=";3751793;" class="status-cell status-small status-verdict-cell" submissionId="399982058" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399982058" submissionVerdict="OK" contestType="CF" partyMemberIds=";3751793;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                156&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                6800&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399981434" data-a="5425780310421798917" partyMemberIds=";3751793;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399981434" submissionId="399981434">399981434</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 12:19</span>
+    </td>
+    <td class="status-party-cell" data-participantId="181204822">
+<a href="/profile/ValaHardikV08" title="Specialist ValaHardikV08" class="rated-user user-cyan">ValaHardikV08</a>    </td>
+    <td class="status-small" data-problemId="2348160">
+            <a href="/contest/1900/problem/C">
+                C - Anji's Binary Tree
+            </a>
+    </td>
+    <td>
+        C++20 (GCC 13-64)
+    </td>
+    <td partyMemberIds=";3751793;" class="status-cell status-small status-verdict-cell" submissionId="399981434" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399981434" submissionVerdict="TIME_LIMIT_EXCEEDED" contestType="CF" partyMemberIds=";3751793;"><span class='verdict-rejected'>Time limit exceeded on test <span class="verdict-format-judged">5</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                2500&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                22300&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399979251" data-a="5425587311771385867" partyMemberIds=";5616683;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399979251" submissionId="399979251">399979251</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 11:56</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251128303">
+<a href="/profile/rudranshBhalla" title="Newbie rudranshBhalla" class="rated-user user-gray">rudranshBhalla</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++23 (GCC 14-64, msys2)
+    </td>
+    <td partyMemberIds=";5616683;" class="status-cell status-small status-verdict-cell" submissionId="399979251" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399979251" submissionVerdict="OK" contestType="CF" partyMemberIds=";5616683;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                46&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399978952" data-a="5425564084588249099" partyMemberIds=";6194180;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399978952" submissionId="399978952">399978952</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 11:53</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251089008">
+<a href="/profile/KAI__1" title="Newbie KAI__1" class="rated-user user-gray">KAI__1</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++23 (GCC 14-64, msys2)
+    </td>
+    <td partyMemberIds=";6194180;" class="status-cell status-small status-verdict-cell" submissionId="399978952" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399978952" submissionVerdict="OK" contestType="CF" partyMemberIds=";6194180;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                46&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399972015" data-a="5425130060963119115" partyMemberIds=";6232277;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399972015" submissionId="399972015">399972015</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:32</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251166042">
+<a href="/profile/VedantK_21" title="Unrated, VedantK_21" class="rated-user user-black">VedantK_21</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        C++23 (GCC 14-64, msys2)
+    </td>
+    <td partyMemberIds=";6232277;" class="status-cell status-small status-verdict-cell" submissionId="399972015" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399972015" submissionVerdict="OK" contestType="CF" partyMemberIds=";6232277;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                46&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971704" data-a="5425104381353656333" partyMemberIds=";6523191;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971704" submissionId="399971704">399971704</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:29</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212323">
+<a href="/profile/ishanyadav2707" title="Unrated, ishanyadav2707" class="rated-user user-black">ishanyadav2707</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523191;" class="status-cell status-small status-verdict-cell" submissionId="399971704" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971704" submissionVerdict="OK" contestType="CF" partyMemberIds=";6523191;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                734&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                1400&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971665" data-a="5425101400646352909" partyMemberIds=";5977156;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971665" submissionId="399971665">399971665</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:28</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251215372">
+<a href="/profile/Anujjj_codes" title="Unrated, Anujjj_codes" class="rated-user user-black">Anujjj_codes</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 8
+    </td>
+    <td partyMemberIds=";5977156;" class="status-cell status-small status-verdict-cell" submissionId="399971665" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971665" submissionVerdict="OK" contestType="CF" partyMemberIds=";5977156;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                125&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971548" data-a="5425095731289522189" partyMemberIds=";6523199;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971548" submissionId="399971548">399971548</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:27</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212341">
+<a href="/profile/MDevanshu-07" title="Unrated, MDevanshu-07" class="rated-user user-black">MDevanshu-07</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523199;" class="status-cell status-small status-verdict-cell" submissionId="399971548" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971548" submissionVerdict="OK" contestType="CF" partyMemberIds=";6523199;"><span class='verdict-accepted'>Accepted</span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                750&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                1200&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971547" data-a="5425094932425605121" partyMemberIds=";6523191;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971547" submissionId="399971547">399971547</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:27</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212323">
+<a href="/profile/ishanyadav2707" title="Unrated, ishanyadav2707" class="rated-user user-black">ishanyadav2707</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523191;" class="status-cell status-small status-verdict-cell" submissionId="399971547" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971547" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";6523191;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                187&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                400&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971338" data-a="5425082180667703297" partyMemberIds=";6523199;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971338" submissionId="399971338">399971338</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:24</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212341">
+<a href="/profile/MDevanshu-07" title="Unrated, MDevanshu-07" class="rated-user user-black">MDevanshu-07</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523199;" class="status-cell status-small status-verdict-cell" submissionId="399971338" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971338" submissionVerdict="RUNTIME_ERROR" contestType="CF" partyMemberIds=";6523199;"><span class='verdict-rejected'>Runtime error on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                140&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                600&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971314" data-a="5425080406846210049" partyMemberIds=";6523191;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971314" submissionId="399971314">399971314</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:24</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212323">
+<a href="/profile/ishanyadav2707" title="Unrated, ishanyadav2707" class="rated-user user-black">ishanyadav2707</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523191;" class="status-cell status-small status-verdict-cell" submissionId="399971314" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971314" submissionVerdict="WRONG_ANSWER" contestType="CF" partyMemberIds=";6523191;"><span class='verdict-rejected'>Wrong answer on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                250&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                700&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971253" data-a="5425076068929241088" partyMemberIds=";6523199;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971253" submissionId="399971253">399971253</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:23</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212341">
+<a href="/profile/MDevanshu-07" title="Unrated, MDevanshu-07" class="rated-user user-black">MDevanshu-07</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523199;" class="status-cell status-small status-verdict-cell" submissionId="399971253" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971253" submissionVerdict="COMPILATION_ERROR" contestType="CF" partyMemberIds=";6523199;">Compilation error</span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971191" data-a="5425073556373372929" partyMemberIds=";6523191;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971191" submissionId="399971191">399971191</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:23</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212323">
+<a href="/profile/ishanyadav2707" title="Unrated, ishanyadav2707" class="rated-user user-black">ishanyadav2707</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523191;" class="status-cell status-small status-verdict-cell" submissionId="399971191" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971191" submissionVerdict="RUNTIME_ERROR" contestType="CF" partyMemberIds=";6523191;"><span class='verdict-rejected'>Runtime error on test <span class="verdict-format-judged">1</span></span></span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                203&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                1000&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971186" data-a="5425072753214488576" partyMemberIds=";6523199;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971186" submissionId="399971186">399971186</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:22</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212341">
+<a href="/profile/MDevanshu-07" title="Unrated, MDevanshu-07" class="rated-user user-black">MDevanshu-07</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523199;" class="status-cell status-small status-verdict-cell" submissionId="399971186" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971186" submissionVerdict="COMPILATION_ERROR" contestType="CF" partyMemberIds=";6523199;">Compilation error</span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971137" data-a="5425070691630186496" partyMemberIds=";6523191;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971137" submissionId="399971137">399971137</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:22</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212323">
+<a href="/profile/ishanyadav2707" title="Unrated, ishanyadav2707" class="rated-user user-black">ishanyadav2707</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523191;" class="status-cell status-small status-verdict-cell" submissionId="399971137" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971137" submissionVerdict="COMPILATION_ERROR" contestType="CF" partyMemberIds=";6523191;">Compilation error</span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971085" data-a="5425068110354841600" partyMemberIds=";6523199;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971085" submissionId="399971085">399971085</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:21</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212341">
+<a href="/profile/MDevanshu-07" title="Unrated, MDevanshu-07" class="rated-user user-black">MDevanshu-07</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523199;" class="status-cell status-small status-verdict-cell" submissionId="399971085" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971085" submissionVerdict="COMPILATION_ERROR" contestType="CF" partyMemberIds=";6523199;">Compilation error</span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971073" data-a="5425067663678242816" partyMemberIds=";6523191;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971073" submissionId="399971073">399971073</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:21</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212323">
+<a href="/profile/ishanyadav2707" title="Unrated, ishanyadav2707" class="rated-user user-black">ishanyadav2707</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523191;" class="status-cell status-small status-verdict-cell" submissionId="399971073" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971073" submissionVerdict="COMPILATION_ERROR" contestType="CF" partyMemberIds=";6523191;">Compilation error</span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971031" data-a="5425064631431331840" partyMemberIds=";6523199;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971031" submissionId="399971031">399971031</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:20</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212341">
+<a href="/profile/MDevanshu-07" title="Unrated, MDevanshu-07" class="rated-user user-black">MDevanshu-07</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523199;" class="status-cell status-small status-verdict-cell" submissionId="399971031" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971031" submissionVerdict="COMPILATION_ERROR" contestType="CF" partyMemberIds=";6523199;">Compilation error</span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399971018" data-a="5425063918466760704" partyMemberIds=";6523191;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399971018" submissionId="399971018">399971018</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:20</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212323">
+<a href="/profile/ishanyadav2707" title="Unrated, ishanyadav2707" class="rated-user user-black">ishanyadav2707</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523191;" class="status-cell status-small status-verdict-cell" submissionId="399971018" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399971018" submissionVerdict="COMPILATION_ERROR" contestType="CF" partyMemberIds=";6523191;">Compilation error</span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr data-submission-id="399970932" data-a="5425058541167706112" partyMemberIds=";6523191;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399970932" submissionId="399970932">399970932</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:19</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251212323">
+<a href="/profile/ishanyadav2707" title="Unrated, ishanyadav2707" class="rated-user user-black">ishanyadav2707</a>    </td>
+    <td class="status-small" data-problemId="2348158">
+            <a href="/contest/1900/problem/A">
+                A - Cover in Water
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523191;" class="status-cell status-small status-verdict-cell" submissionId="399970932" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399970932" submissionVerdict="COMPILATION_ERROR" contestType="CF" partyMemberIds=";6523191;">Compilation error</span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+
+
+<tr class="last-row" data-submission-id="399970933" data-a="5425057896922611712" partyMemberIds=";6523364;">
+    <td class="id-cell">
+                <a class="view-source" title="Source" href="/contest/1900/submission/399970933" submissionId="399970933">399970933</a>
+    </td>
+    <td class="status-small">
+            <span class="format-time" data-locale="en">Nov/27/2026 10:19</span>
+    </td>
+    <td class="status-party-cell" data-participantId="251215048">
+<a href="/profile/mstuti.official" title="Unrated, mstuti.official" class="rated-user user-black">mstuti.official</a>    </td>
+    <td class="status-small" data-problemId="2348159">
+            <a href="/contest/1900/problem/B">
+                B - Laura and Operations
+            </a>
+    </td>
+    <td>
+        Java 21
+    </td>
+    <td partyMemberIds=";6523364;" class="status-cell status-small status-verdict-cell" submissionId="399970933" waiting="false">
+                <span class="submissionVerdictWrapper" submissionId="399970933" submissionVerdict="COMPILATION_ERROR" contestType="CF" partyMemberIds=";6523364;">Compilation error</span><!--
+                -->
+            <i title="Diagnostics Hint" style="display: none" class="icon-warning-sign diagnosticsHint diagnostics-icon"></i>
+    </td>
+        <td class="time-consumed-cell">
+                0&nbsp;ms
+        </td>
+        <td class="memory-consumed-cell">
+                0&nbsp;KB
+        </td>
+</tr>
+            </table>
+            </div>
+        </div>
+    <script type="text/javascript">
+        $(document).ready(function () {
+                // Create new ':containsIgnoreCase' selector for search
+                jQuery.expr[':'].containsIgnoreCase = function(a, i, m) {
+                    return jQuery(a).text().toUpperCase()
+                            .indexOf(m[3].toUpperCase()) >= 0;
+                };
+
+                if (window.updateDatatableFilter == undefined) {
+                    window.updateDatatableFilter = function(i) {
+                        var parent = $(i).parent().parent().parent().parent();
+                        $("tr.no-items", parent).remove();
+                        $("tr", parent).hide().removeClass('visible');
+                        var text = $(i).val();
+                        if (text) {
+                            $("tr" + ":containsIgnoreCase('" + text + "')", parent).show().addClass('visible');
+                        } else {
+                            parent.find(".rowCount").text("");
+                            $("tr", parent).show().addClass('visible');
+                        }
+
+                        var found = false;
+                        var visibleRowCount = 0;
+                        $("tr", parent).each(function () {
+                            if (!found) {
+                                if ($(this).find("th").size() > 0) {
+                                    $(this).show().addClass('visible');
+                                    found = true;
+                                }
+                            }
+                            if ($(this).hasClass('visible')) {
+                                visibleRowCount++;
+                            }
+                        });
+                        if (text) {
+                            parent.find(".rowCount").text("Matches: " + (visibleRowCount - (found ? 1 : 0)));
+                        }
+                        if (visibleRowCount == (found ? 1 : 0)) {
+                            $("<tr class='no-items visible'><td style=\"text-align:left;\"colspan=\"32\">No items<\/td><\/tr>").appendTo($(parent).find('table'));
+                        }
+                        $(parent).find("tr td").removeClass("dark");
+                        $(parent).find("tr.visible:odd td").addClass("dark");
+                    }
+
+                    $(".datatable .closed").click(function () {
+                        var parent = $(this).parent();
+                        $(this).hide();
+                        $(".filter", parent).fadeIn(function () {
+                            $("input", parent).val("").focus().css("border", "1px solid #aaa");
+                        });
+                    });
+
+                    $(".datatable .opened").click(function () {
+                        var parent = $(this).parent().parent();
+                        $(".filter", parent).fadeOut(function () {
+                            $(".closed", parent).show();
+                            $("input", parent).val("").each(function () {
+                                window.updateDatatableFilter(this);
+                            });
+                        });
+                    });
+
+                    $(".datatable .filter input").keyup(function(e) {
+                        window.updateDatatableFilter(this);
+                        e.preventDefault();
+                        e.stopPropagation();
+                    });
+
+                    $(".datatable table").each(function () {
+                        var found = false;
+                        $("tr", this).each(function () {
+                            if (!found && $(this).find("th").size() == 0) {
+                                found = true;
+                            }
+                        });
+                        if (!found) {
+                            $("<tr class='no-items visible'><td style=\"text-align:left;\"colspan=\"32\">No items<\/td><\/tr>").appendTo(this);
+                        }
+                    });
+
+                    // Applies styles to datatables.
+                    $(".datatable").each(function () {
+                        $(this).find("tr:first th").addClass("top");
+                        $(this).find("tr:last td").addClass("bottom");
+                        $(this).find("tr:odd td").addClass("dark");
+                        $(this).find("tr td:first-child, tr th:first-child").addClass("left");
+                        $(this).find("tr td:last-child, tr th:last-child").addClass("right");
+                    });
+
+                    $(".datatable table.tablesorter").each(function () {
+                        $(this).bind("sortEnd", function () {
+                            $(".datatable").each(function () {
+                                $(this).find("th, td")
+                                    .removeClass("top").removeClass("bottom")
+                                    .removeClass("left").removeClass("right")
+                                    .removeClass("dark");
+                                $(this).find("tr:first th").addClass("top");
+                                $(this).find("tr:last td").addClass("bottom");
+                                $(this).find("tr:odd td").addClass("dark");
+                                $(this).find("tr td:first-child, tr th:first-child").addClass("left");
+                                $(this).find("tr td:last-child, tr th:last-child").addClass("right");
+                            });
+                        });
+                    });
+                }
+        });
+    </script>
+
+    <div class="information-box" style="display: none;">
+        <h5>Judgement protocol</h5>
+        <hr/>
+        <div class="protocol monospaced" style="font-size:1.0rem;margin:1em 0;width:50em;max-height:30em;overflow:auto;"><pre>&nbsp;</pre></div>
+    </div>
+
+<div class="test-for-popup-proto" style="display:none;">
+    <div class="test-header">
+        Test: #<span class="test">&nbsp;</span>,
+        time: <span class="time">&nbsp;</span> ms.,
+        memory: <span class="memory">&nbsp;</span> KB,
+        exit code: <span class="exitCode">&nbsp;</span>,
+        checker exit code: <span class="checkerExitCode">&nbsp;</span>,
+        verdict: <span class="verdict">&nbsp;</span>
+    </div>
+    <div style="font-size:1.1rem;">
+        <div class="file popup-input-div">
+            <div class="name">Input</div>
+            <pre class="input">&nbsp;</pre>
+        </div>
+        <div class="file popup-output-div">
+            <div class="name">Output</div>
+            <pre class="output">&nbsp;</pre>
+        </div>
+        <div class="file popup-answer-div">
+            <div class="name">Answer</div>
+            <pre class="answer">&nbsp;</pre>
+        </div>
+        <div class="file popup-interaction-log-div" style="display: none">
+            <div class='copy-out copier-small'>Copy program output</div>
+            <div class='copy-in copier-small'>Copy program input</div>
+            <div class="name">Interaction log</div>
+            <div class="interaction-log interactionLog"></div>
+        </div>
+        <div class="file popup-model-solution-interaction-log-div" style="display: none">
+            <div class='copy-out copier-small'>Copy program output</div>
+            <div class='copy-in copier-small'>Copy program input</div>
+            <div class="name">Model solution interaction log</div>
+            <div class="model-solution-interaction-log interactionLog"></div>
+        </div>
+        <div class="file popup-checker-div">
+            <div class="name">Checker Log</div>
+            <pre class="checker">&nbsp;</pre>
+        </div>
+        <div class="file popup-diagnostics-div">
+            <div class="name">Diagnostics</div>
+            <pre class="diagnostics">&nbsp;</pre>
+        </div>
+    </div>
+</div>
+<div class="pagination next-or-prev-prototype" style="float:left; display:none">
+    <a class="arrow prev">&larr;</a>
+    <a class="arrow next">&rarr;</a>
+</div>
+<style>
+    .source-popup-diagnostics {
+        font-weight: bold;
+        margin-bottom: 1em;
+    }
+
+    .source-popup-diagnostics .diagnosticsMessageType {
+        color: #E65100;
+    }
+
+    #program-source-text-copy {
+        cursor:pointer;
+        color:blue;
+        text-decoration:underline;
+    }
+</style>
+<div class="source-popup"  style="display:none;width:950px;height:600px;overflow:auto;padding:1em;margin:1em;font-size:1.2rem;">
+    <span class="source-popup-header" style="">&nbsp;</span>
+    <pre style="background-color: #eff0f1;"><code class="source-popup-source prettyprint linenums"><img src="//codeforces.com/codeforces.org/s/26451/images/indicator.gif"/></code></pre>
+</div>
+
+<script type="text/javascript">
+    var source = "";
+    $(document).ready(function () {
+        String.prototype.replaceAll = function (search, replace) {
+            return this.split(search).join(replace);
+        };
+
+        function setupCopyButton($copy, getText) {
+            const cpyId = ("id" + Math.random()).replaceAll(".", "0");
+            $copy.attr("id", cpyId);
+
+            const clipboard = new Clipboard('#' + cpyId, {
+                text: function(trigger) {
+                    return Codeforces.filterClipboardText(getText());
+                }
+            });
+            clipboard.on('success', function(e) {
+                Codeforces.showMessage("Copied to clipboard");
+                e.clearSelection();
+            });
+        }
+
+        function setupCopyButtons($popup) {
+            $popup.find(".file").each(function () {
+                if ($(this).find(".copier-small").length !== 0) {
+                    // interaction log
+                    const $log = $(this).find(".interactionLog");
+                    const get = direction => {
+                        let result = "";
+                        $log.find("." + direction).each(function () {
+                            const $line = $(this);
+                            $line.find(".line-content").each(function() {
+                                result += this.innerText;
+                                if ($line.find(".noNewLine").length === 0) {
+                                    result += "\n";
+                                }
+                            });
+                        });
+                        return result;
+                    };
+                    setupCopyButton($(this).find(".copy-in"), () => get("IN"));
+                    setupCopyButton($(this).find(".copy-out"), () => get("OUT"));
+                    return;
+                }
+                const textElement = $(this).find("pre");
+                const $copy = $("<div title='Copy' class='copier-small'>Copy</div>");
+                setupCopyButton($copy.insertBefore($(this).find(".name")), () => textElement.text());
+            });
+        }
+
+        function putInteractionLog($element, rawLog) {
+            let prevLinePre = undefined;
+            for (let line of rawLog.split(/\r?\n/)) {
+                let content;
+                if (line.startsWith("~")) {
+                    if (prevLinePre) {
+                        prevLinePre.append($('<span class="noNewLine" title="no new line">&nbsp;</span>'));
+                    }
+                    line = line.substring(1);
+                }
+                if (line.startsWith("< ")) {
+                    input = true;
+                    content = line.substring(2);
+                } else if (line.startsWith("> ")) {
+                    input = false;
+                    content = line.substring(2);
+                } else if (line.startsWith("...")) {
+                    $element.append($('<div class="truncatedNote">... (log truncated)</div>'))
+                    break;
+                } else {
+                    continue;
+                }
+                const linePre = $("<pre></pre>");
+                if (input) {
+                    linePre.addClass("IN");
+                } else {
+                    linePre.addClass("OUT");
+                }
+                linePre.append(
+                    $('<span class="direction"></span>')
+                        .text(input ? "< " : "  > ")
+                        .attr("title", input ? "input" : "output")
+                );
+                linePre.append($('<span class="line-content"></span>').text(content));
+                $element.append(linePre);
+                prevLinePre = linePre;
+            }
+        }
+        showSubmissionSourceCode = function(submissionId) {
+            $.post("/data/submitSource", {submissionId: submissionId}, function(data) {
+                var nop = $(".next-or-prev-prototype").clone().removeClass("next-or-prev-prototype").addClass("next-or-prev").css("display", "block");
+                Codeforces.facebox(".source-popup:first", "//codeforces.com/codeforces.org/s/26451");
+                var sourcePre = $("#facebox").find(".source-popup-source:first");
+                if (data["prettifyClass"]) {
+                    sourcePre.addClass(data["prettifyClass"]);
+                }
+                // sourcePre.empty();
+                // sourcePre.append($("<code></code>").text(data["source"]));
+                if (data.diagnosticsMessage) {
+                    var icon = "<i title=\"Diagnostics Hint\" class=\"icon-warning-sign diagnostics-icon\"></i> ";
+                    $("#facebox .source-popup").prepend($("<div class=\"source-popup-diagnostics\"></div>").html(icon + data.diagnosticsMessage));
+                }
+                if (data["source"]) {
+                    sourcePre.text(data["source"]);
+                } else if (data["sourceHtml"]) {
+                    sourcePre.html(data["sourceHtml"]);
+                }
+                sourcePre.removeClass("prettyprinted");
+                var header = "By " + data["partyName"]
+                    + ", contest: " + data["contestName"]
+                    + ", problem: " + data["problemName"]
+                    + ", " + data["verdict"] + ", " + "<a title='Direct Link' href=\"" + data["href"] + "\">#</a>"
+                    + ", " + "<span id=\"program-source-text-copy\" title='Copy' href='#'>Copy</span>";
+                if (data["offerChallenge"] === "true") {
+                    header += ", <a href=\"" + data["challengeLink"] + "\">hack it!</a>";
+                }
+                header += "<hr/>";
+
+                $("#facebox").find(".source-popup-header").html(header);
+                source = data["source"];
+
+                if ($("#facebox").find(".footer .pagination").size() === 0) {
+                    $("#facebox").find(".footer").append(nop);
+                }
+                var p = $("#facebox").find(".footer .pagination");
+
+                if (data["prevId"]) {
+                    p.find(".prev").attr("href", "#").click(function () {
+                        showSubmissionSourceCode(data["prevId"]);
+                        return false;
+                    });
+                }
+                if (data["nextId"]) {
+                    p.find(".next").attr("href", "#").click(function () {
+                        showSubmissionSourceCode(data["nextId"]);
+                        return false;
+                    });
+                }
+
+                prettyPrint();
+                if (data.diagnosticsLine) {
+                    $("#facebox .source-popup code li:nth-child(" + data.diagnosticsLine + ")").css("background", "#E57373");
+                }
+
+                var testCount = data["testCount"] ? parseInt(data["testCount"]) : 0;
+                if (testCount > 0 || data["submissionProtocol"]) {
+                    $("#facebox").find(".source-popup").append("<hr/><h4>&rarr;Judgement Protocol</h4>");
+                }
+
+                if (data["submissionProtocol"]) {
+                    $("#facebox").find(".source-popup").append("<pre>" + data["submissionProtocol"] + "</pre>");
+                }
+
+                // TODO: temporary fix
+                testCount = 0;
+
+                const ACCEPTED_PREFIX = "accepted#";
+                const testIndices = [];
+                for (const key of Object.keys(data)) {
+                    if (key.indexOf(ACCEPTED_PREFIX) === 0) {
+                        testIndices.push(Number.parseInt(key.substring(ACCEPTED_PREFIX.length)));
+                        testCount++;
+                    }
+                }
+                testIndices.sort((a, b) => a - b);
+
+                for (var i = 0; i < testCount; i++) {
+                    var test = testIndices[i];
+                    if (data["verdict#" + test]) {
+                        var e = $("div.test-for-popup-proto").clone()
+                            .removeClass("test-for-popup-proto").addClass("test-for-popup")
+                            .css("display", "block");
+                        e.find(".test").text(test);
+                        e.find(".time").text(data["timeConsumed#" + test]);
+                        e.find(".memory").text(data["memoryConsumed#" + test] ? parseInt(data["memoryConsumed#" + test]) / 1024 : "");
+                        e.find(".exitCode").text(data["exitCode#" + test]);
+                        if (data["winntStatus#" + test]) {
+                            e.find(".exitCode").text(e.find(".exitCode").text() + " (" + data["winntStatus#" + test] + ")");
+                        }
+
+                        e.find(".checkerExitCode").text(data["checkerExitCode#" + test]);
+                        e.find(".verdict").text(data["verdict#" + test]);
+
+                        if (data["interactionLog#" + test]) {
+                            putInteractionLog(e.find(".interaction-log"), data["interactionLog#" + test]);
+                            e.find(".popup-interaction-log-div").show();
+                            e.find(".popup-input-div").hide();
+                            e.find(".popup-output-div").hide();
+                            e.find(".popup-answer-div").hide();
+                            if (data["modelSolutionInteractionLog#" + test]) {
+                                e.find(".popup-model-solution-interaction-log-div").show();
+                                putInteractionLog(e.find(".model-solution-interaction-log"), data["modelSolutionInteractionLog#" + test]);
+                            }
+                        } else {
+                            if (data["input#" + test]) {
+                                e.find(".input").text(data["input#" + test]);
+                            } else {
+                                e.find(".popup-input-div").hide();
+                            }
+                            if (data["output#" + test]) {
+                                e.find(".output").text(data["output#" + test]);
+                            } else {
+                                e.find(".popup-output-div").hide();
+                            }
+                            if (data["answer#" + test]) {
+                                e.find(".answer").text(data["answer#" + test]);
+                            } else {
+                                e.find(".popup-answer-div").hide();
+                            }
+                        }
+
+                        if (data["checkerStdoutAndStderr#" + test]) {
+                            e.find(".checker").text(data["checkerStdoutAndStderr#" + test] ? data["checkerStdoutAndStderr#" + test] : " ");
+                        } else {
+                            e.find(".popup-checker-div").hide();
+                        }
+
+                        if (data["diagnostics#" + test]) {
+                            e.find(".diagnostics").text(data["diagnostics#" + test]);
+                        } else {
+                            e.find(".popup-diagnostics-div").hide();
+                        }
+                        setupCopyButtons(e);
+                        $("#facebox").find(".source-popup").append(e);
+                    }
+                }
+            }, "json");
+        };
+
+        $(".prettyprint.source-popup-source").each(function() {
+            var clipboard = new Clipboard('#program-source-text-copy', {
+                text: function(trigger) {
+                    return source;
+                }
+            });
+
+            clipboard.on('success', function(e) {
+                Codeforces.showMessage("The source code has been copied into the clipboard");
+                e.clearSelection();
+            });
+        });
+
+        $(".change-participant-type-link").click(function () {
+            var contestId = $(this).attr("data-contestId");
+            var targetParticipantId = $(this).attr("data-participantId");
+
+            var changeParticipantType = function () {
+                $.post("/data/changeParticipantType",
+                        { contestId: contestId, targetParticipantId: targetParticipantId },
+                        function(response) {
+                            if (response.success == "true") {
+                                Codeforces.reload();
+                            } else {
+                                Codeforces.showMessage("Changing participant type is failed");
+                            }
+                        },
+                        "json"
+                );
+            };
+
+            Codeforces.confirm(
+                    "Are you sure you want to change participant type from virtual to practice (this operation is not reversible and may take a few seconds)?", changeParticipantType, function () { }, "OK", "No"
+            );
+
+            return false;
+        });
+
+        $(".participant-devirtualize-link").click(function () {
+            var contestId = $(this).attr("data-contestId");
+            var targetParticipantId = $(this).attr("data-participantId");
+
+            var changeParticipantType = function () {
+                $.post("/data/changeParticipantType",
+                        { action: "devirtualize", contestId: contestId, targetParticipantId: targetParticipantId },
+                        function(response) {
+                            if (response.success == "true") {
+                                Codeforces.reload();
+                            } else {
+                                Codeforces.showMessage("Changing participant type is failed");
+                            }
+                        },
+                        "json"
+                );
+            };
+
+            Codeforces.confirm(
+                    "Are you sure you want to devirtualize this participant (this operation is not reversible)?", changeParticipantType, function () { }, "OK", "No"
+            );
+
+            return false;
+        });
+    });
+</script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            window.diagnosticsIconHtml = "<i title=\"Diagnostics Hint\" class=\"icon-warning-sign diagnosticsHint diagnostics-icon\"></i>";
+            window.diagnosticsWaitingIconHtml = "<i title=\"Waiting for diagnostics\" class=\"icon-question-sign\"></i>";
+
+            $("a.information-box-link").click(function () {
+                var submissionId = $(this).attr("submissionId");
+                $.post("/data/judgeProtocol", {submissionId: submissionId}, function (data) {
+                    if (data) {
+                        Codeforces.facebox(".information-box:first", "//codeforces.com/codeforces.org/s/26451");
+                        $("#facebox .information-box .protocol pre").text(data);
+                    }
+                }, "json");
+                return false;
+            });
+
+            function isWaitingVerdictString(verdictString) {
+                return !verdictString || verdictString == "null" || verdictString == "TESTING" || verdictString == "SUBMITTED";
+            }
+
+            function updateVerdictByKey(submission) {
+                if (submission.t != "s") {
+                    return;
+                }
+                var mode = "CONTEST";
+
+                var a = submission.d[0];
+                var id = submission.d[1];
+                var contestId = submission.d[2];
+                var problemId = submission.d[3];
+                var testset = submission.d[4];
+                var points = submission.d[5];
+                var verdictString = submission.d[6];
+                var passedTestCount = submission.d[7];
+                var judgedTestCount = submission.d[8];
+                var timeConsumed = submission.d[9];
+                var memoryConsumed = submission.d[10];
+                var participantId = submission.d[11];
+                var verdict = preparedVerdictFormats[submission.d[12]];
+                var enCreationTime = submission.d[13];
+                var ruCreationTime = submission.d[14];
+                var relativeTime = submission.d[15];
+                var lang = submission.d[16];
+                var diagnostics = submission.d[17];
+                var creationTimeStr = ("en" == "en" ? enCreationTime : ruCreationTime);
+
+                var onlyContestId = 1900;
+
+                if ($(".status-frame-datatable tr[data-submission-id=" + id + "]").length == 0
+                    && false
+                    && (onlyContestId < 0 || contestId == onlyContestId)) {
+                    if (50 > 0 && (onlyContestId != -1 || !Codeforces.isGym(contestId))) {
+                        $.post("/data/contests", {action: "getProblemName", mode: mode, contestId: contestId, problemId: problemId, communityCode: ""}, function(result) {
+                            if (result["success"] == "true") {
+                                var problemName = result["problemName"];
+                                $.post("/data/contests", {action: "getPartyName", contestId: contestId, participantId: participantId}, function(result) {
+                                    if (result["success"] == "true") {
+                                        var partyName = result["partyName"];
+
+                                        var tdSubmissionId = "<td>" + id + "</td>";
+                                        var tdCreationTime = "<td class='status-small'>" + creationTimeStr + "</td>";
+                                        var tdPartyName = "<td class='status-party-cell' data-participantId='" + participantId + "'>" + partyName + "</td>";
+                                        var tdProblemName = "<td class='status-small' data-problemId='" + problemId + "'>" + problemName + "</td>";
+                                        var tdLang = "<td>" + lang + "</td>";
+                                        var tdVerdict = "<td class='status-cell status-small status-verdict-cell' submissionId='" + id + "'>" + verdict + "</td>";
+                                        var tdTime = "<td class='time-consumed-cell'>" + timeConsumed + "&nbsp;ms</td>";
+                                        var tdMemory = "<td class='memory-consumed-cell'>" + Math.floor(memoryConsumed / 1024) + "&nbsp;KB</td>";
+
+                                        var tr = $("<tr data-submission-id='" + id + "' data-a='" + a + "'>"
+                                            + tdSubmissionId
+                                            + tdCreationTime
+                                            + tdPartyName
+                                            + tdProblemName
+                                            + tdLang
+                                            + tdVerdict
+                                            + tdTime
+                                            + tdMemory
+                                            + "</tr>");
+
+                                        if (judgedTestCount != null && judgedTestCount != undefined) {
+                                            tr.find(".verdict-format-judged").text(judgedTestCount);
+                                        }
+                                        if (passedTestCount != null && passedTestCount != undefined) {
+                                            tr.find(".verdict-format-passed").text(passedTestCount);
+                                        }
+                                        if (points != null && points != undefined) {
+                                            tr.find(".verdict-format-points").text(points);
+                                        }
+
+                                        tr.insertAfter($(".status-frame-datatable tr:first-child"));
+                                        $(".status-frame-datatable tr[data-submission-id=" + id + "]").slice(1).remove();
+                                        Codeforces.updateDatatables();
+
+                                        $(".datatable").each(function () {
+                                            while ($(this).find("tr").length > 50 + 1)
+                                                $(this).find("tr:last-child").remove();
+                                        });
+                                    }
+                                }, "json");
+                            }
+                        }, "json");
+                    }
+                } else {
+                    $(".status-frame-datatable tr[data-submission-id=" + id + "]").each(function () {
+                        if ($(this).attr("data-a") == undefined || $(this).attr("data-a") < a) {
+                            var verdictTd = $(this).find("td.status-verdict-cell");
+
+                            verdictTd.html(verdict);
+
+                            if (judgedTestCount != null && judgedTestCount != undefined) {
+                                verdictTd.find(".verdict-format-judged").text(judgedTestCount);
+                            }
+                            if (passedTestCount != null && passedTestCount != undefined) {
+                                verdictTd.find(".verdict-format-passed").text(passedTestCount);
+                            }
+                            if (points != null && points != undefined) {
+                                verdictTd.find(".verdict-format-points").text(points);
+                            }
+
+                            if (diagnostics === 1 || diagnostics === "1") {
+                                setTimeout(function () {
+                                    $.post("/data/diagnosticsResults", {action: "find", submissionIds: JSON.stringify([id])}, function (ids) {
+                                        for (var i = 0; i < ids.length; i++) {
+                                            verdictTd.html(verdictTd.html() + " " + window.diagnosticsIconHtml);
+                                            window.assignDiagnosticsHintsClickListeners();
+                                        }
+                                    });
+                                }, 1000);
+                            }
+
+                            if (diagnostics === 2 || diagnostics === "2") {
+                                verdictTd.html(verdictTd.html() + " " + window.diagnosticsWaitingIconHtml);
+                            }
+
+                            if (timeConsumed != null && timeConsumed != undefined)
+                                verdictTd.parent().find(".time-consumed-cell").text(timeConsumed + " ms");
+                            else
+                                verdictTd.parent().find(".time-consumed-cell").text("");
+
+                            if (memoryConsumed != null && memoryConsumed != undefined)
+                                verdictTd.parent().find(".memory-consumed-cell").text(Math.floor(memoryConsumed / 1024) + " KB");
+                            else
+                                verdictTd.parent().find(".memory-consumed-cell").text("");
+
+                            var waiting = diagnostics === 2 || diagnostics === "2" || isWaitingVerdictString(verdictString);
+                            verdictTd.attr("waiting", waiting.toString());
+
+                            verdictTd.parent().attr("data-a", a);
+
+                            if ("COMPILATION_ERROR" === verdictString || "PARTIAL" === verdictString) {
+                                window.setVerdictClickable(verdictTd);
+                            }
+                        } else {
+                            // info("Skipped because of a=" + a + " <= " + $(this).attr("data-a"));
+                        }
+                    });
+                }
+            }
+
+            $(".change-time-limit-link").click(function () {
+                var parent = $(this).parent();
+                var contestId = $(this).attr("data-contestId");
+                var problemId = $(this).attr("data-problemId");
+                var newTimeLimit = $(this).attr("data-newTimeLimit");
+
+                var changeTimeLimit = function () {
+                    $.post("/data/changeTimeLimit",
+                        { contestId: contestId, problemId: problemId, newTimeLimit: newTimeLimit },
+                        function(response) {
+                            if (response.success == "true") {
+                                Codeforces.reload();
+                            } else {
+                                Codeforces.showMessage(response.message);
+                            }
+                        },
+                        "json"
+                    );
+                };
+
+                Codeforces.confirm(
+                    "Are you sure you want to change time limit?",
+                    changeTimeLimit, function () { },
+                    "Yes", "No"
+                );
+
+                return false;
+            });
+
+            var waitingCount = $(".status-frame-datatable td[waiting=true]").length;
+            if (window.codeforcesOptions.subscribeServerUrl && waitingCount > 0) {
+                var channels = [];
+                if (Codeforces.getParticipantChannel()) {
+                    channels.push("s_" + Codeforces.getParticipantChannel());
+                }
+                if (Codeforces.getContestChannel()) {
+                    channels.push("s_" + Codeforces.getContestChannel());
+                }
+                if (Codeforces.getGlobalChannel()) {
+                    channels.push("s_" + Codeforces.getGlobalChannel());
+                }
+
+                if (channels.length > 0) {
+                    info("There are " + channels.length + " channels.");
+                    window.submissionsEventCatcher = new EventCatcher(window.codeforcesOptions.subscribeServerUrl, channels);
+                    channels.forEach(function(channel) {
+                        window.submissionsEventCatcher.subscribe(channel, function(json) {
+                            updateVerdictByKey(json);
+                        });
+                    });
+                    var interval = null;
+                    var testWaitingsDone = function () {
+                        var waitingCount = $(".status-frame-datatable td[waiting=true]").length;
+                        info("There are " + waitingCount + " waitings...");
+                        if (interval && waitingCount === 0) {
+                            info("Stopping submissionsEventCatcher.");
+                            window.submissionsEventCatcher.disconnect();
+                            info("Stopped submissionsEventCatcher.");
+                            clearInterval(interval);
+                            interval = null;
+                        }
+                    }
+                    interval = setInterval(testWaitingsDone, 10000);
+                }
+            }
+        });
+    </script>
+    <script type="application/javascript">
+        $(function() {
+            window.assignDiagnosticsHintsClickListeners = function() {
+                $(".diagnosticsHint").each(function () {
+                    const $icon = $(this);
+                    if (!$icon.attr("data-click")) {
+                        $icon.click(function () {
+                            showSubmissionSourceCode($icon.closest("tr").attr("data-submission-id"));
+                        });
+                        $icon.attr("data-click", "has");
+                    }
+                });
+            }
+            window.assignDiagnosticsHintsClickListeners();
+
+            window.setVerdictClickable = function($td) {
+                const submissionId = $td.attr("submissionId");
+                const text = $td.text();
+                const $a = $("<a href=\"#\"></a>").text(text);
+                $td.html("").append($a);
+                $a.click(function () {
+                    $.post("/data/judgeProtocol", {submissionId: submissionId}, function (data) {
+                        Codeforces.facebox(".information-box:first", "//codeforces.com/codeforces.org/s/26451");
+                        $("#facebox").find(".information-box .protocol pre").text(data);
+                    }, "json");
+                    return false;
+                });
+            };
+
+            const viewableSubmissionIds = [
+                        "400047007"
+                            ,
+                        "400043316"
+                            ,
+                        "400041183"
+                            ,
+                        "400038026"
+                            ,
+                        "400036840"
+                            ,
+                        "400035084"
+                            ,
+                        "400030940"
+                            ,
+                        "400030450"
+                            ,
+                        "400025656"
+                            ,
+                        "400024730"
+                            ,
+                        "400020278"
+                            ,
+                        "400008158"
+                            ,
+                        "400007864"
+                            ,
+                        "400003288"
+                            ,
+                        "400001643"
+                            ,
+                        "400001567"
+                            ,
+                        "400001552"
+                            ,
+                        "400001442"
+                            ,
+                        "400001422"
+                            ,
+                        "400000513"
+                            ,
+                        "399997123"
+                            ,
+                        "399995494"
+                            ,
+                        "399992378"
+                            ,
+                        "399989385"
+                            ,
+                        "399988851"
+                            ,
+                        "399988775"
+                            ,
+                        "399986817"
+                            ,
+                        "399985997"
+                            ,
+                        "399983651"
+                            ,
+                        "399982058"
+                            ,
+                        "399981434"
+                            ,
+                        "399979251"
+                            ,
+                        "399978952"
+                            ,
+                        "399972015"
+                            ,
+                        "399971704"
+                            ,
+                        "399971665"
+                            ,
+                        "399971548"
+                            ,
+                        "399971547"
+                            ,
+                        "399971338"
+                            ,
+                        "399971314"
+                            ,
+                        "399971253"
+                            ,
+                        "399971191"
+                            ,
+                        "399971186"
+                            ,
+                        "399971137"
+                            ,
+                        "399971085"
+                            ,
+                        "399971073"
+                            ,
+                        "399971031"
+                            ,
+                        "399971018"
+                            ,
+                        "399970932"
+                            ,
+                        "399970933"
+            ];
+
+            $(".hiddenSource").each(function() {
+                const tr = $(this).closest("tr");
+
+                const partyMemberIds = tr.attr("partyMemberIds");
+                let show = false;
+                const submissionId = tr.attr("data-submission-id");
+                if (
+                        viewableSubmissionIds.indexOf(submissionId) != -1) {
+                    show = true;
+                }
+                if (show) {
+                    const p = $(this).parent();
+                    $(this).remove();
+                    p.append($("<a class=\"view-source\" title=\"Source\" href=\"#\" submissionId=\"" + submissionId + "\">" + submissionId + "</a>"));
+                }
+            });
+
+            $("a.view-source[submissionId]").each(function () {
+                const handled = $(this).attr("handled");
+                const e = $(this);
+                if (handled !== "true") {
+                    const handler = function () {
+                        showSubmissionSourceCode(e.attr("submissionId"));
+                        return false;
+                    };
+                    $(this).bind("click", handler);
+                    $(this).attr("handled", "true");
+                }
+            });
+
+                const tryDiagnosticsSubmissionIds = [];
+                $(".status-frame-datatable .id-cell a").each(function () {
+                    const tr = $(this).closest("tr");
+                    const submissionId = tr.attr("data-submission-id");
+                    tryDiagnosticsSubmissionIds.push(submissionId);
+                });
+
+                if (tryDiagnosticsSubmissionIds.length > 0) {
+                    $.post("/data/diagnosticsResults", {action: "find", submissionIds: JSON.stringify(tryDiagnosticsSubmissionIds)}, function (ids) {
+                        for (let i = 0; i < ids.length; i++) {
+                            $(".status-frame-datatable tr[data-submission-id='" + ids[i] + "'] .diagnosticsHint").css("display", "inline");
+                        }
+                    });
+                }
+        });
+    </script>
+
+
+        <div style="margin-top: 1em; font-size: 1.1rem;">
+            Sort by:
+            <div style="float:right;">
+                <form class="choose-order" action="" method="get">
+                    <label><input 
+                                  type="radio" name="order" value="" style="margin-left:2em;"> Default order</label>
+                    <label><input 
+                                  type="radio" name="order" value="BY_ARRIVED_DESC" style="margin-left:2em;"> Submission time</label>
+                    <label><input checked="checked"
+                                  type="radio" name="order" value="BY_JUDGED_DESC" style="margin-left:2em;"> Judging Time</label>
+                    <label><input 
+                                  type="radio" name="order" value="BY_PROGRAM_LENGTH_ASC" style="margin-left:2em;"> Solution Size</label>
+                    <label><input 
+                                  type="radio" name="order" value="BY_CONSUMED_TIME_ASC" style="margin-left:2em;"> Execution Time</label>
+                </form>
+            </div>
+        </div>
+    <div style="margin-top:1em;">
+
+<div class="pagination">
+    <ul>
+            <span class="inactive">&larr;</span>
+        <li>
+                <span class="page-index active" pageIndex="1"><a href="/contest/1900/status/page/1?order=BY_JUDGED_DESC">1</a></span>
+        </li>
+        <li>
+                <span class="page-index" pageIndex="2"><a href="/contest/1900/status/page/2?order=BY_JUDGED_DESC">2</a></span>
+        </li>
+        <li>
+                <span class="page-index" pageIndex="3"><a href="/contest/1900/status/page/3?order=BY_JUDGED_DESC">3</a></span>
+        </li>
+        <li>
+                ...
+        </li>
+        <li>
+                <span class="page-index" pageIndex="4785"><a href="/contest/1900/status/page/4785?order=BY_JUDGED_DESC">4785</a></span>
+        </li>
+        <li>
+                <span class="page-index" pageIndex="4786"><a href="/contest/1900/status/page/4786?order=BY_JUDGED_DESC">4786</a></span>
+        </li>
+            <li><a href="/contest/1900/status/page/2?order=BY_JUDGED_DESC" class="arrow">&rarr;</a></li>
+    </ul>
+</div>
+    <script type="text/javascript">
+        $(document).ready(function () {
+function handlePaginationKeyboardEvent(right) {
+    var pageIndex = parseInt($(".pagination").find("span.active").attr("pageIndex"));
+    if (right) {
+        pageIndex++;
+    } else {
+        pageIndex--;
+    }
+    $(".pagination").find("span[pageIndex=" + pageIndex + "]").each(function () {
+        Codeforces.redirect($(this).find("a").attr("href"));
+    });
+}
+
+$(document).bind('keydown', 'ctrl+left', function() {
+    handlePaginationKeyboardEvent(false);
+});
+
+$(document).bind('keydown', 'ctrl+right', function() {
+    handlePaginationKeyboardEvent(true);
+});
+        });
+    </script>
+    </div>
+
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".choose-order input").change(function () {
+                $(".choose-order").submit();
+            });
+
+            const $checkboxes = $(".rejudge-solutions .add-checkboxes");
+
+            $checkboxes.click(function () {
+                const statusFrameDatatable = $(".status-frame-datatable");
+
+                $(statusFrameDatatable).find("tr").each(function () {
+                    if ($(this).hasClass("first-row")) {
+                        $(this).prepend('<th class="top"><input type="checkbox" class="select-all-submissions"/></th>');
+                    } else if ($(this).hasClass("last-row")) {
+                        $(this).prepend('<td><input type="checkbox" class="dark select-submission"/></td>');
+                    } else {
+                        $(this).prepend('<td><input type="checkbox" class="dark select-submission"/></td>');
+                    }
+                });
+
+                $(".status-frame-datatable .select-all-submissions").change(function () {
+                    const checked = $(this).attr("checked");
+                    const statusFrameDatatable = $(this).parent().parent().parent();
+                    $(statusFrameDatatable).find(".select-submission").each(function () {
+                        $(this).attr("checked", checked);
+                    });
+                    return true;
+                });
+
+                $(this).attr("disabled", "disabled");
+
+                return false;
+            });
+
+            function onSubmit(action, confirmMessage, promptMessage, countMessage) {
+                const checkboxesEnabled = $checkboxes.attr("disabled");
+
+                let submissionCount = 0;
+                const submissions = [];
+
+                if (checkboxesEnabled) {
+                    $(".status-frame-datatable tr").each(function () {
+                        if (!($(this).hasClass("first-row"))) {
+                            const checkBox = $(this).find(".select-submission");
+
+                            if (!checkboxesEnabled || $(checkBox).attr("checked")) {
+                                submissions.push($(this).attr("data-submission-id"));
+                                submissionCount++;
+                            }
+                        }
+                    });
+                } else {
+                    submissionCount = 0;
+                }
+
+                const changeSubmissions = function (judgeProtocol) {
+                    let submissionIds = "";
+
+                    if (checkboxesEnabled) {
+                        for (let i = 0; i < submissions.length; i++)
+                            submissionIds = submissionIds + submissions[i] + (i + 1 < submissions.length ? " " : "");
+                    } else {
+                        submissionIds = "";
+                    }
+
+                    $.post("/data/changeSubmissionsDataPage",
+                        {submissionIds: submissionIds, action, judgeProtocol},
+                        function (response) {
+                            Codeforces.showMessage(countMessage + ": " + response["processedSubmissionCount"]);
+                        }, "json"
+                    );
+                };
+
+                if (promptMessage) {
+                    const message = prompt((confirmMessage + "\n\n" + promptMessage).replace("%d", submissionCount));
+                    if (message !== null) {
+                        changeSubmissions(message.trim());
+                    }
+                } else {
+                    if (confirm(confirmMessage.replace("%d", submissionCount))) {
+                        changeSubmissions('');
+                    }
+                }
+
+                return false;
+            }
+
+
+            $(".rejudge-solutions").submit(function () {
+                return onSubmit("rejudge",
+                    "Are you sure you want to rejudge %d submission(s)?", null, "Rejudged count");
+            });
+
+            $(".skip-button").click(function () {
+                return onSubmit("skip",
+                    "Are you sure you want to skip %d submission(s)?",
+                    "Custom judging message (optional, visible for participant):",
+                    "Skipped count");
+            });
+
+            $(".reject-button").click(function () {
+                return onSubmit("reject",
+                    "Are you sure you want to reject %d submission(s)?",
+                    "Custom judging message (optional, visible for participant):",
+                    "Rejected count");
+            });
+
+            $("input[name=friends]").click(function () {
+                const $form = $("form.friendsEnabledSwitch");
+                $form.find("input[name=csrf_token]").remove();
+                $form.submit();
+            });
+        });
+    </script>
+                </div>
+
+                    <div id="swipe-sidebar">
+                        <div id="sidebar" style="width:100%">
+
+    <div class="roundbox sidebox borderTopRound " style="">
+        <table class="rtable ">
+            <tbody>
+                <tr>
+                            <th class="left" style="width:100%;"><a style="color: black" href="/contest/1900">Codeforces Round 911 (Div. 2)</a></th>
+                </tr>
+                    <tr>
+                                <td class="left bottom" colspan="1"><span class="contest-state-phase">Finished</span></td>
+                    </tr>
+            </tbody>
+        </table>
+    </div>
+
+
+
+    <div class="roundbox sidebox borderTopRound " style="">
+        <div class="caption titled">&rarr; Practice?
+            <div class="top-links">
+            </div>
+        </div>
+<div>
+    <div style="margin:1em;font-size:0.8em;">
+        Want to solve the contest problems after the official contest ends? Just register for practice and you will be able to submit solutions.
+    </div>
+    <div style="text-align:center;margin:1em;">
+    <form action="" method="post"><input type='hidden' name='csrf_token' value='581c2c03446b93ab5e56e105f73a3549'/>
+        <input type="hidden" name="action" value="registerForPractice"/>
+        <input type="submit" name="submit" value="Register for practice" style="padding:0 0.5em;" >
+    </form>
+    </div>    
+</div>
+    </div>
+
+
+
+    <div class="roundbox sidebox ContestVirtualFrame borderTopRound " style="">
+        <div class="caption titled">&rarr; Virtual participation         <i class="sidebar-caption-icon las la-angle-down"></i>
+
+            <div class="top-links">
+            </div>
+        </div>
+<div     style=" "
+
+        data-page-url="/data/sidebarFrames"
+
+>
+    <div style="margin:1em;font-size:0.8em;">
+        Virtual contest is a way to take part in past contest, as close as possible to participation on time. It is supported only ICPC mode for virtual contests.
+
+If you've seen these problems, a virtual contest is not for you - solve these problems in the archive.
+
+If you just want to solve some problem from a contest, a virtual contest is not for you - solve this problem in the archive.
+
+Never use someone else's code, read the tutorials or communicate with other person during a virtual contest.
+    </div>
+
+    <div style="text-align:center;margin:1em;">
+        <form action="/contest/1900/virtual" method="get">
+            <input type="submit" name="submit" value="Start virtual contest" style="padding:0 0.5em;">
+        </form>
+    </div>
+</div>
+        <script>
+            $(function () {
+    $(".ContestVirtualFrame .sidebar-caption-icon").click(function() {
+        $(this).toggleClass("la-angle-down la-angle-right");
+        const $target = $(this).parent().next();
+        $target.toggle();
+        const dataPageUrl = $target.attr("data-page-url");
+        const collapsed = $(this).hasClass("la-angle-right");
+        const params = {
+            action: "setCollapsed",
+            sidebarFrameSimpleClassName: "ContestVirtualFrame",
+            collapsed
+        };
+        $.each($target[0].attributes, function(i, a) {
+            const name = a.name;
+            if (name.startsWith("data-extra-key-")) {
+                const key = a.value;
+                const keyIndex = parseInt(name.substring("data-extra-key-".length));
+                params[key] = $target.attr("data-extra-value-" + keyIndex);
+            }
+        });
+        $.post(dataPageUrl, params, function (result) {
+            if (result["success"] !== "true") {
+                Codeforces.showMessage("Failed to save collapsed state.");
+            }
+        }, "json");
+        return false;
+    });
+            })
+        </script>
+    </div>
+
+<style data-nocturne="true">
+
+</style>
+
+
+    <div class="roundbox sidebox status-filter-box borderTopRound " style="">
+        <div class="caption titled">&rarr; Status filter
+            <div class="top-links">
+            </div>
+        </div>
+        <style>
+            .status-filter div.setting-name {
+                color: #3B5998;
+                font-weight: bold;
+                font-size: 0.8em;
+            }
+
+            .status-filter .setting-value {
+                width: 100%;
+                font-size: 0.8em;
+            }
+
+            .status-filter div.shiftUp {
+                font-size: 0.8em;
+            }
+
+            .status-filter input {
+                font-size: 0.8em;
+            }
+
+            .status-filter input.setting-value {
+                box-sizing: border-box;
+            }
+
+            .status-filter .status-filter-form-part {
+                margin: 0.5em 0;
+            }
+
+            .status-filter .status-filter-form-part:first-child {
+                margin: 0 0 0.5em 0;
+            }
+        </style>
+        <div style="padding: 0.7em;">
+            <form method="post" action="" class="status-filter"><input type='hidden' name='csrf_token' value='581c2c03446b93ab5e56e105f73a3549'/>
+                <input type="hidden" class="action" name="action" value="setupSubmissionFilter"/>
+
+                <div class="status-filter-box-content">
+            
+<style data-nocturne="true" type="text/css">
+
+</style>
+
+    <div class="status-filter-form-part">
+        <div class="setting-name">
+            <label for="frameProblemIndex">Problem:</label>
+        </div>
+        <div>
+            <select class="setting-value" name="frameProblemIndex" id="frameProblemIndex"
+                    >
+                <option value="anyProblem" >
+                    Any problem
+                </option>
+                    <option value="A" >
+                        A - Cover in Water
+                    </option>
+                    <option value="B" >
+                        B - Laura and Operations
+                    </option>
+                    <option value="C" >
+                        C - Anji's Binary Tree
+                    </option>
+                    <option value="D" >
+                        D - Small GCD
+                    </option>
+                    <option value="E" >
+                        E - Transitive Graph
+                    </option>
+                    <option value="F" >
+                        F - Local Deletions
+                    </option>
+            </select>
+        </div>
+    </div>
+
+
+<script data-nocturne="true"> $(function () {
+
+}); </script>
+
+            
+<style data-nocturne="true" type="text/css">
+
+</style>
+
+    <div class="status-filter-form-part">
+        <div class="setting-name">
+            <label for="verdictName">Verdict:</label>
+        </div>
+        <div>
+            <select class="setting-value" name="verdictName" id="verdictName">
+                <option value="anyVerdict" >
+                    Any verdict
+                </option>
+                    <option value="OK" >
+                        Accepted
+                    </option>
+                    <option value="REJECTED" >
+                        Rejected
+                    </option>
+                    <option value="WRONG_ANSWER" >
+                        Wrong answer
+                    </option>
+                    <option value="RUNTIME_ERROR" >
+                        Runtime error
+                    </option>
+                    <option value="TIME_LIMIT_EXCEEDED" >
+                        Time limit exceeded
+                    </option>
+                    <option value="MEMORY_LIMIT_EXCEEDED" >
+                        Memory limit exceeded
+                    </option>
+                    <option value="COMPILATION_ERROR" >
+                        Compilation error
+                    </option>
+                    <option value="CHALLENGED" >
+                        Hacked
+                    </option>
+                    <option value="FAILED" >
+                        Judgement failed
+                    </option>
+                    <option value="PARTIAL" >
+                        Partial
+                    </option>
+                    <option value="WRONG_ANSWER" >
+                        Presentation error
+                    </option>
+                    <option value="IDLENESS_LIMIT_EXCEEDED" >
+                        Idleness limit exceeded
+                    </option>
+                    <option value="SECURITY_VIOLATED" >
+                        Security violated
+                    </option>
+                    <option value="CRASHED" >
+                        Denial of judgement
+                    </option>
+                    <option value="INPUT_PREPARATION_CRASHED" >
+                        Input preparation failed
+                    </option>
+                    <option value="SKIPPED" >
+                        Skipped
+                    </option>
+                    <option value="TESTING" >
+                        Running
+                    </option>
+                    <option value="SUBMITTED" >
+                        Pending judgement
+                    </option>
+            </select>
+        </div>
+    </div>
+
+<script data-nocturne="true"> $(function () {
+
+}); </script>
+
+            
+<style data-nocturne="true" type="text/css">
+
+</style>
+
+
+<script data-nocturne="true"> $(function () {
+
+}); </script>
+
+            
+<style data-nocturne="true" type="text/css">
+
+</style>
+
+    <div class="status-filter-form-part">
+        <div class="setting-name">
+            <label for="programTypeForInvoker">Language:</label>
+        </div>
+        <div>
+            <select class="setting-value" name="programTypeForInvoker" id="programTypeForInvoker">
+                <option value="anyProgramTypeForInvoker"
+                        >
+                    Any language
+                </option>
+                    <option value="c.gcc11"
+                            >
+                        GNU C11
+                    </option>
+                    <option value="cpp.g++17"
+                            >
+                        C++17 (GCC 7-32)
+                    </option>
+                    <option value="cpp.gcc13-64-winlibs-g++20"
+                            >
+                        C++20 (GCC 13-64)
+                    </option>
+                    <option value="cpp.gcc14-64-msys2-g++23"
+                            >
+                        C++23 (GCC 14-64, msys2)
+                    </option>
+                    <option value="csharp.dotnet-core"
+                            >
+                        C# 8
+                    </option>
+                    <option value="csharp.dotnet-sdk-6"
+                            >
+                        C# 10
+                    </option>
+                    <option value="csharp.dotnet-sdk-9"
+                            >
+                        C# 13
+                    </option>
+                    <option value="csharp.mono"
+                            >
+                        Mono C#
+                    </option>
+                    <option value="d"
+                            >
+                        D
+                    </option>
+                    <option value="fsharp.dotnet-sdk-9"
+                            >
+                        F# 9
+                    </option>
+                    <option value="go"
+                            >
+                        Go
+                    </option>
+                    <option value="haskell.ghc"
+                            >
+                        Haskell
+                    </option>
+                    <option value="java21"
+                            >
+                        Java 21
+                    </option>
+                    <option value="java8"
+                            >
+                        Java 8
+                    </option>
+                    <option value="kotlin17"
+                            >
+                        Kotlin 1.7
+                    </option>
+                    <option value="kotlin19"
+                            >
+                        Kotlin 1.9
+                    </option>
+                    <option value="kotlin22"
+                            >
+                        Kotlin 2.2
+                    </option>
+                    <option value="ocaml"
+                            >
+                        OCaml
+                    </option>
+                    <option value="pas.dpr"
+                            >
+                        Delphi
+                    </option>
+                    <option value="pas.fpc"
+                            >
+                        FPC
+                    </option>
+                    <option value="pas.pascalabc"
+                            >
+                        PascalABC.NET
+                    </option>
+                    <option value="perl.5"
+                            >
+                        Perl
+                    </option>
+                    <option value="php.5"
+                            >
+                        PHP
+                    </option>
+                    <option value="python.2"
+                            >
+                        Python 2
+                    </option>
+                    <option value="python.3"
+                            >
+                        Python 3
+                    </option>
+                    <option value="python.pypy2"
+                            >
+                        PyPy 2
+                    </option>
+                    <option value="python.pypy3"
+                            >
+                        PyPy 3
+                    </option>
+                    <option value="python.pypy3-64"
+                            >
+                        PyPy 3-64
+                    </option>
+                    <option value="ruby.3"
+                            >
+                        Ruby 3
+                    </option>
+                    <option value="rust.2021"
+                            >
+                        Rust 2021
+                    </option>
+                    <option value="rust.2024"
+                            >
+                        Rust 2024
+                    </option>
+                    <option value="scala"
+                            >
+                        Scala
+                    </option>
+                    <option value="v8.3"
+                            >
+                        JavaScript
+                    </option>
+                    <option value="v8.nodejs"
+                            >
+                        Node.js
+                    </option>
+            </select>
+        </div>
+    </div>
+
+<script data-nocturne="true"> $(function () {
+
+}); </script>
+
+            
+<style data-nocturne="true" type="text/css">
+
+</style>
+
+    <div class="status-filter-form-part">
+        <div class="setting-name" style="padding-right: 3px;">
+            <label for="comparisonType">Test:</label>
+        </div>
+        <div>
+            <select style="width: 29%; font-size: 0.8em;" name="comparisonType" id="comparisonType">
+                <option value="NOT_USED" >
+                    Not used
+                </option>
+                <option value="LESS_OR_EQUAL" >
+                    &lt;=
+                </option>
+                <option value="EQUAL" >
+                    =
+                </option>
+                <option value="GREATER_OR_EQUAL" >
+                    &gt;=
+                </option>
+            </select>
+            <label>
+                <input style="width: 66%; font-size: 0.8em; margin-left: 1px" type="text" name="judgedTestCount" />
+            </label>
+        </div>
+    </div>
+
+<script data-nocturne="true"> $(function () {
+
+}); </script>
+
+            
+<style data-nocturne="true" type="text/css">
+
+</style>
+
+    <div class="status-filter-form-part">
+        <div class="setting-name">
+            <label for="participantTypeName">Participant type:</label>
+        </div>
+        <div>
+            <select class="setting-value" name="participantTypeName" id="participantTypeName">
+                <option value="anyParticipantType"
+                        selected>
+                    Any participant type
+                </option>
+                        <option value="CONTESTANT"
+                                >
+                            Contestant
+                        </option>
+                        <option value="OUT_OF_COMPETITION"
+                                >
+                            Out of competition
+                        </option>
+                        <option value="PRACTICE"
+                                >
+                            Practice
+                        </option>
+                        <option value="VIRTUAL"
+                                >
+                            Virtual Participation
+                        </option>
+            </select>
+        </div>
+    </div>
+
+<script data-nocturne="true"> $(function () {
+
+}); </script>
+
+
+            
+<style data-nocturne="true" type="text/css">
+
+</style>
+
+    <div class="status-filter-form-part">
+        <div class="setting-name">
+            <label for="participantSubstring">Participant<i class="icon-question-sign clickable-title" title="Filters participants by handle or team name.  You can use the ^ character as the beginning marker of a string and $ as the end marker of a string."></i>:</label>
+        </div>
+        <div>
+            <input id="participantSubstring" name="participantSubstring" class="setting-value" value="">
+        </div>
+    </div>
+
+<script data-nocturne="true"> $(function () {
+
+}); </script>
+
+                </div>
+
+                <div style="text-align: center; margin: 1em 0 0.1em 0;">
+                    <input type="submit" value="Apply" style="padding: 0 1em; width: 8em;"/>
+                    <input type="button" class="reset-button" value="Reset" style="padding: 0 1em; margin-left: 2em; width: 8em;"/>
+                </div>
+            </form>
+        </div>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".status-filter .reset-button").click(function () {
+            $("form.status-filter input.action").val("resetStatusFilter");
+            $("form.status-filter").submit();
+            });
+        });
+    </script>
+    </div>
+
+<script data-nocturne="true"> $(function () {
+
+}); </script>
+
+
+<style type="text/css">
+#new-resource-form tr td {
+padding-top: 0.5em;
+}
+#new-resource-form input:not([type="submit"]) {
+font-size: 0.8em;
+}
+#new-resource-form select {
+font-size: 0.8em;
+}
+.new-resource-error {
+font-size: 0.8em;
+}
+.resource-locale {
+color: #666;
+font-family: Consolas, "Andale Mono WT", "Andale Mono", "Lucida Console", "Lucida Sans Typewriter", "DejaVu Sans Mono", "Bitstream Vera Sans Mono", "Liberation Mono", "Nimbus Mono L", Monaco, "Courier New", Courier, monospace;
+}
+</style>
+<div class="roundbox sidebox sidebar-menu borderTopRound " style="">
+<div class="caption titled">&rarr; Contest materials
+<div class="top-links">
+</div>
+</div>
+<ul>
+<li>
+<span>
+<a href="/blog/entry/122643" title="Codeforces Round 911 (Div. 2)" target="_blank">Announcement <span class="resource-locale">(en)</span></a>
+</span>
+<span style="float: right;">
+<img class="delete-resource-link" resourceIds="23146" resourceName="Codeforces Round 911 (Div. 2)"
+resourceManual="true" src="//codeforces.com/codeforces.org/s/26451/images/icons/close-10x10.png"
+style="position: relative;bottom: -1px;left: 1px;cursor: pointer;"/>
+</span>
+<div style="clear: both;"></div>
+</li>
+<li>
+<span>
+<a href="/blog/entry/122677" title="Codeforces Round 911 (Div. 2) Editorial" target="_blank">Tutorial <span class="resource-locale">(en)</span></a>
+</span>
+<span style="float: right;">
+<img class="delete-resource-link" resourceIds="23167" resourceName="Codeforces Round 911 (Div. 2) Editorial"
+resourceManual="true" src="//codeforces.com/codeforces.org/s/26451/images/icons/close-10x10.png"
+style="position: relative;bottom: -1px;left: 1px;cursor: pointer;"/>
+</span>
+<div style="clear: both;"></div>
+</li>
+</ul>
+</div></div>
+                    </div>
+        </div>
+            <br style="clear: both;"/>
+            <div id="footer">
+                <div><a href="https://codeforces.com/">Codeforces</a> (c) Copyright 2010-2026 Mike Mirzayanov</div>
+                <div>The only programming contests Web 2.0 platform</div>
+                    <div>Server time: <span class="format-timewithseconds" data-locale="en">Nov/27/2026 19:58:51</span> (k1).</div>
+                    <div>Mobile version, switch to <a rel="nofollow" class="switchToDesktop" href="?mobile=false">desktop version</a>.</div>
+                <div class="smaller">
+                    <a href="/privacy">Privacy Policy</a>
+                    |
+                    <a href="/terms">Terms and Conditions</a>
+                </div>
+
+                    <div style="margin-top: 25px;">
+                        Supported by
+                    </div>
+                        <div style="text-align: center; margin-top: 8px;">
+                            <a href="https://telegram.org/"><img style="width: 60px;" src="//codeforces.com/codeforces.org/s/26451/images/telegram-100x100.png" alt="Telegram" title="Telegram"/></a>
+                        </div>
+            </div>
+        <script type="text/javascript">
+            $(function() {
+                $(".switchToMobile").click(function() {
+                    Codeforces.redirect(Codeforces.updateUrlParameter(document.location.href, "mobile", "true"));
+                    return false;
+                });
+                $(".switchToDesktop").click(function() {
+                    Codeforces.redirect(Codeforces.updateUrlParameter(document.location.href, "mobile", "false"));
+                    return false;
+                });
+            });
+        </script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            if ($(window).width() < 1600) {
+                $('.button-up').css('width', '30px').css('line-height', '30px').css('font-size', '20px');
+            }
+
+            if ($(window).width() >= 1200) {
+                $ (window).scroll (function () {
+                    if ($ (this).scrollTop () > 100) {
+                        $ ('.button-up').fadeIn();
+                    } else {
+                        $ ('.button-up').fadeOut();
+                    }
+                });
+
+                $('.button-up').click(function () {
+                    $('body,html').animate({
+                        scrollTop: 0
+                    }, 500);
+                    return false;
+                });
+
+                $('.button-up').hover(function () {
+                    $(this).animate({
+                        'opacity':'1'
+                    }).css({'background-color':'#e7ebf0','color':'#6a86a4'});
+                }, function () {
+                    $(this).animate({
+                        'opacity':'0.7'
+                    }).css({'background':'none','color':'#d3dbe4'});;
+                });
+            }
+
+            Codeforces.focusOnError();
+
+            Codeforces.setCopiedToClipboardText("Copied to clipboard");
+            Codeforces.listenCopyable();
+        });
+    </script>
+    <div class="userListsFacebox" style="display:none;">
+        <div style="padding: 0.5em; width: 600px; max-height: 200px; overflow-y: auto">
+<div class="datatable"
+     
+     style="background-color: #E1E1E1; padding-bottom: 3px;">
+            <div class="lt">&nbsp;</div>
+            <div class="rt">&nbsp;</div>
+            <div class="lb">&nbsp;</div>
+            <div class="rb">&nbsp;</div>
+
+            <div style="padding: 4px 0 0 6px;font-size:1.4rem;position:relative;">
+                User lists
+
+                <div style="position:absolute;right:0.25em;top:0.35em;">
+                    <span style="padding:0;position:relative;bottom:2px;" class="rowCount"></span>
+
+                    <img class="closed" src="//codeforces.com/codeforces.org/s/26451/images/icons/magnifier-medium.png"/>
+
+                    <span class="filter" style="display:none;">
+                        <img class="opened" src="//codeforces.com/codeforces.org/s/26451/images/icons/control-270.png"/>
+                        <input style="padding:0 0 0 20px;position:relative;bottom:2px;border:1px solid #aaa;height:17px;font-size:1.3rem;"/>
+                    </span>
+                </div>
+            </div>
+            <div style="background-color: white;margin:0.3em 3px 0 3px;position:relative;">
+            <div class="ilt">&nbsp;</div>
+            <div class="irt">&nbsp;</div>
+            <table class="">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    <script type="text/javascript">
+        $(document).ready(function () {
+                // Create new ':containsIgnoreCase' selector for search
+                jQuery.expr[':'].containsIgnoreCase = function(a, i, m) {
+                    return jQuery(a).text().toUpperCase()
+                            .indexOf(m[3].toUpperCase()) >= 0;
+                };
+
+                if (window.updateDatatableFilter == undefined) {
+                    window.updateDatatableFilter = function(i) {
+                        var parent = $(i).parent().parent().parent().parent();
+                        $("tr.no-items", parent).remove();
+                        $("tr", parent).hide().removeClass('visible');
+                        var text = $(i).val();
+                        if (text) {
+                            $("tr" + ":containsIgnoreCase('" + text + "')", parent).show().addClass('visible');
+                        } else {
+                            parent.find(".rowCount").text("");
+                            $("tr", parent).show().addClass('visible');
+                        }
+
+                        var found = false;
+                        var visibleRowCount = 0;
+                        $("tr", parent).each(function () {
+                            if (!found) {
+                                if ($(this).find("th").size() > 0) {
+                                    $(this).show().addClass('visible');
+                                    found = true;
+                                }
+                            }
+                            if ($(this).hasClass('visible')) {
+                                visibleRowCount++;
+                            }
+                        });
+                        if (text) {
+                            parent.find(".rowCount").text("Matches: " + (visibleRowCount - (found ? 1 : 0)));
+                        }
+                        if (visibleRowCount == (found ? 1 : 0)) {
+                            $("<tr class='no-items visible'><td style=\"text-align:left;\"colspan=\"32\">No items<\/td><\/tr>").appendTo($(parent).find('table'));
+                        }
+                        $(parent).find("tr td").removeClass("dark");
+                        $(parent).find("tr.visible:odd td").addClass("dark");
+                    }
+
+                    $(".datatable .closed").click(function () {
+                        var parent = $(this).parent();
+                        $(this).hide();
+                        $(".filter", parent).fadeIn(function () {
+                            $("input", parent).val("").focus().css("border", "1px solid #aaa");
+                        });
+                    });
+
+                    $(".datatable .opened").click(function () {
+                        var parent = $(this).parent().parent();
+                        $(".filter", parent).fadeOut(function () {
+                            $(".closed", parent).show();
+                            $("input", parent).val("").each(function () {
+                                window.updateDatatableFilter(this);
+                            });
+                        });
+                    });
+
+                    $(".datatable .filter input").keyup(function(e) {
+                        window.updateDatatableFilter(this);
+                        e.preventDefault();
+                        e.stopPropagation();
+                    });
+
+                    $(".datatable table").each(function () {
+                        var found = false;
+                        $("tr", this).each(function () {
+                            if (!found && $(this).find("th").size() == 0) {
+                                found = true;
+                            }
+                        });
+                        if (!found) {
+                            $("<tr class='no-items visible'><td style=\"text-align:left;\"colspan=\"32\">No items<\/td><\/tr>").appendTo(this);
+                        }
+                    });
+
+                    // Applies styles to datatables.
+                    $(".datatable").each(function () {
+                        $(this).find("tr:first th").addClass("top");
+                        $(this).find("tr:last td").addClass("bottom");
+                        $(this).find("tr:odd td").addClass("dark");
+                        $(this).find("tr td:first-child, tr th:first-child").addClass("left");
+                        $(this).find("tr td:last-child, tr th:last-child").addClass("right");
+                    });
+
+                    $(".datatable table.tablesorter").each(function () {
+                        $(this).bind("sortEnd", function () {
+                            $(".datatable").each(function () {
+                                $(this).find("th, td")
+                                    .removeClass("top").removeClass("bottom")
+                                    .removeClass("left").removeClass("right")
+                                    .removeClass("dark");
+                                $(this).find("tr:first th").addClass("top");
+                                $(this).find("tr:last td").addClass("bottom");
+                                $(this).find("tr:odd td").addClass("dark");
+                                $(this).find("tr td:first-child, tr th:first-child").addClass("left");
+                                $(this).find("tr td:last-child, tr th:last-child").addClass("right");
+                            });
+                        });
+                    });
+                }
+        });
+    </script>
+        </div>
+    </div>
+    <script type="application/javascript">
+        $(function() {
+            $(".userListMarker").click(function() {
+                $.post("/data/lists", {action: "findTouched"}, function(json) {
+                    Codeforces.facebox(".userListsFacebox");
+                    var tbody = $("#facebox tbody");
+                    tbody.empty();
+                    for (var i in json) {
+                        tbody.append(
+                            $("<tr></tr>").append(
+                                $("<td></td>").attr("data-readKey", json[i].readKey).text(json[i].name)
+                            )
+                        );
+                    }
+                    Codeforces.updateDatatables();
+                    tbody.find("td").css("cursor", "pointer").click(function() {
+                        document.location = Codeforces.updateUrlParameter(document.location.href, "list", $(this).attr("data-readKey"));
+                    });
+                }, "json");
+            });
+        });
+    </script>
+</div>
+    <script type="application/javascript">
+        if ('serviceWorker' in navigator && 'fetch' in window && 'caches' in window) {
+            navigator.serviceWorker.register('/service-worker-26451.js')
+                .then(function (registration) {
+                    console.log('Service worker registered: ', registration);
+                })
+                .catch(function (error) {
+                    console.log('Registration failed: ', error);
+                });
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a612ae112f204679',t:'MTc5NTc5ODczMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a612ae112f204679',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>tourist - Codeforces</title>
+</head>
+<body>
+<div id="header">
+  <div class="title">Codeforces</div>
+  <div class="lang-chooser">
+    <div style="text-align: right;">
+      <a href="/profile/tourist">tourist</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </div>
+</div>
+<div id="body">
+  <div class="second-level-menu">
+    <ul class="second-level-menu-list">
+      <li class="current"><a href="/profile/tourist">PROFILE</a></li>
+      <li><a href="/profile/tourist/blog">BLOG</a></li>
+      <li><a href="/submissions/tourist">SUBMISSIONS</a></li>
+      <li><a href="/contests/with/tourist">CONTESTS</a></li>
+    </ul>
+  </div>
+  <div id="pageContent" class="content-with-sidebar">
+    <div class="userbox">
+      <!-- CF 真实结构：外框定高，里面是一层带 background-image 的空 div -->
+      <div class="title-photo" style="height: 12em;">
+        <div style="height: 12em; background-image: url(/avatar.svg); background-position: center;"></div>
+      </div>
+      <div class="info">
+        <ul>
+          <li>Gennady Korotkevich, Gomel, Belarus</li>
+          <li>From ITMO University</li>
+          <li>Legendary grandmaster</li>
+          <li>Contest rating: 3408 (max. tourist, 4009)</li>
+          <li>Contribution: +110</li>
+          <li>Friend of: 91986 users</li>
+          <li>Last visit: 55 minutes ago</li>
+          <li>Registered: 17 years ago</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 官方 rating 图：canvas 拉满 1000px，手机上会被压扁 -->
+    <div class="roundbox" style="margin-top: 2em">
+      <div class="caption titled">Rating</div>
+      <div class="user-rate-graph" style="height: 200px">
+        <canvas width="1000" height="300"></canvas>
+      </div>
+    </div>
+
+    <!-- 官方贡献热力图：一行 200 多个格子，直接横向溢出 -->
+    <div class="roundbox">
+      <div class="caption titled">Contribution</div>
+      <div class="contribution-graph">
+        <div class="calendar" style="display: flex; gap: 2px">
+          <i style="width:12px;height:12px;background:#ebedf0"></i><i style="width:12px;height:12px;background:#9be9a8"></i>
+          <i style="width:12px;height:12px;background:#40c463"></i><i style="width:12px;height:12px;background:#30a14e"></i>
+          <i style="width:12px;height:12px;background:#216e39"></i><i style="width:12px;height:12px;background:#ebedf0"></i>
+          <i style="width:12px;height:12px;background:#40c463"></i><i style="width:12px;height:12px;background:#ebedf0"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="roundbox">
+      <div class="caption">Recent actions</div>
+      <div class="content">nothing here</div>
+    </div>
+  </div>
+  <div id="sidebar">
+    <div class="roundbox"><div class="caption">Contest history</div></div>
+  </div>
+</div>
+</body>
+</html>
