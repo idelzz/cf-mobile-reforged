@@ -1255,7 +1255,10 @@ html body #pageContent .problem-statement .header .cfm-pstat {
 .cfm-tr.is-fail { border-left-color: var(--warn); color: var(--warn); }
 
 html[data-cfm-tr="orig"] .cfm-tr { display: none !important; }
-html[data-cfm-tr="only"] .cfm-src { display: none !important; }
+/* 「仅翻译」只藏题面原文段落：必须限定在 .problem-statement 内。
+   以前写成全局 .cfm-src，而内联提交面板的 <textarea> 也叫 .cfm-src，
+   于是用户一切到「仅翻译」模式，提交代码框就被 display:none 整个抹掉。 */
+html[data-cfm-tr="only"] .problem-statement .cfm-src { display: none !important; }
 html[data-cfm-tr="only"] .cfm-tr { margin-bottom: 1em; }
 
 /* 沉浸模式：只剩正文 */
@@ -1591,7 +1594,12 @@ html body .cfm-lang {
   line-height: 1 !important;
   cursor: pointer;
 }
-html body textarea.cfm-src {
+/* 提交框用独立类名 cfm-code，绝不能和题面原文段落的 .cfm-src 共用：
+   翻译模块会批量 remove('cfm-src')（重新翻译 / 清缓存），共用类名会让
+   文本框瞬间丢掉全部尺寸与等宽字体，缩成 44px 的一小条。
+   display:block !important 是最后一道保险：任何翻译模式的隐藏规则都压不掉它。 */
+html body #cfmSubmitPanel textarea.cfm-code {
+  display: block !important;
   width: 100% !important; min-height: 200px; max-height: 64vh;
   font-family: var(--mono) !important;
   font-size: 12.5px !important; line-height: 1.6 !important;
@@ -2410,7 +2418,7 @@ html body .diff-notifier {
   .cfm-bar-title { font-size: 20px; padding-left: 14px; }
   .cfm-bar-logo { margin-left: 4px; margin-right: 10px; }
   .cfm-bar-logo img { height: 28px; }
-  html body textarea.cfm-src { min-height: 260px; }
+  html body #cfmSubmitPanel textarea.cfm-code { min-height: 260px; }
   .cfm-fab { display: none; }
   #cfmMenuBtn { display: none; }        /* 左栏常驻，汉堡键没有意义了 */
 

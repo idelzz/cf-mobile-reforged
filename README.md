@@ -57,6 +57,16 @@ CF 用 `jquery.jgrowl` 弹「提交成功 / 系统公告 / 比赛提醒」，定
 - 字段不靠猜：打开面板附近时抓一次官方 Submit 页（同源 `fetch`，带 cookie），把它的 `csrf_token` / `action` / `tabSize` 等 hidden 字段和语言列表原样搬过来，题号按当前题覆盖（`submittedProblemIndex`，题库路由自动换成 `submittedProblemCode`）
 - 语言选最近一次用过的那个（记在本地），Ctrl / ⌘ + Enter 快捷提交
 - 没登录 / 抓不到表单时会退化成「去官方提交页」的链接，不会白屏
+- 提交地址锁定为按当前路由拼出的目标并写成绝对 URL（抗 `<base>`）：官方表单里有个 `<input name="action">` 会遮蔽 `form.action` 这个 IDL 属性，任何 `form.action = ...` 都静默失效，所以一律用 `setAttribute`
+
+**代码文本框不会再「不见了」（v3.1）**
+
+这个坑是类名撞车：题面「原文段落」和提交面板的 `<textarea>` 都叫 `.cfm-src`。于是
+
+- 切到**仅翻译**模式（该偏好会被记住）时，`html[data-cfm-tr="only"] .cfm-src { display:none }` 连文本框一起抹掉，`height/width` 直接归零；
+- 点**重新翻译** / 清缓存时，`$$('.cfm-src').forEach(n => n.classList.remove('cfm-src'))` 把文本框的类名剥掉，它立刻失去 200px 的 `min-height` 和等宽字体，缩成 44px 的一小条。
+
+现在文本框改用独立类名 `cfm-code`，翻译侧所有 `.cfm-src` 选择器都限定在 `.problem-statement` 内，提交面板另加 `display:block !important` 兜底。三种翻译模式、沉浸模式、重新翻译、桌面与深色下都验证过文本框保持 200/260px 与 12.5px 等宽字体，题面翻译的模式切换本身不受影响。
 
 **个人页的图表是重写的，不是换皮**
 
@@ -76,6 +86,7 @@ CF 用 `jquery.jgrowl` 弹「提交成功 / 系统公告 / 比赛提醒」，定
 ![桌面端](preview/27-桌面端-个人页.png)
 ![比赛题目列表](preview/38-比赛题号格子.png)
 ![题面提交面板](preview/30-题面提交面板.png)
+![仅翻译模式下代码框仍在](preview/46-提交代码框-仅翻译.png)
 ![角落通知](preview/37-角落通知.png)
 ![榜单](preview/44-榜单-手机.png)
 ![设置页](preview/45-设置页-m.png)
@@ -139,6 +150,7 @@ node test-v26.mjs          # 顶栏 logo、内联提交面板（真发 multipart
 node test-v28.mjs          # 角落通知、题号方块、头像完整显示、logo 尺寸、比赛列表不截断、榜单逐行对齐
 node test-v29.mjs          # 左栏高亮唯一、榜单原生对齐（含短行/横滑吸附）、「我的比赛」六列不截断
 node test-v30.mjs          # 50 条：榜单表头表体同对齐/无冻结列、show unofficial 不跳主页（含 <base> 场景）、设置页不跳页底、设置页头像不偏不裁（含深色）
+node test-v31.mjs          # 88 条：三种翻译模式/沉浸模式/重新翻译/桌面深浅色下提交代码框始终可见，题面翻译切换不受影响，真发 multipart 提交
 node test-extension.mjs    # Edge 无头加载真扩展，验证 DNR 拦截
 ```
 

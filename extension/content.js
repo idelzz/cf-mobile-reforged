@@ -32,8 +32,8 @@
 // [油猴头部]  @name         Codeforces Mobile · Reforged (CF 移动端重构)
 // [油猴头部]  @name:zh-CN   Codeforces 移动端 · 重构版
 // [油猴头部]  @namespace    https://github.com/idelzz/cf-mobile-reforged
-// [油猴头部]  @version      3.0.0
-// [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板、比赛列表与「我的比赛」卡片化、榜单表头表体严格同对齐且取消冻结列、show unofficial 不再跳主页、设置页不再跳页底且头像居中、官方角落通知接管，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
+// [油猴头部]  @version      3.1.0
+// [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板（仅翻译 / 重新翻译都不会弄丢代码框）、比赛列表与「我的比赛」卡片化、榜单表头表体严格同对齐且取消冻结列、show unofficial 不再跳主页、设置页不再跳页底且头像居中、官方角落通知接管，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // [油猴头部]  @author       CFM
 // [油猴头部]  @match        https://codeforces.com/*
 // [油猴头部]  @match        https://www.codeforces.com/*
@@ -1571,7 +1571,7 @@
    * ══════════════════════════════════════════════════════════════════════════ */
 
   const PROF_RE = /^\/profile\/([^/?#]+)\/?$/;
-  const CFM_VER = '3.0';
+  const CFM_VER = '3.1';
   const DAY_MS = 86400000;
   const RATING_BANDS = [1200, 1400, 1600, 1900, 2100, 2400];
   const MONTH_CN = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
@@ -2798,7 +2798,7 @@
                 '<option value="">正在读取语言列表…</option>' +
               '</select>' +
             '</div>' +
-            '<textarea class="cfm-src" name="source" spellcheck="false" autocomplete="off" ' +
+            '<textarea class="cfm-code" name="source" spellcheck="false" autocomplete="off" ' +
               'autocapitalize="off" autocorrect="off" ' +
               'placeholder="把代码粘贴到这里，然后点提交（Ctrl / ⌘ + Enter 也可以）"></textarea>' +
             '<div class="cfm-submit-foot">' +
@@ -2814,7 +2814,7 @@
 
     const form = $('form', card);
     const langSel = $('.cfm-lang', card);
-    const ta = $('.cfm-src', card);
+    const ta = $('.cfm-code', card);
     const msg = $('[data-cfm-msg]', card);
     const btn = $('button[type="submit"]', card);
 
@@ -2840,9 +2840,12 @@
           if (!m) throw new Error('no-form');
           meta = m;
 
-          if (m.action) {
-            try { form.action = new URL(m.action, location.origin).href; } catch (e) { /* ignore */ }
-          }
+          // 提交地址始终用我们按路由拼出来的 target.url，不采用抓来的 m.action：
+          // 官方提交页在未指定题目时 action 可能指向别的路由，覆盖后会投错场。
+          // 写成绝对 URL 还有一层作用：站点若插了 <base href="/">，相对 action 会被解析到站点根。
+          // 注意官方表单里有 <input name="action">，它会遮蔽 form.action 这个 IDL 属性
+          // （读出来是 input 元素），所以必须 setAttribute 而不是 form.action = ...
+          try { form.setAttribute('action', new URL(target.url, location.origin).href); } catch (e) { /* ignore */ }
           if (m.enctype) form.setAttribute('enctype', m.enctype);
 
           if (m.langs.length) {
@@ -3622,8 +3625,10 @@
 
     if (force) {
       $$('.cfm-tr').forEach((n) => n.remove());
-      $$('.cfm-src').forEach((n) => n.classList.remove('cfm-src'));
-      $$('[data-cfm-tr-done]').forEach((n) => { n.removeAttribute('data-cfm-tr-done'); });
+      // 只清题面里的原文标记：以前是全局 .cfm-src，会把内联提交面板的
+      // <textarea class="cfm-src"> 一起剥掉类名，文本框瞬间缩成一小条。
+      $$('.problem-statement .cfm-src').forEach((n) => n.classList.remove('cfm-src'));
+      $$('.problem-statement [data-cfm-tr-done]').forEach((n) => { n.removeAttribute('data-cfm-tr-done'); });
     }
 
     const blocks = collectTrBlocks();

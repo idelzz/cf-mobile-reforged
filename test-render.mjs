@@ -129,7 +129,7 @@ async function inspect(page) {
       })(),
       readbar: !!document.querySelector('.cfm-readbar'),
       trBlocks: document.querySelectorAll('.cfm-tr').length,
-      srcBlocks: document.querySelectorAll('.cfm-src').length,
+      srcBlocks: document.querySelectorAll('.problem-statement .cfm-src').length,
       tblW: (() => { const t = document.querySelector('.cfm-tbl'); return t ? rect(t) : null; })(),
       overflowers: Array.prototype.slice.call(document.querySelectorAll('body *'))
         .filter((el) => {

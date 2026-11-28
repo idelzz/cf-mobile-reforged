@@ -1269,7 +1269,7 @@
    * ══════════════════════════════════════════════════════════════════════════ */
 
   const PROF_RE = /^\/profile\/([^/?#]+)\/?$/;
-  const CFM_VER = '3.0';
+  const CFM_VER = '3.1';
   const DAY_MS = 86400000;
   const RATING_BANDS = [1200, 1400, 1600, 1900, 2100, 2400];
   const MONTH_CN = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
@@ -2496,7 +2496,7 @@
                 '<option value="">正在读取语言列表…</option>' +
               '</select>' +
             '</div>' +
-            '<textarea class="cfm-src" name="source" spellcheck="false" autocomplete="off" ' +
+            '<textarea class="cfm-code" name="source" spellcheck="false" autocomplete="off" ' +
               'autocapitalize="off" autocorrect="off" ' +
               'placeholder="把代码粘贴到这里，然后点提交（Ctrl / ⌘ + Enter 也可以）"></textarea>' +
             '<div class="cfm-submit-foot">' +
@@ -2512,7 +2512,7 @@
 
     const form = $('form', card);
     const langSel = $('.cfm-lang', card);
-    const ta = $('.cfm-src', card);
+    const ta = $('.cfm-code', card);
     const msg = $('[data-cfm-msg]', card);
     const btn = $('button[type="submit"]', card);
 
@@ -2538,9 +2538,12 @@
           if (!m) throw new Error('no-form');
           meta = m;
 
-          if (m.action) {
-            try { form.action = new URL(m.action, location.origin).href; } catch (e) { /* ignore */ }
-          }
+          // 提交地址始终用我们按路由拼出来的 target.url，不采用抓来的 m.action：
+          // 官方提交页在未指定题目时 action 可能指向别的路由，覆盖后会投错场。
+          // 写成绝对 URL 还有一层作用：站点若插了 <base href="/">，相对 action 会被解析到站点根。
+          // 注意官方表单里有 <input name="action">，它会遮蔽 form.action 这个 IDL 属性
+          // （读出来是 input 元素），所以必须 setAttribute 而不是 form.action = ...
+          try { form.setAttribute('action', new URL(target.url, location.origin).href); } catch (e) { /* ignore */ }
           if (m.enctype) form.setAttribute('enctype', m.enctype);
 
           if (m.langs.length) {

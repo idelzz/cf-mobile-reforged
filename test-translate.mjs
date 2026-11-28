@@ -101,7 +101,7 @@ let ydSignOk = null;
 
   report.ai = await page.evaluate(() => {
     const tr = Array.prototype.slice.call(document.querySelectorAll('.cfm-tr'));
-    const src = document.querySelectorAll('.cfm-src');
+    const src = document.querySelectorAll('.problem-statement .cfm-src');
     const html = tr.map((n) => n.innerHTML).join('\n');
     return {
       trCount: tr.length,
@@ -119,14 +119,14 @@ let ydSignOk = null;
   await page.click('[data-tr-mode="only"]');
   await page.waitForTimeout(250);
   report.onlyMode = await page.evaluate(() => {
-    const s = document.querySelector('.cfm-src');
+    const s = document.querySelector('.problem-statement .cfm-src');
     const t = document.querySelector('.cfm-tr');
     return { srcDisplay: s ? getComputedStyle(s).display : null, trDisplay: t ? getComputedStyle(t).display : null };
   });
   await page.click('[data-tr-mode="orig"]');
   await page.waitForTimeout(250);
   report.origMode = await page.evaluate(() => {
-    const s = document.querySelector('.cfm-src');
+    const s = document.querySelector('.problem-statement .cfm-src');
     const t = document.querySelector('.cfm-tr');
     return { srcDisplay: s ? getComputedStyle(s).display : null, trDisplay: t ? getComputedStyle(t).display : null };
   });

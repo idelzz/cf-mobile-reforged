@@ -554,8 +554,10 @@
 
     if (force) {
       $$('.cfm-tr').forEach((n) => n.remove());
-      $$('.cfm-src').forEach((n) => n.classList.remove('cfm-src'));
-      $$('[data-cfm-tr-done]').forEach((n) => { n.removeAttribute('data-cfm-tr-done'); });
+      // 只清题面里的原文标记：以前是全局 .cfm-src，会把内联提交面板的
+      // <textarea class="cfm-src"> 一起剥掉类名，文本框瞬间缩成一小条。
+      $$('.problem-statement .cfm-src').forEach((n) => n.classList.remove('cfm-src'));
+      $$('.problem-statement [data-cfm-tr-done]').forEach((n) => { n.removeAttribute('data-cfm-tr-done'); });
     }
 
     const blocks = collectTrBlocks();

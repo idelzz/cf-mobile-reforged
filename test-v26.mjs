@@ -170,7 +170,7 @@ async function main() {
   });
 
   await page.evaluate(() => {
-    const ta = document.querySelector('#cfmSubmitPanel .cfm-src');
+    const ta = document.querySelector('#cfmSubmitPanel .cfm-code');
     ta.value = '#include <bits/stdc++.h>\nint main(){return 0;}';
     ta.dispatchEvent(new Event('input', { bubbles: true }));
   });
