@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta id="viewport" name="viewport" content="width=device-width, initial-scale=0.01"/>
+<title>Settings - Codeforces</title>
+</head>
+<body>
+<div id="body">
+  <div class="second-level-menu"><ul>
+    <li><a href="/settings/general">General</a></li>
+    <li><a href="/settings/social">Social</a></li>
+    <li><a href="/settings/account">Account</a></li>
+    <li><a href="/settings/notifications">Notifications</a></li>
+    <li><a href="/settings/appearance">Appearance</a></li>
+  </ul></div>
+
+  <div class="content-with-sidebar">
+    <div id="pageContent">
+      <div class="settings-block">
+        <div class="caption titled">General settings</div>
+        <form action="" method="post" id="settingsForm">
+          <input type="hidden" name="csrf_token" value="7d394ea2091df426996dae09fe34dace"/>
+          <input type="hidden" name="action" value="saveSettings"/>
+          <table class="settings">
+            <tr>
+              <td class="settings-item-name">Avatar</td>
+              <td class="settings-item-value">
+                <!-- CF 的设置页头像框：外框定尺寸 + overflow hidden，内层用负偏移把
+                     裁剪后的大图摆正。个人页 hero 是另一套结构。 -->
+                <div class="title-photo" style="width:120px;height:120px;overflow:hidden;border:1px solid #ccc;">
+                  <div style="position:relative;top:-14px;left:-8px;">
+                    <img src="/userpic/422/avatar/friend.jpg" width="140" height="140" alt="avatar"/>
+                  </div>
+                </div>
+                <div><input type="file" name="avatar" size="20"/></div>
+              </td>
+            </tr>
+            <tr><td class="settings-item-name">First name</td><td class="settings-item-value"><input type="text" name="firstName" value="Ideal"/></td></tr>
+            <tr><td class="settings-item-name">Last name</td><td class="settings-item-value"><input type="text" name="lastName" value="Z"/></td></tr>
+            <tr><td class="settings-item-name">Country</td><td class="settings-item-value"><select name="country"><option>China</option><option>Russia</option></select></td></tr>
+            <tr><td class="settings-item-name">City</td><td class="settings-item-value"><input type="text" name="city" value="Shanghai"/></td></tr>
+            <tr><td class="settings-item-name">Organization</td><td class="settings-item-value"><input type="text" name="organization" value=""/></td></tr>
+            <tr><td class="settings-item-name">Language</td><td class="settings-item-value"><select name="language"><option>English</option><option>Russian</option></select></td></tr>
+            <tr><td class="settings-item-name">Time zone</td><td class="settings-item-value"><select name="timezone"><option>UTC+8</option></select></td></tr>
+            <tr><td class="settings-item-name">Show unofficial</td><td class="settings-item-value"><input type="checkbox" name="foo"/></td></tr>
+            <tr><td class="settings-item-name">Email</td><td class="settings-item-value"><input type="text" name="email" value="i@example.com"/></td></tr>
+            <tr><td class="settings-item-name">Notify about contests</td><td class="settings-item-value"><input type="checkbox" name="n1" checked/></td></tr>
+            <tr><td class="settings-item-name">Notify about messages</td><td class="settings-item-value"><input type="checkbox" name="n2"/></td></tr>
+            <tr><td class="settings-item-name">Open in new tab</td><td class="settings-item-value"><input type="checkbox" name="n3"/></td></tr>
+            <tr><td class="settings-item-name">Hide tags</td><td class="settings-item-value"><input type="checkbox" name="n4"/></td></tr>
+            <tr><td class="settings-item-name">Code editor theme</td><td class="settings-item-value"><select name="editor"><option>Light</option><option>Dark</option></select></td></tr>
+            <tr><td class="settings-item-name">Font size</td><td class="settings-item-value"><input type="text" name="font" value="14"/></td></tr>
+            <tr><td class="settings-item-name">Tab width</td><td class="settings-item-value"><input type="text" name="tab" value="4"/></td></tr>
+            <tr><td class="settings-item-name">Default language</td><td class="settings-item-value"><select name="lang"><option>GNU G++17</option></select></td></tr>
+            <tr><td class="settings-item-name">Blog theme</td><td class="settings-item-value"><select name="blog"><option>Default</option></select></td></tr>
+            <tr><td class="settings-item-name">Show rating</td><td class="settings-item-value"><input type="checkbox" name="n5" checked/></td></tr>
+            <tr><td class="settings-item-name">Show contribution</td><td class="settings-item-value"><input type="checkbox" name="n6"/></td></tr>
+            <tr><td class="settings-item-name">Compact tables</td><td class="settings-item-value"><input type="checkbox" name="n7"/></td></tr>
+            <tr><td class="settings-item-name">Enable MathJax</td><td class="settings-item-value"><input type="checkbox" name="n8" checked/></td></tr>
+            <tr><td class="settings-item-name">Avatar border</td><td class="settings-item-value"><input type="checkbox" name="n9"/></td></tr>
+            <tr><td class="settings-item-name">Signature</td><td class="settings-item-value"><textarea name="sig" rows="3">hello</textarea></td></tr>
+            <tr><td class="settings-item-name">About me</td><td class="settings-item-value"><textarea name="about" rows="3">cf user</textarea></td></tr>
+            <tr><td class="settings-item-name">Custom CSS</td><td class="settings-item-value"><textarea name="css" rows="3"></textarea></td></tr>
+            <tr><td class="settings-item-name">Save changes</td><td class="settings-item-value"><input type="submit" value="Save"/></td></tr>
+          </table>
+        </form>
+      </div>
+    </div>
+
+    <div id="sidebar">
+      <div class="roundbox"><div class="caption titled">Settings</div>
+        <ul><li><a href="/settings/general">General</a></li><li><a href="/settings/social">Social</a></li></ul>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="footer"><div>Codeforces (c) Copyright 2010-2026</div></div>
+</body>
+</html>

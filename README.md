@@ -23,18 +23,23 @@ Codeforces 的移动端不是「响应式」，而是把 885px 的桌面站用 `
 | --- | --- |
 | 题库 / 题单 | 100 题一页的表格重排成卡片，标签、难度色、通过人数、搜索框 |
 | 题面 | 阅读工具栏：双语 / 仅原文 / 仅译文、沉浸模式、翻译（有道 / DeepL / DeepSeek）；末尾有**内联提交面板**（粘贴代码 → 直接交本题） |
-| 榜单 | **回到原生表格**：一个 cell 都不增不删，列宽交给浏览器（表头与每一行天然对齐），只在上面叠收紧字号 / 名字省略号 / 隐藏 Hacks 列 / 前两列横向吸附；缺 cell 的行只在尾部补空格；桌面 `table-layout:fixed` + 前三列定量宽，题目列均分剩余宽度；单击直达提交（原来是双击或 Ctrl+左键） |
+| 榜单 | **回到原生表格**：一个 cell 都不增不删，列宽交给浏览器（表头与每一行天然对齐）；**表头与表体逐列同一套 `text-align` / 左右内边距**（名次、总分、题目列居中，选手列左对齐）；**不做冻结列**，横滑时整表一起走；缺 cell 的行只在尾部补空格；隐藏 Hacks 列、名字省略号；桌面 `table-layout:fixed` + 前三列定量宽，题目列均分剩余宽度；单击直达提交（原来是双击或 Ctrl+左键） |
 | 比赛 | 二级导航超出换行平铺；题目列表的题号回到**左侧小方块**（34px 直角格，已通过=绿底、尝试未过=橙底），行左侧另有与提交记录同款的 3px 状态色条；比赛列表（`/contests`）与「我的比赛」（`/contests/with/<handle>`）在窄屏都是「一场一张卡」，不再横滑、右侧不再被裁 |
 | 个人页 | hero 卡 + 数字条 + 自绘 rating 曲线 + 提交热力图 + 难度热力图（见下） |
 | 提交记录 / 源码 | 深色也能看清的代码块，源码弹层从底部升起 |
 
 **「我的比赛」不再右边被裁**
-
 `/contests/with/<handle>` 是六列（Contest / Start time / Rank / Solved / Rating change / New rating），CF 在 `th` 上写死了 `22em / 12em` 这类内联宽度，合计 700px+，窄屏只能横滑 —— 而滑动条被我们藏了，New rating 永远看不见。
 
 - 列的含义**按表头文案**认（`data-k="contest|start|rank|solved|delta|rating"`），不靠列序，CF 以后调顺序也不会错
 - 窄屏：一场一张卡（名字 / 时间 / `#2 AC 5 +26 → 3408`），零横滑
 - 桌面：清掉 `th` 的内联宽度、`table-layout:auto` + 名字列 40%，六列一屏放得下
+
+**v3.0 修掉的三个跳转 / 对齐问题**
+
+- **榜单「show unofficial」不再跳主页**：这个开关是 `<form action="">` 的 POST，空 action 在带 `<base>` 或移动 WebView 上会被解析成站点根 `/`；而且表单里那个 `<input name="action" value="toggleShowUnofficial">` 会遮蔽 `form.action` 这个 IDL 属性，任何 `form.action = ...` 的修正都会静默失效。现在显式 `setAttribute('action', 当前页绝对地址)`，并且不再搬动这个表单的 DOM 位置（搬动会让 CF 的 `change` 绑定和表单序列化踩空），label / 勾选框也压回正常基线、保证点得到。
+- **`/settings/*` 不再每次跳进就落在页面底部**：浏览器把上一次的滚动位置恢复到结构几乎一样的设置子页，叠加初始化时搬动 `#pageContent` / 侧栏触发的滚动锚定，看起来就像「自动跳到底」。现在 document-start 就把该 history entry 的 `history.scrollRestoration` 设为 `manual`、整站 `overflow-anchor:none`，并在初始化窗口内把滚动锁在起始位置（有真实输入立刻撒手），`load` 之后再兜一次。
+- **`/settings/general` 头像格子不再向下偏移 + 被截断**：CF 给 `.title-photo` 定了固定高度 + `overflow:hidden`，内层用负 `top/left` 把大图摆正；官方 CSS 被剥离后，行内 `<img>` 坐在文字基线上（下方多一段 descender）就往下偏，再被固定框裁掉下缘。现在脚本 `rebaseAvatar()` 把**所有** `.title-photo`（含设置页）统一重建成单层 `background-size:cover` 的背景层，CSS 也做等价兜底：固定方框 + 内层位移归零 + 图片 `block` 填满居中裁切。个人页 hero 仍是同一个盒子的 112px 宽版。
 
 **官方角落通知不再是「页面里的一块」**
 
@@ -72,7 +77,8 @@ CF 用 `jquery.jgrowl` 弹「提交成功 / 系统公告 / 比赛提醒」，定
 ![比赛题目列表](preview/38-比赛题号格子.png)
 ![题面提交面板](preview/30-题面提交面板.png)
 ![角落通知](preview/37-角落通知.png)
-![榜单](preview/41-榜单-手机.png)
+![榜单](preview/44-榜单-手机.png)
+![设置页](preview/45-设置页-m.png)
 ![我的比赛](preview/42-我的比赛-手机.png)
 
 ## 安装
@@ -132,6 +138,7 @@ node test-profile.mjs      # 个人页图表、难度热力图、年度筛选、
 node test-v26.mjs          # 顶栏 logo、内联提交面板（真发 multipart 表单）、样例行不闪、右栏字号、标签暗色
 node test-v28.mjs          # 角落通知、题号方块、头像完整显示、logo 尺寸、比赛列表不截断、榜单逐行对齐
 node test-v29.mjs          # 左栏高亮唯一、榜单原生对齐（含短行/横滑吸附）、「我的比赛」六列不截断
+node test-v30.mjs          # 50 条：榜单表头表体同对齐/无冻结列、show unofficial 不跳主页（含 <base> 场景）、设置页不跳页底、设置页头像不偏不裁（含深色）
 node test-extension.mjs    # Edge 无头加载真扩展，验证 DNR 拦截
 ```
 
@@ -139,11 +146,11 @@ node test-extension.mjs    # Edge 无头加载真扩展，验证 DNR 拦截
 
 ## 已知限制
 
-- 榜单在 ≤390px 下超长用户名会省略到 8.5em；题目特别多（≥9 题）时整表横滑，前两列（名次/选手）钉在左边
+- 榜单在 ≤390px 下超长用户名会省略到 8.5em；题目特别多（≥9 题）时整表横滑，**不再有冻结列**（横滑时名次/选手列会一起移走，这是 v3.0 起刻意的取舍：sticky 列与自动列宽差半像素就会互相压边）
 - `Custom Invocation` 这类超长 tab 在手机上仍会独占一行
 - 比赛进度依赖 `contest.status`：未登录 / 未参加不显示
 - 抽屉里的 rating / 头像缓存 6 小时，热力图数据缓存 12 小时
-- 头像用 `object-fit: contain` 完整显示（CF 允许传非方形图，`cover` 会把下巴裁掉）
+- 头像框统一 88px 直角方框 + `object-fit: cover` 居中裁切（个人页 hero 桌面 112px）；`.title-photo` 里的图片/背景层都被脚本重建成单层，不受 CF 原版负偏移的影响
 - 热力图基于最近 10000 次提交，超过这个量的远古日期会是空的；更早的年份要看年份下拉里有没有对应数据
 - 难度热力图依赖 `user.status` 里的 `problem.rating`，远古/未定级题目会显示成灰色
 - 个人页图表需要 CF API 可达；取不到会给一行提示，不阻塞页面

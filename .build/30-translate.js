@@ -733,6 +733,60 @@
     try { fn(); } catch (e) { if (window.console) console.warn('[CFM] ' + (name || 'adapter') + ' failed:', e); }
   }
 
+  /* ---- 初始化期间的滚动保护 ----------------------------------------------
+   * layoutColumns() / adaptSidebar() 会把 #pageContent、侧栏、二级菜单在 DOM 里搬位置
+   * （统一 appendChild 到 #body 末尾，栅格列顺序才对）。这会踩到 Chrome 的「滚动锚定」：
+   * 浏览器为了让锚点元素在视口里保持不动，会同步修改 scrollTop —— 锚点被搬到文档末尾，
+   * 页面一进去就直接滑到底。settings 这类正文整块被包在壳里的页面必现。
+   * 三道保险：
+   *   ① CSS 里 html{overflow-anchor:none}，从根上关掉锚定；
+   *   ② 初始化窗口内监听 scroll，位置一被改就拉回；
+   *   ③ 初始化结束后再校正两帧（布局可能延后一拍），有真实输入立刻撒手。 */
+  const BOOT_X = window.scrollX || 0;
+  const BOOT_Y = window.scrollY || 0;
+  const NAV_TYPE = (function () {
+    try {
+      const e = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      return (e && e.type) || 'navigate';
+    } catch (err) { return 'navigate'; }
+  })();
+  /* /settings/* 每次跳进来都落在页面底部：浏览器把上一次的滚动位置恢复了回来
+     （settings 各子页结构几乎一样，滚到底过一次后每个 tab 都被带回底部），
+     叠加我们搬动 #pageContent 之后的布局重排，看起来就像「自动跳到底」。
+     document-start 就把这个 history entry 的自动恢复关掉，只留用户主动滚动。 */
+  const IS_SETTINGS = /^\/settings(\/|$)/.test(PATH);
+  if (IS_SETTINGS && !location.hash) {
+    try { history.scrollRestoration = 'manual'; } catch (e) { /* 老浏览器没有这个 API */ }
+  }
+
+  function restoreBootScroll() {
+    if (location.hash || NAV_TYPE === 'reload' || NAV_TYPE === 'back_forward') return;
+    if (Math.abs(window.scrollY - BOOT_Y) > 1 || Math.abs(window.scrollX - BOOT_X) > 1) {
+      window.scrollTo(BOOT_X, BOOT_Y);
+    }
+  }
+
+  function withScrollGuard(fn) {
+    // 刷新 / 前进后退时浏览器会自己恢复滚动位置，别跟它抢
+    if (location.hash || NAV_TYPE === 'reload' || NAV_TYPE === 'back_forward') { fn(); return; }
+    let held = true;
+    const re = () => { if (held) restoreBootScroll(); };
+    const release = () => { held = false; window.removeEventListener('scroll', re); };
+    window.addEventListener('scroll', re, { passive: true });
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((t) => {
+      window.addEventListener(t, release, { once: true, passive: true });
+    });
+    try {
+      fn();
+    } finally {
+      restoreBootScroll();
+      requestAnimationFrame(() => { restoreBootScroll(); requestAnimationFrame(restoreBootScroll); });
+      // CF 自己的脚本可能在 load 之后才改滚动位置，多兜几拍
+      [120, 350, 700].forEach((t) => setTimeout(() => { if (held) restoreBootScroll(); }, t));
+      setTimeout(release, 900);
+    }
+  }
+
   function runAll() {
     safe(normalizeDataTables, 'normalizeDataTables');
     safe(hoistCornerNotices, 'hoistCornerNotices');
@@ -749,6 +803,8 @@
     safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
     safe(enhanceImages, 'enhanceImages');
     safe(styleContestHeader, 'styleContestHeader');
+    safe(fixShowUnofficial, 'fixShowUnofficial');
+    safe(rebaseAvatar, 'rebaseAvatar');
     safe(compactProblemMeta, 'compactProblemMeta');
     safe(initBarAutoHide, 'initBarAutoHide');
     safe(initContestStatus, 'initContestStatus');
@@ -774,9 +830,10 @@
         if (document.hidden) return;
         safe(fixDblClickOnly, 'fixDblClickOnly');
         safe(enhanceTables, 'enhanceTables');
-    safe(adaptMyContests, 'adaptMyContests');
+        safe(adaptMyContests, 'adaptMyContests');
         safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
         safe(fixStandingsTaps, 'fixStandingsTaps');
+        safe(fixShowUnofficial, 'fixShowUnofficial');
         safe(prepareAllStandings, 'prepareAllStandings');
         safe(applyContestStatus, 'applyContestStatus');
         // 官方角落通知（jGrowl）是 JS 后插的，每次冒出来都提到 body 下
@@ -822,10 +879,13 @@
     fixViewport();
     applyScheme();
     stripLegacyCSS();
-    safe(buildShell, 'buildShell');
-    safe(enhanceTitles, 'enhanceTitles');
-    runAll();
-    safe(watchMutations, 'watchMutations');
+    // 搬动 DOM 的活全部关在这层保护里跑（见 withScrollGuard）
+    withScrollGuard(() => {
+      safe(buildShell, 'buildShell');
+      safe(enhanceTitles, 'enhanceTitles');
+      runAll();
+      safe(watchMutations, 'watchMutations');
+    });
     // 页面标题可能被 CF 的 JS 后置修改
     setTimeout(() => {
       setBarTitle(pageTitle());
@@ -843,6 +903,11 @@
     fixViewport();
     stripLegacyCSS();
     safe(runAll, 'runAll@load');
+    // CF 的后置脚本 / 图片撑高页面之后再做一次校正，防止结尾又被带到页底
+    requestAnimationFrame(() => { restoreBootScroll(); setTimeout(restoreBootScroll, 260); });
+    if (IS_SETTINGS && !location.hash) {
+      try { history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
+    }
   });
 
   let vt = null;

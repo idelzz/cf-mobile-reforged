@@ -715,10 +715,11 @@
    *  每一步都可能和真实结构对不上（team 赛 / IOI 榜 / 少格行），一错就整表错位。
    *  现在一个 cell 都不增不删（除了把 Hacks 列整体隐藏），列对齐完全交给浏览器：
    *  原生表格的列宽是全局算的，表头和每一行天然对齐，少 cell 的行只会在右侧留空。
-   *  这里只干三件不改变列数的事：
+   *  这里只干两件不改变列数的事：
    *   ① 选手列内容包一层 span —— 省略号只对块级元素生效；
-   *   ② 隐藏用不上的 Hacks(*) 列（表头表体一起，列数一致所以不会错位）；
-   *   ③ 量出名次列宽写进 --cfm-stw0，给第二列的横向吸附定位。 */
+   *   ② 隐藏用不上的 Hacks(*) 列（表头表体一起，列数一致所以不会错位）。
+   *  不做冻结列：横向吸附要先量列宽，而浏览器对列宽会四舍五入，
+   *  差半个像素就是「表头和表体压边」。 */
   function prepareStandings() {
     $$('table.standings').forEach((table) => {
       if (table.dataset.cfmSt) return;
@@ -774,28 +775,11 @@
         while (td.firstChild) sp.appendChild(td.firstChild);
         td.appendChild(sp);
       });
-
-      measureStandings(table);
     });
   }
 
-  function measureStandings(table) {
-    const head = table.rows[0];
-    if (!head || !head.cells[0]) return;
-    const w0 = Math.round(head.cells[0].getBoundingClientRect().width);
-    if (w0 > 0) table.style.setProperty('--cfm-stw0', w0 + 'px');
-  }
-
-  let standingsResizeBound = false;
   function prepareAllStandings() {
     prepareStandings();
-    if (standingsResizeBound) return;
-    standingsResizeBound = true;
-    let rt = 0;
-    window.addEventListener('resize', () => {
-      clearTimeout(rt);
-      rt = setTimeout(() => $$('table.standings').forEach(measureStandings), 160);
-    }, { passive: true });
   }
 
   /** 7.5d 「我的比赛」(/contests/with/<handle>) 专属版式
@@ -1285,7 +1269,7 @@
    * ══════════════════════════════════════════════════════════════════════════ */
 
   const PROF_RE = /^\/profile\/([^/?#]+)\/?$/;
-  const CFM_VER = '2.9';
+  const CFM_VER = '3.0';
   const DAY_MS = 86400000;
   const RATING_BANDS = [1200, 1400, 1600, 1900, 2100, 2400];
   const MONTH_CN = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
@@ -2692,12 +2676,51 @@
       if ((parent.textContent || '').trim().length > 260) return;
       parent.classList.add('cfm-card');
       parent.style.cssText += ';width:auto;margin:0 0 12px;padding:12px 14px;text-align:left;';
+      // 注意：这里**不再**搬动 .toggle-show-unofficial 的容器。
+      // 那个容器里是一个 POST 表单，搬出原位会让 CF 的 change 绑定和表单序列化踩空
+      // （见 fixShowUnofficial）。浮层样式由 fixShowUnofficial 就地压平即可。
+    });
+  }
 
-      const form = $('#pageContent .toggle-show-unofficial');
-      const wrapEl = form ? form.parentElement : null;
-      if (wrapEl && wrapEl !== parent && parent.parentElement) {
-        wrapEl.style.cssText = 'float:none;position:static;bottom:auto;margin:0 0 10px;font-size:13px;color:var(--tx2);';
-        parent.parentElement.insertBefore(wrapEl, parent.nextSibling);
+  /** 8.8b 榜单的「show unofficial」开关：别让它跳回主页
+   *  两个坑叠在一起：
+   *   ① 表单是 <form action="">，空 action 在有 <base> / 移动 WebView 上会被解析成
+   *      站点根 /，POST 打到 / 后 CF 直接 302 回首页；
+   *   ② 表单里有个 <input name="action" value="toggleShowUnofficial">，
+   *      它会遮蔽 form.action 这个 IDL 属性（读出来是 input 元素而不是 URL），
+   *      任何用 form.action = ... 的修正都会静默失效 —— 必须 setAttribute。
+   *  所以显式把 action 写成当前页面的绝对 URL，并且只压平浮层样式、不搬 DOM。 */
+  function fixShowUnofficial() {
+    $$('form.toggle-show-unofficial').forEach((form) => {
+      if (form.dataset.cfmUno) return;
+      form.dataset.cfmUno = '1';
+      form.setAttribute('action', location.origin + location.pathname + location.search);
+      form.setAttribute('method', 'post');
+      const holder = form.parentElement;
+      if (holder) {
+        holder.style.setProperty('float', 'none', 'important');
+        holder.style.setProperty('position', 'static', 'important');
+        holder.style.setProperty('display', 'block', 'important');
+        holder.style.setProperty('clear', 'both', 'important');
+        holder.style.setProperty('margin', '0 0 10px', 'important');
+        holder.style.setProperty('font-size', '13px', 'important');
+        holder.style.setProperty('color', 'var(--tx2)', 'important');
+      }
+      // 勾选框/文字要真的能点：某些 CF 皮肤给 label 挂了偏移，压回正常基线
+      const box = form.querySelector('input[name="showUnofficial"]');
+      const label = form.querySelector('label[for="showUnofficial"]');
+      if (box) {
+        box.style.setProperty('position', 'static', 'important');
+        box.style.setProperty('width', '16px', 'important');
+        box.style.setProperty('height', '16px', 'important');
+        box.style.setProperty('vertical-align', 'middle', 'important');
+        box.style.setProperty('cursor', 'pointer', 'important');
+      }
+      if (label) {
+        label.style.setProperty('position', 'static', 'important');
+        label.style.setProperty('bottom', 'auto', 'important');
+        label.style.setProperty('vertical-align', 'middle', 'important');
+        label.style.setProperty('cursor', 'pointer', 'important');
       }
     });
   }
