@@ -738,15 +738,14 @@
     safe(hoistCornerNotices, 'hoistCornerNotices');
     safe(fixDblClickOnly, 'fixDblClickOnly');
     safe(fixStandingsTaps, 'fixStandingsTaps');
-    safe(compactStandings, 'compactStandings');
-    safe(mergeStandingsColumns, 'mergeStandingsColumns');
-    safe(sizeAllStandings, 'sizeAllStandings');
+    safe(prepareAllStandings, 'prepareAllStandings');
     safe(fixStandingsHints, 'fixStandingsHints');
     if (isStatusPage) safe(adaptStatusTable, 'adaptStatusTable');
     if (isProblemsetList) safe(adaptProblemset, 'adaptProblemset');
     safe(adaptSidebar, 'adaptSidebar');
     safe(layoutColumns, 'layoutColumns');
     safe(enhanceTables, 'enhanceTables');
+    safe(adaptMyContests, 'adaptMyContests');
     safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
     safe(enhanceImages, 'enhanceImages');
     safe(styleContestHeader, 'styleContestHeader');
@@ -775,10 +774,10 @@
         if (document.hidden) return;
         safe(fixDblClickOnly, 'fixDblClickOnly');
         safe(enhanceTables, 'enhanceTables');
+    safe(adaptMyContests, 'adaptMyContests');
         safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
         safe(fixStandingsTaps, 'fixStandingsTaps');
-        safe(mergeStandingsColumns, 'mergeStandingsColumns');
-        safe(sizeAllStandings, 'sizeAllStandings');
+        safe(prepareAllStandings, 'prepareAllStandings');
         safe(applyContestStatus, 'applyContestStatus');
         // 官方角落通知（jGrowl）是 JS 后插的，每次冒出来都提到 body 下
         safe(hoistCornerNotices, 'hoistCornerNotices');

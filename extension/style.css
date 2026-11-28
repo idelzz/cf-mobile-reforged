@@ -736,109 +736,108 @@ html body #pageContent table tr:active td { background: var(--sf2); }
 }
 .cfm-scrollhint svg { flex: 0 0 auto; opacity: .8; }
 
-/* ── 榜单 ──
- * 手机屏宽 390px 时，原来的「名次 46px + 用户 108px 吸附」直接吃掉 40% 宽度，
- * 题目格只剩一条缝。现在三列合并成一格（# 名次 / 选手 / 总分），不再吸附，
- * 整体字号下调一档，把宽度全留给题目列。 */
+/* ── 榜单（回到原生表格，只做减法）─────────────────────────────
+ * v2.5~v2.8 为了让「#／选手／总分」三列在 390px 上更省地方，做了三件事：
+ *   ① 把三格合并成一格；② 每行裁/补齐 cell 后插 <colgroup>；③ 强上 table-layout:fixed。
+ * 这三件事都会破坏原生表格的列对齐 ——
+ *   · 合并时某些行 cell 数不够被跳过，那一行就少一格，后面的列整体左移；
+ *   · <col> 数量对不上真实渲染列（display:none 的列根本不占列位）时列宽错配；
+ *   · fixed + width:100% 在 390px 上把每个题目列压到 30px，内容直接被裁掉。
+ * 现在的做法：一个 cell 都不动。浏览器对原生表格的列宽分配是全局的，
+ * 表头和每一行天然对齐（少 cell 的行只会在右侧留空，不会左移）。
+ * 只在上面叠「字号收紧 / 名字省略号 / Hacks 列隐藏 / 前两列横向吸附」这层皮。
+ * 表格宽度交给内容（max-content），容器负责横滑。 */
 html body table.standings {
-  /* fixed 布局 + 脚本插入的 colgroup：列宽由「表头 + col」决定，
-     表体每一行都按同一套列宽渲染，再也不会因为某行少个 cell 而整列错位 */
-  table-layout: fixed !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  border-collapse: collapse;
-  font-size: 11.5px;
+  table-layout: auto !important;
+  width: max-content !important;
+  min-width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  font-size: 11px;
 }
 html body table.standings th,
-html body table.standings td { overflow: hidden; }
-html body table.standings th {
-  font-size: 10px !important;
-  letter-spacing: .02em;
-  padding: 6px 4px !important;
-  text-align: center;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 html body table.standings td {
-  font-size: 11.5px !important;
-  padding: 6px 4px !important;
-  text-align: center;
+  padding: 5px 4px !important;
+  border: 0;
+  border-bottom: 1px solid var(--ln);
   white-space: nowrap;
+  text-align: center;
+  vertical-align: middle;
 }
+html body table.standings th {
+  font-size: 9.5px !important;
+  letter-spacing: .02em;
+  color: var(--tx3) !important;
+  background: var(--sf2);
+  border-bottom: 1px solid var(--ln2);
+}
+html body table.standings td { font-size: 11px !important; line-height: 1.3; }
 html body table.standings tbody tr:nth-child(even) td { background: var(--sf2); }
 html body table.standings tr:active td { background: var(--ac-soft) !important; }
 
-/* 合并后的「名次 + 选手 + 总分」单元格 */
-html body table.standings th.cfm-st-user-th,
-html body table.standings td.cfm-st-user-td {
-  text-align: left !important;
-  padding: 4px 4px 4px 3px !important;
-  box-shadow: none !important;
-  border-right: 1px solid var(--ln);
-}
-/* 表头首格和其它表头一样吸附顶部；但不要横向吸附（left 必须清掉） */
-html body table.standings th.cfm-st-user-th {
-  position: sticky !important;
-  top: 0 !important; left: auto !important;
-  z-index: 5 !important;
-  background: var(--sf2) !important;
-}
-html body table.standings td.cfm-st-user-td { position: static !important; }
-/* 窄屏用两行：#1 选手 / 总分（题目格本来就是「分数 + 用时」两行，行高不额外增加）
-   这样一列只要 ~100px，原来的 46+108 直接省掉一半，题目列才排得开 */
-html body .cfm-st-user {
-  display: grid;
-  grid-template-columns: 1.45em minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-items: baseline;
-  column-gap: 4px;
-  row-gap: 0;
-}
-html body .cfm-st-rank {
-  grid-area: 1 / 1 / 2 / 2;
+/* ① 名次列：窄到刚好放下数字（width:1% 是 auto 布局下「收缩到内容宽」的经典写法） */
+html body table.standings th:nth-child(1),
+html body table.standings td:nth-child(1) {
+  width: 1%;
+  padding-left: 8px !important; padding-right: 3px !important;
   font-family: var(--mono) !important;
   font-size: 9.5px !important;
-  line-height: 1.35;
   color: var(--tx3) !important;
   text-align: right;
 }
-html body .cfm-st-name {
-  grid-area: 1 / 2 / 2 / 3;
-  min-width: 0;
-  max-width: 100%;
+/* ② 选手列：名字加省略号，长 handle 不再把整表撑开 */
+html body table.standings th:nth-child(2),
+html body table.standings td:nth-child(2) { text-align: left; padding-left: 4px !important; }
+html body table.standings td:nth-child(2) { font-weight: 600; }
+html body table.standings .cfm-st-name {
+  display: block;
+  max-width: 8.5em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: 11px;
+  line-height: 1.3;
 }
-html body .cfm-st-name a { font-size: 11.5px !important; }
-html body .cfm-st-name img { max-height: 11px; vertical-align: -1px; }
-html body .cfm-st-score {
-  grid-area: 2 / 2 / 3 / 3;
+html body table.standings .cfm-st-name img { max-height: 11px; vertical-align: -1px; }
+/* ③ 总分类：等宽加粗，和题目格里的分数同一个字体 */
+html body table.standings th:nth-child(3),
+html body table.standings td:nth-child(3) {
   font-family: var(--mono) !important;
-  font-size: 9.5px !important;
-  line-height: 1.35;
-  color: var(--tx3) !important;
+  font-weight: 700;
+  font-size: 10.5px !important;
 }
+
+/* 前两列横向吸附：往右滑看题目时，仍然知道这一行是谁
+   （列宽由脚本量出来后写进 --cfm-stw0，名次列的宽是全局的，读一次就够） */
+/* 注意 z-index 必须带 !important：表头的基础规则是 html body #pageContent table th，
+   带 ID，权重比这里的选择器高，不加 !important 会被压回 3 —— 横滑时
+   后面的题目表头会盖在冻结的「#」「WHO」上面（看着像表头缺了两格）。 */
+html body table.standings th:nth-child(1) { position: sticky !important; top: 0; left: 0; z-index: 7 !important; }
+html body table.standings th:nth-child(2) { position: sticky !important; top: 0; left: var(--cfm-stw0, 30px); z-index: 7 !important; }
+html body table.standings td:nth-child(1) { position: sticky !important; left: 0; z-index: 2 !important; background: var(--sf); }
+html body table.standings td:nth-child(2) {
+  position: sticky !important; left: var(--cfm-stw0, 30px); z-index: 2 !important;
+  background: var(--sf); box-shadow: 1px 0 0 var(--ln);
+}
+html body table.standings tbody tr:nth-child(even) td:nth-child(1),
+html body table.standings tbody tr:nth-child(even) td:nth-child(2) { background: var(--sf2); }
+
 html body table.standings td.contestant-cell a { font-weight: 600; }
-html body table.standings td[problemId] { cursor: pointer; }
-html body table.standings td[problemId]:active { background: var(--ac-soft) !important; }
+html body table.standings td[problemid] { cursor: pointer; min-width: 33px; padding: 3px 2px !important; }
+html body table.standings td[problemid]:active { background: var(--ac-soft) !important; }
 html body table.standings .cell-passed-system-test { color: var(--ok) !important; font-weight: 700; }
 html body table.standings .cell-rejected { color: var(--bad) !important; font-weight: 700; }
 html body table.standings .cell-failed-system-test { color: var(--warn) !important; font-weight: 700; }
 html body table.standings .cell-challenged { color: var(--bad) !important; text-decoration: line-through; }
 html body table.standings .cell-time {
   display: block; font-size: 8.5px !important; color: var(--tx3) !important;
-  font-family: var(--mono) !important; margin-top: 0; line-height: 1.35;
+  font-family: var(--mono) !important; margin-top: 0; line-height: 1.3;
 }
-html body table.standings th > a { font-size: 11px !important; }
+html body table.standings .cell-passed-system-test,
+html body table.standings .cell-rejected { font-size: 11px !important; line-height: 1.3; }
+html body table.standings th > a { font-size: 10px !important; }
 html body table.standings th > .small,
 html body table.standings th .small { font-size: 8.5px !important; color: var(--tx3) !important; }
-html body table.standings .cell-passed-system-test,
-html body table.standings .cell-rejected { font-size: 11.5px !important; line-height: 1.35; }
-html body table.standings td[problemid] { padding: 3px 3px !important; min-width: 31px; }
 /* 未参赛 / 无提交的行淡化 */
 html body table.standings td.dark { color: var(--tx3) !important; }
 
@@ -1504,6 +1503,70 @@ html body #pageContent .contestList table .countdown {
     color: var(--tx3) !important;
   }
   html body #pageContent .contestList table td:last-child img { max-height: 12px; vertical-align: -1px; }
+}
+
+/* ── 「我的比赛」/contests/with/<handle> ─────────────────────────────
+ * 六列：Contest / Start time / Rank / Solved / Rating change / New rating。
+ * CF 在 th 上写死了 22em / 12em 之类的内联宽度，合计 700px+，窄屏只能横滑，
+ * 最右那列 New rating 永远看不见（用户报的「右侧被截断」）。
+ * 列的含义由脚本按表头文案打在 data-k 上，这里只认 data-k，不认列序。 */
+html body table.cfm-myc { width: 100% !important; table-layout: auto !important; }
+html body table.cfm-myc th { white-space: nowrap; }
+html body table.cfm-myc td { white-space: nowrap; }
+html body table.cfm-myc td[data-k="contest"] { white-space: normal; }
+html body table.cfm-myc th[data-k="contest"] { width: 40%; }
+html body table.cfm-myc td[data-k="contest"] a { font-weight: 600; }
+html body table.cfm-myc td[data-k="rank"],
+html body table.cfm-myc td[data-k="solved"],
+html body table.cfm-myc td[data-k="rating"] {
+  font-family: var(--mono) !important; font-variant-numeric: tabular-nums;
+}
+html body table.cfm-myc td[data-k="rating"] { font-weight: 700; }
+html body table.cfm-myc td[data-k="delta"] { font-family: var(--mono) !important; font-weight: 700; }
+html body table.cfm-myc td[data-k="delta"] .user-green { color: var(--ok) !important; }
+html body table.cfm-myc td[data-k="delta"] .user-red { color: var(--bad) !important; }
+html body table.cfm-myc td[data-k="delta"] .user-gray { color: var(--tx3) !important; }
+
+@media (max-width: 999px) {
+  /* 窄屏：一场一张卡，彻底没有横滑 */
+  html body table.cfm-myc,
+  html body table.cfm-myc tbody { display: block !important; width: 100% !important; }
+  html body table.cfm-myc tr:first-child { display: none !important; }
+  html body table.cfm-myc tr[data-cfm-myc-row],
+  html body table.cfm-myc tbody > tr {
+    display: grid;
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 2px;
+    align-items: baseline;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--ln);
+  }
+  html body table.cfm-myc tbody > tr:last-child { border-bottom: 0; }
+  html body table.cfm-myc td {
+    display: block; padding: 0 !important; border: 0 !important;
+    background: none !important; min-width: 0; text-align: left;
+  }
+  html body table.cfm-myc td[data-k="contest"] {
+    grid-column: 1 / -1;
+    font-size: 14px !important; font-weight: 600; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  html body table.cfm-myc td[data-k="start"] {
+    grid-column: 1 / -1;
+    font-size: 11.5px !important; color: var(--tx3) !important; line-height: 1.5;
+  }
+  html body table.cfm-myc td[data-k="rank"] { grid-column: 1; font-size: 11.5px !important; color: var(--tx3) !important; }
+  html body table.cfm-myc td[data-k="solved"] { grid-column: 2; font-size: 11.5px !important; color: var(--tx2) !important; }
+  html body table.cfm-myc td[data-k="delta"] { grid-column: 3; font-size: 11.5px !important; }
+  html body table.cfm-myc td[data-k="rating"] { grid-column: 4; text-align: right; font-size: 12.5px !important; }
+  /* 卡片里靠这层小标签区分数字，省掉一整行表头 */
+  html body table.cfm-myc td[data-k="x"] {
+    grid-column: 1 / -1; font-size: 11.5px !important; color: var(--tx3) !important;
+  }
+  html body table.cfm-myc td[data-k="rank"]::before { content: "#"; opacity: .55; }
+  html body table.cfm-myc td[data-k="solved"]::before { content: "AC "; opacity: .55; }
+  html body table.cfm-myc td[data-k="rating"]:not(:empty)::before { content: "→ "; opacity: .55; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -2447,28 +2510,29 @@ html body .diff-notifier {
   html body #pageContent .problem-statement .section-title { font-size: 12px !important; }
   html body #pageContent .ttypography pre { font-size: 13px !important; }
 
-  /* 桌面整表铺满容器，但「选手」列只占内容宽度（width:1px 是收缩列宽的经典写法），
-     多余宽度让给题目列，避免名字和总分被拉成两端的巨大空隙 */
-  html body table.standings { width: 100% !important; }
-  html body table.standings th.cfm-st-user-th,
-  html body table.standings td.cfm-st-user-td { width: 1px; white-space: nowrap; padding-right: 10px !important; }
-  html body .cfm-st-user {
-    grid-template-columns: 1.6em auto auto;
-    grid-template-rows: auto;
-    column-gap: 8px;
-  }
-  html body .cfm-st-rank { grid-area: 1 / 1 / 2 / 2; font-size: 10.5px !important; }
-  html body .cfm-st-name {
-    grid-area: 1 / 2 / 2 / 3;
-    max-width: none; font-size: 12.5px;
-    overflow: visible; text-overflow: clip;
-  }
-  html body .cfm-st-name a { font-size: 12.5px !important; }
-  html body .cfm-st-score { grid-area: 1 / 3 / 2 / 4; font-size: 11px !important; color: var(--tx2) !important; }
+  /* 桌面：铺满容器并让题目列均分剩余宽度。
+     只用 auto 布局时，多出来的宽度会按「内容宽度」成比例地灌进选手列
+     （实测 920px 的表格里选手列吃掉 390px，名字和总分之间空出一大块）。
+     所以桌面改成 fixed：前三列给定量宽，剩下的列均分 —— 列数已由脚本补齐，
+     fixed 下每行都按同一套列宽渲染，对齐也是稳的。 */
+  html body table.standings:not(.cfm-st-raw) { table-layout: fixed !important; width: 100% !important; min-width: 0 !important; }
+  html body table.standings th:nth-child(1) { width: 34px !important; }
+  html body table.standings th:nth-child(2) { width: 172px !important; }
+  html body table.standings th:nth-child(3) { width: 52px !important; }
+  html body table.standings .cfm-st-name { max-width: 15em; font-size: 12.5px; }
+  html body table.standings .cfm-st-name a { font-size: 12.5px !important; }
+  html body table.standings td:nth-child(2) { padding-right: 10px !important; }
+  html body table.standings th,
+  html body table.standings td { padding-top: 6px !important; padding-bottom: 6px !important; }
 
-  /* 桌面能放下整表，取消吸附与横滑提示 */
+  /* 桌面能放下整表，取消横滑提示；但榜单的吸附要留着（表头吸顶 + 前两列吸左） */
   html body .cfm-scrollhint { display: none; }
-  html body .cfm-tbl thead th, html body .cfm-tbl tbody td { position: static !important; }
+  html body .cfm-tbl th, html body .cfm-tbl td { position: static !important; }
+  html body table.standings th:nth-child(1) { position: sticky !important; top: 0 !important; left: 0 !important; }
+  html body table.standings th:nth-child(2) { position: sticky !important; top: 0 !important; left: var(--cfm-stw0, 30px) !important; }
+  html body table.standings th:nth-child(3) { position: sticky !important; top: 0 !important; }
+  html body table.standings td:nth-child(1) { position: sticky !important; left: 0 !important; }
+  html body table.standings td:nth-child(2) { position: sticky !important; left: var(--cfm-stw0, 30px) !important; }
   html body .cfm-tbl--boxed { max-height: none; }
   html body .cfm-tbl { overflow-x: auto; }
 

@@ -50,7 +50,7 @@ const out = {};
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 160)));
 
-  /* 1. 榜单：前三列合并成一格、不再吸附、整表能塞进 390px */
+  /* 1. 榜单：原生表格（三列不再合并）+ 前两列吸左 + 整表能塞进 390px */
   await page.goto('http://localhost:8799/contest/1900/standings', { waitUntil: 'load' });
   await page.waitForTimeout(800);
   out.standings = await page.evaluate(() => {
@@ -61,8 +61,11 @@ const out = {};
     const first = row.cells[0];
     const problem = row.querySelector('td[problemId]');
     return {
-      merged: first.classList.contains('cfm-st-user-td'),
-      headMerged: head.cells[0].classList.contains('cfm-st-user-th'),
+      merged: false,
+      headMerged: false,
+      sticky: getComputedStyle(first).position,
+      nameWrap: !!row.querySelector('.cfm-st-name'),
+      headCells: head.cells.length,
       pos: getComputedStyle(first).position,
       cellW: Math.round(first.getBoundingClientRect().width),
       problemW: problem ? Math.round(problem.getBoundingClientRect().width) : 0,

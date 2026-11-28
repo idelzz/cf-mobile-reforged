@@ -32,8 +32,8 @@
 // [油猴头部]  @name         Codeforces Mobile · Reforged (CF 移动端重构)
 // [油猴头部]  @name:zh-CN   Codeforces 移动端 · 重构版
 // [油猴头部]  @namespace    https://github.com/idelzz/cf-mobile-reforged
-// [油猴头部]  @version      2.8.0
-// [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板、比赛列表卡片化、榜单严格对齐、官方角落通知接管，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
+// [油猴头部]  @version      2.9.0
+// [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板、比赛列表与「我的比赛」卡片化、榜单回到原生表格严格对齐、官方角落通知接管，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // [油猴头部]  @author       CFM
 // [油猴头部]  @match        https://codeforces.com/*
 // [油猴头部]  @match        https://www.codeforces.com/*
@@ -598,11 +598,29 @@
     el.style.display = (!t || t === 'Codeforces') ? 'none' : '';
   }
 
-  function isActiveHref(href) {
-    if (href === '/') return PATH === '/' || PATH === '';
-    if (href === '/problemset') return /^\/problemset(\/|$)/.test(PATH) && !/^\/problemset\/status/.test(PATH);
-    if (href === '/submissions') return /^\/submissions/.test(PATH) || /\/(status|my)(\/|$)/.test(PATH);
-    return PATH.indexOf(href) === 0;
+  /** 导航高亮：按「最具体的那条」判定。
+   *  原来是「谁先命中谁亮」的前缀匹配，于是 /contests/with/<handle> 会同时点亮
+   *  「比赛」（/contests）和「我的比赛」（/contests/with/<handle>）—— 高亮冗余。
+   *  现在给每条链接算一个匹配度，只有分数最高的那一条亮；并列时取先出现的。
+   *  分数设计：完全相等 1000+长度 > 别名 500+长度 > 路径段前缀 = 长度。
+   *  长度参与比较，是为了让 /contests/with/x 稳定压过 /contests。 */
+  function navScore(href) {
+    const p = PATH || '/';
+    if (href === '/') return p === '/' ? 1000 : -1;
+    if (p === href) return 1000 + href.length;
+    // 别名的几种写法：提交页可能落在 /submissions、/my、/problemset/status、/contest/x/status
+    if (href === '/submissions') {
+      if (/^\/(submissions|my)(\/|$)/.test(p)) return 500 + href.length;
+      if (/^\/problemset\/status/.test(p)) return 500 + href.length;
+      if (/\/status(\/|$)/.test(p)) return 500 + href.length;
+      return -1;
+    }
+    if (href === '/problemset') {
+      return /^\/problemset(\/|$)/.test(p) ? 500 + href.length : -1;
+    }
+    // 其余只认「整段前缀」：/contests 不能命中 /contests/with/x
+    if (p.indexOf(href + '/') === 0) return href.length;
+    return -1;
   }
 
   /** 抽屉 / 桌面左栏共用的用户卡（同一个 DOM 片段两份，靠 data 属性一起更新） */
@@ -671,24 +689,36 @@
     const initial = handle ? handle.slice(0, 1).toUpperCase() : '?';
 
     const hq = handle ? encodeURIComponent(handle) : '';
-    let navHTML = '';
+    // 先把所有链接和匹配度算出来，只有分数最高的那一条高亮
+    const navRows = [];
     for (const g of NAV_GROUPS) {
-      navHTML += '<div class="cfm-nav-group"><div class="cfm-nav-title">' + esc(g.title) + '</div>';
       for (const it of g.items) {
         // 未登录时把「我的」下的页面指到登录页，避免 404
         const href = it[0].indexOf('{h}') >= 0
           ? (handle ? it[0].replace('{h}', hq) : '/enter')
           : it[0];
-        const on = isActiveHref(href) ? ' on' : '';
-        navHTML +=
-          '<a class="cfm-nav-item' + on + '" href="' + href + '">' +
-            '<span class="cfm-nav-ico">' + svg(it[3], 19) + '</span>' +
-            '<span>' + esc(it[1]) + '</span>' +
-            '<span class="cfm-nav-en">' + esc(it[2]) + '</span>' +
-          '</a>';
+        navRows.push({ g: g.title, it, href, score: navScore(href) });
       }
-      navHTML += '</div>';
     }
+    const bestScore = navRows.reduce((m, r) => (r.score > m ? r.score : m), -1);
+    const bestHref = (navRows.find((r) => r.score === bestScore) || {}).href || '';
+    let navHTML = '';
+    let lastGroup = '';
+    for (const r of navRows) {
+      if (r.g !== lastGroup) {
+        if (lastGroup) navHTML += '</div>';
+        navHTML += '<div class="cfm-nav-group"><div class="cfm-nav-title">' + esc(r.g) + '</div>';
+        lastGroup = r.g;
+      }
+      const on = bestScore > 0 && r.href === bestHref ? ' on' : '';
+      navHTML +=
+        '<a class="cfm-nav-item' + on + '" href="' + r.href + '">' +
+          '<span class="cfm-nav-ico">' + svg(r.it[3], 19) + '</span>' +
+          '<span>' + esc(r.it[1]) + '</span>' +
+          '<span class="cfm-nav-en">' + esc(r.it[2]) + '</span>' +
+        '</a>';
+    }
+    if (lastGroup) navHTML += '</div>';
     if (handle) {
       navHTML += '<div class="cfm-nav-group"><a class="cfm-nav-item" href="/logout">' +
         '<span class="cfm-nav-ico">' + svg('logout', 19) + '</span><span>退出登录</span></a></div>';
@@ -982,154 +1012,138 @@
     });
   }
 
-  /** 7.5 榜单：收掉用不上的 Hacks(*) 列 */
-  function compactStandings() {
+  /** 7.5 榜单：只做加法减法，绝不改列结构
+   *  v2.5~v2.8 走的是「合并三格 → 裁/补齐 cell → 插 colgroup → table-layout:fixed」，
+   *  每一步都可能和真实结构对不上（team 赛 / IOI 榜 / 少格行），一错就整表错位。
+   *  现在一个 cell 都不增不删（除了把 Hacks 列整体隐藏），列对齐完全交给浏览器：
+   *  原生表格的列宽是全局算的，表头和每一行天然对齐，少 cell 的行只会在右侧留空。
+   *  这里只干三件不改变列数的事：
+   *   ① 选手列内容包一层 span —— 省略号只对块级元素生效；
+   *   ② 隐藏用不上的 Hacks(*) 列（表头表体一起，列数一致所以不会错位）；
+   *   ③ 量出名次列宽写进 --cfm-stw0，给第二列的横向吸附定位。 */
+  function prepareStandings() {
     $$('table.standings').forEach((table) => {
-      if (table.dataset.cfmCompact) return;
+      if (table.dataset.cfmSt) return;
       const head = table.rows[0];
-      if (!head) return;
-      const hideIdx = [];
-      Array.prototype.forEach.call(head.cells, (th, i) => {
-        const txt = th.textContent.trim();
-        const title = (th.getAttribute('title') || '').toLowerCase();
-        if (txt === '*' || title === 'hacks') hideIdx.push(i);
+      if (!head || head.cells.length < 3) return;
+      table.dataset.cfmSt = '1';
+
+      const rows = Array.prototype.slice.call(table.rows);
+      const n = head.cells.length;
+      // team / IOI 榜有用 colspan 合并格的：这种表一列都不动
+      const hasSpan = rows.some((r) => Array.prototype.some.call(r.cells, (c) => (c.colSpan || 1) > 1));
+      // 带合并格的榜单（team / IOI）整体跳过：列宽和列数都跟常规榜不一样
+      if (hasSpan) { table.classList.add('cfm-st-raw'); return; }
+
+      if (!hasSpan) {
+        // 少 cell 的行只能在**尾部**补空格 —— 补在尾部不会让任何一列左移。
+        // （旧版是在头部插格、再删三格，一旦行长度不一致就整行错位。）
+        rows.forEach((r) => {
+          while (r.cells.length < n) r.appendChild(document.createElement('td'));
+        });
+        const hide = [];
+        Array.prototype.forEach.call(head.cells, (th, i) => {
+          if ((th.textContent || '').trim() === '*' ||
+              (th.getAttribute('title') || '').toLowerCase() === 'hacks') hide.push(i);
+        });
+        if (hide.length) {
+          rows.forEach((r) => {
+            hide.forEach((i) => {
+              const c = r.cells[i];
+              if (!c) return;
+              c.style.display = 'none';
+              c.dataset.cfmHidden = '1';
+            });
+          });
+        }
+      }
+
+      // CF 在 th 上写了 width:2em / 4em / 5em 这种内联宽度：auto 布局下它们会
+      // 把除了「选手」外的每一列都钉死，多出来的宽度全灌进选手列（桌面能撑到 600px+）。
+      // 清掉，让浏览器按内容重新分配。
+      Array.prototype.forEach.call(head.cells, (th) => {
+        th.style.width = '';
+        th.removeAttribute('width');
       });
-      if (!hideIdx.length) return;
-      table.dataset.cfmCompact = '1';
-      Array.prototype.forEach.call(table.rows, (row) => {
-        hideIdx.forEach((i) => { if (row.cells[i]) row.cells[i].style.display = 'none'; });
+
+      // 选手列包一层 span，长 handle 才会出省略号而不是把整表撑开
+      rows.forEach((r, ri) => {
+        if (ri === 0) return;
+        const td = r.cells[1];
+        if (!td || td.querySelector('.cfm-st-name')) return;
+        const sp = document.createElement('span');
+        sp.className = 'cfm-st-name';
+        while (td.firstChild) sp.appendChild(td.firstChild);
+        td.appendChild(sp);
       });
+
+      measureStandings(table);
     });
   }
 
-  /** 7.5c 榜单列宽：表头 / 表体严格对齐
-   *  合并列之后还剩两种错位来源：
-   *  ① 有些页面（team 赛、未参赛行、无 hack 记录行）某些行少一两个 cell，
-   *     浏览器按最多列的行走，少 cell 的行就会整体左移 —— 看上去「表头和内容完全错位」；
-   *  ② th 上写死的 width:2em / 4em / 5em 和表体的实际内容宽度打架。
-   *  这里把每行 cell 数补/剪到跟表头一致，再用 colgroup + table-layout:fixed 定死列宽。 */
-  function sizeStandings(table) {
+  function measureStandings(table) {
     const head = table.rows[0];
-    if (!head) return;
-    const n = head.cells.length;
-    if (n < 3) return;
-
-    Array.prototype.slice.call(table.rows).forEach((row) => {
-      if (row.cells.length === n) return;
-      while (row.cells.length > n) row.deleteCell(row.cells.length - 1);
-      while (row.cells.length < n) row.appendChild(document.createElement('td'));
-    });
-
-    const old = table.querySelector('colgroup');
-    if (old) old.remove();
-    const wide = window.innerWidth >= 1000;
-    // 合并列的宽度按题目列数收缩：8 题以上再给它 128px 就挤得每个题目列只剩 25px，
-    // 「00:06」会被折成两行
-    const visible = Array.prototype.filter.call(head.cells, (c) => c.style.display !== 'none').length;
-    const probs = Math.max(1, visible - 1);
-    const base = wide ? 200 : 128;
-    const floorW = wide ? 150 : 96;
-    const step = wide ? 16 : 14;
-    const mergeW = Math.max(floorW, base - Math.max(0, probs - (wide ? 9 : 6)) * step);
-    const cg = document.createElement('colgroup');
-    for (let i = 0; i < n; i++) {
-      // 被 display:none 掉的列（Hacks 那种）浏览器直接不渲染，
-      // 再给它一根 <col> 会让后面的列整体前移一格 —— A 列就变成 0 宽了
-      const cell = head.cells[i];
-      if (cell && cell.style.display === 'none') continue;
-      const col = document.createElement('col');
-      if (!cg.children.length) col.style.width = mergeW + 'px';
-      cg.appendChild(col);
-    }
-    table.insertBefore(cg, table.firstChild);
-
-    Array.prototype.forEach.call(head.cells, (c, i) => {
-      if (i === 0) return;
-      c.style.width = '';
-      c.removeAttribute('width');
-    });
+    if (!head || !head.cells[0]) return;
+    const w0 = Math.round(head.cells[0].getBoundingClientRect().width);
+    if (w0 > 0) table.style.setProperty('--cfm-stw0', w0 + 'px');
   }
 
   let standingsResizeBound = false;
-  function sizeAllStandings(force) {
-    if (!standingsResizeBound) {
-      standingsResizeBound = true;
-      let rt = 0;
-      window.addEventListener('resize', () => {
-        clearTimeout(rt);
-        rt = setTimeout(() => sizeAllStandings(true), 160);
-      }, { passive: true });
-    }
-    $$('table.standings').forEach((t) => {
-      const head = t.rows[0];
-      if (!head) return;
-      // DOM 观察器会反复调到这儿：列数没变就不用重新拆装 colgroup
-      const sig = String(head.cells.length);
-      if (!force && t.dataset.cfmSized === sig) return;
-      t.dataset.cfmSized = sig;
-      sizeStandings(t);
-    });
+  function prepareAllStandings() {
+    prepareStandings();
+    if (standingsResizeBound) return;
+    standingsResizeBound = true;
+    let rt = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => $$('table.standings').forEach(measureStandings), 160);
+    }, { passive: true });
   }
 
-  /** 7.5b 榜单：#／选手／总分 三列合并成一格
-   *  原来两列各占 46px + 108px 并且 sticky 吸附，390px 宽的屏上题目格只剩窄缝。
-   *  合并后不再吸附，题目列（分数 + 用时）能拿到大部分横向空间。 */
-  function mergeStandingsColumns() {
-    $$('table.standings').forEach((table) => {
-      if (table.dataset.cfmMerged) return;
-      const rows = Array.prototype.slice.call(table.rows);
-      const head = rows[0];
+  /** 7.5d 「我的比赛」(/contests/with/<handle>) 专属版式
+   *  六列：Contest / Start time / Rank / Solved / Rating change / New rating。
+   *  CF 给这些 th 写死了内联宽度（22em / 12em …），合计 700px 以上，窄屏只能横滑，
+   *  右端那列 New rating 永远看不见 —— 就是「表格右侧被截断」。而且滑动条被我们藏了，
+   *  用户根本不知道能滑。
+   *  这里不猜列序：按表头文案给每格打 data-k，样式只认 data-k，
+   *  以后 CF 调列顺序 / 加列都不会错位。窄屏直接变「一场一张卡」，不横滑。 */
+  const MYC_MAP = [
+    [/^#?\s*(contest|name)$/i, 'contest'],
+    [/^start/i, 'start'],
+    [/^rank$/i, 'rank'],
+    [/^solved$/i, 'solved'],
+    [/^rating\s*change$/i, 'delta'],
+    [/^new\s*rating$/i, 'rating']
+  ];
+
+  function adaptMyContests() {
+    $$('#pageContent table').forEach((table) => {
+      if (table.dataset.cfmMyc) return;
+      const head = table.rows[0];
       if (!head || head.cells.length < 4) return;
-      // 只处理「# / Who」这种标准榜单表头，避免误伤别的表
-      const h1 = head.cells[1];
-      if (!h1 || !/^(who|participant)$/i.test((h1.textContent || '').trim())) return;
-      table.dataset.cfmMerged = '1';
+      const titles = Array.prototype.map.call(head.cells, (th) =>
+        (th.textContent || '').replace(/\s+/g, ' ').trim());
+      // 认表不认页：同时出现 New rating 与 Rating change 的才是这张表
+      if (!titles.some((t) => /^new\s*rating$/i.test(t))) return;
+      if (!titles.some((t) => /^rating\s*change$/i.test(t))) return;
 
-      const th = document.createElement('th');
-      th.className = 'cfm-st-user-th';
-      th.innerHTML =
-        '<div class="cfm-st-user">' +
-          '<span class="cfm-st-rank">#</span>' +
-          '<span class="cfm-st-name">选手</span>' +
-          '<span class="cfm-st-score">总分</span>' +
-        '</div>';
-      head.insertBefore(th, head.cells[0]);
-      for (let i = 0; i < 3; i++) head.deleteCell(1);
-
-      for (let r = 1; r < rows.length; r++) {
-        const row = rows[r];
-        if (row.cells.length < 4) continue;
-        const cRank = row.cells[0], cWho = row.cells[1], cScore = row.cells[2];
-        if (cRank.tagName !== 'TD' || cWho.tagName !== 'TD') continue;
-
-        const td = document.createElement('td');
-        td.className = 'cfm-st-user-td';
-        if (cScore.classList.contains('dark')) td.classList.add('dark');
-
-        const box = document.createElement('div');
-        box.className = 'cfm-st-user';
-
-        const rank = document.createElement('span');
-        rank.className = 'cfm-st-rank';
-        rank.textContent = (cRank.textContent || '').replace(/\s+/g, ' ').trim();
-
-        const name = document.createElement('span');
-        name.className = 'cfm-st-name';
-        while (cWho.firstChild) name.appendChild(cWho.firstChild);
-
-        const score = document.createElement('span');
-        score.className = 'cfm-st-score';
-        score.textContent = (cScore.textContent || '').replace(/\s+/g, ' ').trim();
-
-        box.appendChild(rank);
-        box.appendChild(name);
-        box.appendChild(score);
-        td.appendChild(box);
-
-        row.insertBefore(td, row.cells[0]);
-        for (let i = 0; i < 3; i++) row.deleteCell(1);
-      }
-      sizeStandings(table);
+      table.dataset.cfmMyc = '1';
+      table.classList.add('cfm-myc');
+      const keys = titles.map((t) => {
+        for (let i = 0; i < MYC_MAP.length; i++) if (MYC_MAP[i][0].test(t)) return MYC_MAP[i][1];
+        return '';
+      });
+      Array.prototype.forEach.call(table.rows, (row, ri) => {
+        if (row.cells.length !== keys.length) return;
+        Array.prototype.forEach.call(row.cells, (c, i) => {
+          // 认不出的列给 x：卡片式布局里它独占一行，不会把栅格挤乱
+          c.setAttribute('data-k', keys[i] || 'x');
+          if (ri === 0) { c.style.width = ''; c.removeAttribute('width'); return; }
+          // ICPC / 未 rated 的行只有 &nbsp;：清干净，卡片上的「→」才不会孤零零挂着
+          const t = (c.textContent || '').replace(/\s+/g, '');
+          if (!t) c.textContent = '';
+        });
+      });
     });
   }
 
@@ -1573,7 +1587,7 @@
    * ══════════════════════════════════════════════════════════════════════════ */
 
   const PROF_RE = /^\/profile\/([^/?#]+)\/?$/;
-  const CFM_VER = '2.8';
+  const CFM_VER = '2.9';
   const DAY_MS = 86400000;
   const RATING_BANDS = [1200, 1400, 1600, 1900, 2100, 2400];
   const MONTH_CN = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
@@ -3769,15 +3783,14 @@
     safe(hoistCornerNotices, 'hoistCornerNotices');
     safe(fixDblClickOnly, 'fixDblClickOnly');
     safe(fixStandingsTaps, 'fixStandingsTaps');
-    safe(compactStandings, 'compactStandings');
-    safe(mergeStandingsColumns, 'mergeStandingsColumns');
-    safe(sizeAllStandings, 'sizeAllStandings');
+    safe(prepareAllStandings, 'prepareAllStandings');
     safe(fixStandingsHints, 'fixStandingsHints');
     if (isStatusPage) safe(adaptStatusTable, 'adaptStatusTable');
     if (isProblemsetList) safe(adaptProblemset, 'adaptProblemset');
     safe(adaptSidebar, 'adaptSidebar');
     safe(layoutColumns, 'layoutColumns');
     safe(enhanceTables, 'enhanceTables');
+    safe(adaptMyContests, 'adaptMyContests');
     safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
     safe(enhanceImages, 'enhanceImages');
     safe(styleContestHeader, 'styleContestHeader');
@@ -3806,10 +3819,10 @@
         if (document.hidden) return;
         safe(fixDblClickOnly, 'fixDblClickOnly');
         safe(enhanceTables, 'enhanceTables');
+    safe(adaptMyContests, 'adaptMyContests');
         safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
         safe(fixStandingsTaps, 'fixStandingsTaps');
-        safe(mergeStandingsColumns, 'mergeStandingsColumns');
-        safe(sizeAllStandings, 'sizeAllStandings');
+        safe(prepareAllStandings, 'prepareAllStandings');
         safe(applyContestStatus, 'applyContestStatus');
         // 官方角落通知（jGrowl）是 JS 后插的，每次冒出来都提到 body 下
         safe(hoistCornerNotices, 'hoistCornerNotices');

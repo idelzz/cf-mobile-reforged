@@ -132,8 +132,9 @@ const out = {};
   await page.waitForTimeout(800);
   out.standings = await page.evaluate(async () => {
     const wrap = document.querySelector('.cfm-tbl');
-    const th = document.querySelector('table.standings th.cfm-st-user-th');
-    const th2 = document.querySelector('table.standings').rows[0].cells[2];
+    const head = document.querySelector('table.standings').rows[0];
+    const th = head.cells[0];
+    const th2 = head.cells[2];
     wrap.style.maxHeight = '220px';
     wrap.style.overflowY = 'auto';
     wrap.scrollTop = 160;

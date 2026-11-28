@@ -11,7 +11,7 @@ const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA
 
 const PAGES = {
   '/contests': 'contests.html',
-  '/contests/with/tourist': 'contests.html',
+  '/contests/with/tourist': 'my-contests.html',
   '/contest/1900/standings': 'standings.html',
   '/contest/1900': 'contest.html',
   '/profile/tourist': 'profile.html'
@@ -207,7 +207,7 @@ for (const [tag, w, h, m] of [['m', 390, 844, true], ['d', 1440, 900, false]]) {
 
 // ── 5. 比赛列表：手机不横滑、右侧不截断；桌面表格不溢出 ──────────────────
 for (const [tag, w, h, m] of [['m', 390, 844, true], ['d', 1440, 900, false]]) {
-  const { ctx, page, errors } = await open('/contests/with/tourist', w, h, m);
+  const { ctx, page, errors } = await open('/contests', w, h, m);
   await page.evaluate(() => window.scrollTo(0, 320));
   await page.waitForTimeout(300);
   out['contests_' + tag] = await page.evaluate(() => {
@@ -257,7 +257,7 @@ for (const [tag, w, h, m] of [['m', 390, 844, true], ['d', 1440, 900, false]]) {
     const headX = xs(head);
     const rowsX = rows.slice(1).map(xs);
     const mismatch = rowsX.filter((x) => x.length !== headX.length || x.some((v, i) => Math.abs(v - headX[i]) > 1));
-    const cols = Array.from(t.querySelectorAll('colgroup col')).map((c) => c.style.width);
+    const cols = [];   // v2.9 起不再插 colgroup（原生表格对齐）
     return {
       layout: getComputedStyle(t).tableLayout,
       headCells: head.cells.length,
