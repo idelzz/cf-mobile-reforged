@@ -2,8 +2,8 @@
 // @name         Codeforces Mobile · Reforged (CF 移动端重构)
 // @name:zh-CN   Codeforces 移动端 · 重构版
 // @namespace    https://github.com/idelzz/cf-mobile-reforged
-// @version      2.7.0
-// @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
+// @version      2.8.0
+// @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板、比赛列表卡片化、榜单严格对齐、官方角落通知接管，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // @author       CFM
 // @match        https://codeforces.com/*
 // @match        https://www.codeforces.com/*
@@ -504,15 +504,18 @@ html body #pageContent .content { margin: 0; padding: 0; width: auto; float: non
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   padding: 0 4px 0 6px;
 }
-/* 原版 Codeforces 标识（/images/codeforces-logo.png，自带透明通道，深色下也干净） */
+/* 原版 Codeforces 标识（/images/codeforces-logo.png，300×65，自带透明通道） */
 .cfm-bar-logo {
   flex: 0 0 auto;
   display: block;
-  margin: 0 2px 0 4px;
+  margin: 0 6px 0 2px;
+  padding: 0;
   line-height: 0;
 }
+/* 原版 header 里 logo 高约 26px（300×65 等比 → 120px 宽），这里对齐这个量级：
+   手机 24px 保证 110px 宽还能放下标题，桌面 28px 更接近原版比例 */
 .cfm-bar-logo img {
-  display: block; height: 15px; width: auto;
+  display: block; height: 24px; width: auto;
   max-width: none;
 }
 /* 官方 logo 是白底 PNG（不是透明底）：深色下直接放会是一块白板。
@@ -854,9 +857,12 @@ html body .rated-user { font-weight: 500; }
   border: 1px solid transparent;
   overflow: hidden;
 }
+/* 头像一律完整显示：CF 的头像尺寸五花八门（100×100、300×300，也有人传
+   竖版），原来用 object-fit:cover 会把上下裁掉，下巴/名字条直接被切。
+   contain 保证整张图都看得见，方形图效果和 cover 完全一样。 */
 .cfm-ava img {
   width: 100%; height: 100%;
-  object-fit: cover; object-position: center;
+  object-fit: contain; object-position: center;
   display: block;
 }
 .cfm-drawer-id {
@@ -1004,15 +1010,23 @@ html body #pageContent table tr:active td { background: var(--sf2); }
  * 题目格只剩一条缝。现在三列合并成一格（# 名次 / 选手 / 总分），不再吸附，
  * 整体字号下调一档，把宽度全留给题目列。 */
 html body table.standings {
-  width: max-content !important;
-  min-width: 100% !important;
+  /* fixed 布局 + 脚本插入的 colgroup：列宽由「表头 + col」决定，
+     表体每一行都按同一套列宽渲染，再也不会因为某行少个 cell 而整列错位 */
+  table-layout: fixed !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  border-collapse: collapse;
   font-size: 11.5px;
 }
+html body table.standings th,
+html body table.standings td { overflow: hidden; }
 html body table.standings th {
   font-size: 10px !important;
   letter-spacing: .02em;
   padding: 6px 4px !important;
   text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 html body table.standings td {
   font-size: 11.5px !important;
@@ -1060,7 +1074,7 @@ html body .cfm-st-rank {
 html body .cfm-st-name {
   grid-area: 1 / 2 / 2 / 3;
   min-width: 0;
-  max-width: 90px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1550,12 +1564,12 @@ html body #pageContent table.problems th { display: none; }
 html body #pageContent table.problems tr {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   align-items: center;
-  column-gap: 10px;
+  column-gap: 12px;
   row-gap: 2px;
-  padding: 12px 14px 12px 15px;
+  padding: 11px 14px 11px 11px;
   border: 0;
   border-left: 3px solid transparent;
   border-bottom: 1px solid var(--ln);
@@ -1575,22 +1589,34 @@ html body #pageContent table.problems td {
   display: block; padding: 0 !important; border: 0 !important; min-width: 0;
   background: transparent !important;
 }
-/* 题号不再占一格：放大加粗当水印，压在整行背景里 */
+/* 题号：左侧固定的一格（不再做水印）。方块直角，字重 700，
+   底色跟题库卡片的状态徽标同一套：未做=sf3、已通过=ok-soft、尝试未过=warn-soft */
 html body #pageContent table.problems td.id {
-  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  grid-area: 1 / 1 / 3 / 2;
+  position: static;
+  z-index: 1;
+  display: flex; align-items: center; justify-content: flex-start;
 }
 html body #pageContent table.problems td.id > a {
-  position: absolute; right: 10px; top: 50%;
-  transform: translateY(-50%);
+  display: grid; place-items: center;
+  width: 34px; height: 34px;
   padding: 0 !important;
-  background: transparent !important;
-  color: var(--tx) !important;
-  font-size: 62px; font-weight: 800; line-height: .78;
-  letter-spacing: -.05em;
-  opacity: .07;
-  pointer-events: none;
+  background: var(--sf3);
+  color: var(--tx2) !important;
+  font-size: 14.5px !important; font-weight: 700; line-height: 1;
+  letter-spacing: .01em;
+  transition: background .15s, color .15s;
 }
-html body #pageContent table.problems td:nth-child(2) { grid-area: 1 / 1 / 2 / 2; position: relative; z-index: 1; }
+html body #pageContent table.problems td.id > a:active { background: var(--ac-soft); color: var(--ac) !important; }
+html body #pageContent table.problems tr[data-cfm-pstat="ok"] td.id > a {
+  background: var(--ok-soft) !important; color: var(--ok) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 32%, transparent);
+}
+html body #pageContent table.problems tr[data-cfm-pstat="try"] td.id > a {
+  background: var(--warn-soft) !important; color: var(--warn) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 32%, transparent);
+}
+html body #pageContent table.problems td:nth-child(2) { grid-area: 1 / 2 / 2 / 3; position: relative; z-index: 1; }
 html body #pageContent table.problems td:nth-child(2) > div,
 html body #pageContent table.problems td:nth-child(2) > div > div {
   position: static !important; float: none !important;
@@ -1612,18 +1638,142 @@ html body #pageContent table.problems td:nth-child(2) div[style*="absolute"] {
 html body #pageContent table.problems .notice > div { display: inline; }
 html body #pageContent table.problems .notice > div::after { content: " · "; }
 html body #pageContent table.problems td.act {
-  grid-area: 1 / 2 / 2 / 3; position: relative; z-index: 1; text-align: right;
+  grid-area: 1 / 3 / 2 / 4; position: relative; z-index: 1; text-align: right;
 }
 html body #pageContent table.problems td.act > span { display: inline-flex; gap: 6px; }
 html body #pageContent table.problems td.act img { width: 17px; height: 17px; opacity: .55; display: block; }
 html body #pageContent table.problems td:last-child {
-  grid-area: 2 / 2 / 3 / 3;
+  grid-area: 2 / 3 / 3 / 4;
   position: relative; z-index: 1;
   text-align: right;
   font-size: 11.5px !important; color: var(--tx3) !important;
 }
 html body #pageContent table.problems td:last-child img { width: 11px; height: 11px; opacity: .5; vertical-align: -1px; }
 html body #pageContent table.problems td:last-child a { color: var(--tx3) !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+ *  12b2. 比赛列表（/contests、/contests/with/<handle>）
+ *  官方这张表 6 列，th 还写死 20em / 15em，窄屏下总宽 767px 只能横滑，
+ *  最右边那列（注册 / 人数）永远露不出来 —— 手机端直接改成「一场一张卡」。
+ * ══════════════════════════════════════════════════════════════════════════ */
+html body #pageContent .contestList table {
+  width: 100% !important;
+  border-collapse: collapse;
+  background: transparent;
+}
+html body #pageContent .contestList table th {
+  width: auto !important;
+  padding: 8px 10px !important;
+  font-size: 10.5px !important;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--tx3) !important;
+  text-align: left;
+  border-bottom: 1px solid var(--ln2) !important;
+}
+html body #pageContent .contestList table td {
+  padding: 9px 10px !important;
+  font-size: 12.5px !important;
+  line-height: 1.45;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ln) !important;
+}
+html body #pageContent .contestList table tr:last-child td { border-bottom: 0 !important; }
+html body #pageContent .contestList table td.small {
+  font-size: 11.5px !important;
+  line-height: 1.6;
+  color: var(--tx3) !important;
+}
+html body #pageContent .contestList table td.small a { font-size: 11.5px !important; }
+html body #pageContent .contestList table td.state { color: var(--tx2) !important; }
+html body #pageContent .contestList table .countdown {
+  color: var(--ac) !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* 桌面端：表格自己撑满，th 的 15em/20em 一律放开，不再溢出被裁 */
+@media (max-width: 999px) {
+  html body #pageContent .contestList table,
+  html body #pageContent .contestList table tbody { display: block; width: 100% !important; }
+  html body #pageContent .contestList table tr {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 3px;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--ln);
+  }
+  html body #pageContent .contestList table tr:last-child { border-bottom: 0; }
+  /* 表头行（CF 直接把 th 写成一个 tr）在卡片形态下没有意义 */
+  html body #pageContent .contestList table tr:first-child { display: none; }
+  html body #pageContent .contestList table td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+    min-width: 0;
+    white-space: normal;
+  }
+  /* 1 比赛名 / 2 出题人 / 3 开始时间 · 4 时长 / 5 状态 · 6 注册信息 */
+  html body #pageContent .contestList table td:nth-child(1) {
+    grid-column: 1 / -1;
+    font-size: 14.5px !important;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--tx) !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  /* 出题人经常有 4-5 个，压成一行省略号，别把卡片撑成半屏 */
+  html body #pageContent .contestList table td:nth-child(2) {
+    grid-column: 1 / -1;
+    font-size: 11.5px !important;
+    line-height: 1.5;
+    color: var(--tx3) !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html body #pageContent .contestList table td:nth-child(2) br { display: none; }
+  html body #pageContent .contestList table td:nth-child(2) a {
+    font-size: 11.5px !important;
+    margin-right: 7px;
+  }
+  html body #pageContent .contestList table td:nth-child(3) {
+    grid-column: 1;
+    font-size: 11.5px !important;
+    color: var(--tx2) !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  html body #pageContent .contestList table td:nth-child(4) {
+    grid-column: 2;
+    text-align: left;
+    font-size: 11.5px !important;
+    color: var(--tx3) !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  html body #pageContent .contestList table td.state {
+    grid-column: 3;
+    text-align: right;
+    font-size: 11.5px !important;
+    color: var(--tx2) !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html body #pageContent .contestList table td:last-child {
+    grid-column: 1 / -1;
+    text-align: right;
+    font-size: 11.5px !important;
+    line-height: 1.6;
+    color: var(--tx3) !important;
+  }
+  html body #pageContent .contestList table td:last-child img { max-height: 12px; vertical-align: -1px; }
+}
 
 /* ══════════════════════════════════════════════════════════════════════════
  *  12c. 题面末尾的内联提交面板（粘贴代码 → 直接提交本题）
@@ -2245,6 +2395,93 @@ html body .cfm-skel {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
+ *  15b. 官方角落通知（jGrowl）
+ *  CF 用 jquery.jgrowl 弹「提交成功 / 系统公告 / 比赛提醒」这类小条，
+ *  定位写在 jquery.jgrowl.css 的 body > div.jGrowl { position: fixed } 里 ——
+ *  官方样式表被剥掉后，它就变成正文里的一块黑底 div（用户看到的「直接注入在页面里」）。
+ *  这里接管成：角落小卡片 / 半透明磨砂 / pointer-events:none 不挡点击。
+ * ══════════════════════════════════════════════════════════════════════════ */
+html body div.jGrowl {
+  position: fixed !important;
+  z-index: 8700 !important;
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+  left: auto; right: 10px;
+  top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  width: min(58vw, 236px) !important;
+  max-width: 236px;
+  max-height: 42vh;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  background: transparent !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+/* 官方按 options.position 加 bottom-left / bottom-right / top-* 类 */
+html body div.jGrowl.bottom-left { left: 10px !important; right: auto !important; }
+html body div.jGrowl.bottom-right { right: 10px !important; left: auto !important; }
+html body div.jGrowl.top-left,
+html body div.jGrowl.top-right {
+  top: calc(var(--bar) + 10px) !important;
+  bottom: auto !important;
+}
+html body div.jGrowl.top-left { left: 10px !important; right: auto !important; }
+html body div.jGrowl.top-right { right: 10px !important; left: auto !important; }
+
+html body div.jGrowl div.jGrowl-notification {
+  position: relative !important;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 6px 9px 6px 10px !important;
+  border-radius: 0 !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+  color: #f1f3f4 !important;
+  /* 半透明 + 磨砂：压住底下的正文但还能看出内容，不抢注意力。
+     白底页面上半透明白卡等于不透明，用深色底才看得出「浮层」 */
+  background: color-mix(in srgb, #202124 84%, transparent) !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  border-left: 2px solid var(--ac) !important;
+  box-shadow: var(--sh1) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+  opacity: .92 !important;
+  filter: none !important;
+  pointer-events: none !important;
+  overflow: hidden;
+}
+html body div.jGrowl div.jGrowl-notification div.jGrowl-header {
+  margin: 0 0 2px !important;
+  padding: 0 !important;
+  font-size: 11px !important;
+  font-weight: 700;
+  line-height: 1.4 !important;
+  color: #fff !important;
+}
+html body div.jGrowl div.jGrowl-notification div.jGrowl-message {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+  color: rgba(255, 255, 255, .82) !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html[data-cfm-scheme="dark"] div.jGrowl div.jGrowl-notification {
+  background: color-mix(in srgb, #3c4043 88%, transparent) !important;
+}
+html[data-cfm-scheme="dark"] div.jGrowl a { color: #8ab4f8 !important; }
+/* 关闭键 / 「全部关闭」都是靠点击的，这里整体不接收指针事件，直接收掉 */
+html body div.jGrowl div.jGrowl-notification div.jGrowl-close,
+html body div.jGrowl div.jGrowl-closer { display: none !important; }
+html body div.jGrowl a { color: var(--ac) !important; text-decoration: none !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
  *  16. Facebox 弹层（榜单 history / 源码）
  * ══════════════════════════════════════════════════════════════════════════ */
 #facebox {
@@ -2383,8 +2620,8 @@ html body .diff-notifier {
 
   .cfm-bar { padding-left: 20px; padding-right: 20px; }
   .cfm-bar-title { font-size: 20px; padding-left: 14px; }
-  .cfm-bar-logo { margin-left: 6px; }
-  .cfm-bar-logo img { height: 18px; }
+  .cfm-bar-logo { margin-left: 4px; margin-right: 10px; }
+  .cfm-bar-logo img { height: 28px; }
   html body textarea.cfm-src { min-height: 260px; }
   .cfm-fab { display: none; }
   #cfmMenuBtn { display: none; }        /* 左栏常驻，汉堡键没有意义了 */
@@ -2871,6 +3108,15 @@ html body .diff-notifier {
     });
   }
 
+  /** 官方角落通知（jGrowl）的容器挂在哪儿都有可能：body、#body，甚至某个壳里。
+   *  祖先只要带 transform / filter / will-change，position:fixed 就会退化成本地定位
+   *  —— 又变成「注入在页面里的一块」。统一提到 body 直接子级最稳。 */
+  function hoistCornerNotices() {
+    $$('div.jGrowl, #jGrowl').forEach((n) => {
+      if (n.parentNode && n.parentNode !== document.body) document.body.appendChild(n);
+    });
+  }
+
   function buildShell() {
     if (elBar || !document.body) return;
 
@@ -3223,6 +3469,75 @@ html body .diff-notifier {
     });
   }
 
+  /** 7.5c 榜单列宽：表头 / 表体严格对齐
+   *  合并列之后还剩两种错位来源：
+   *  ① 有些页面（team 赛、未参赛行、无 hack 记录行）某些行少一两个 cell，
+   *     浏览器按最多列的行走，少 cell 的行就会整体左移 —— 看上去「表头和内容完全错位」；
+   *  ② th 上写死的 width:2em / 4em / 5em 和表体的实际内容宽度打架。
+   *  这里把每行 cell 数补/剪到跟表头一致，再用 colgroup + table-layout:fixed 定死列宽。 */
+  function sizeStandings(table) {
+    const head = table.rows[0];
+    if (!head) return;
+    const n = head.cells.length;
+    if (n < 3) return;
+
+    Array.prototype.slice.call(table.rows).forEach((row) => {
+      if (row.cells.length === n) return;
+      while (row.cells.length > n) row.deleteCell(row.cells.length - 1);
+      while (row.cells.length < n) row.appendChild(document.createElement('td'));
+    });
+
+    const old = table.querySelector('colgroup');
+    if (old) old.remove();
+    const wide = window.innerWidth >= 1000;
+    // 合并列的宽度按题目列数收缩：8 题以上再给它 128px 就挤得每个题目列只剩 25px，
+    // 「00:06」会被折成两行
+    const visible = Array.prototype.filter.call(head.cells, (c) => c.style.display !== 'none').length;
+    const probs = Math.max(1, visible - 1);
+    const base = wide ? 200 : 128;
+    const floorW = wide ? 150 : 96;
+    const step = wide ? 16 : 14;
+    const mergeW = Math.max(floorW, base - Math.max(0, probs - (wide ? 9 : 6)) * step);
+    const cg = document.createElement('colgroup');
+    for (let i = 0; i < n; i++) {
+      // 被 display:none 掉的列（Hacks 那种）浏览器直接不渲染，
+      // 再给它一根 <col> 会让后面的列整体前移一格 —— A 列就变成 0 宽了
+      const cell = head.cells[i];
+      if (cell && cell.style.display === 'none') continue;
+      const col = document.createElement('col');
+      if (!cg.children.length) col.style.width = mergeW + 'px';
+      cg.appendChild(col);
+    }
+    table.insertBefore(cg, table.firstChild);
+
+    Array.prototype.forEach.call(head.cells, (c, i) => {
+      if (i === 0) return;
+      c.style.width = '';
+      c.removeAttribute('width');
+    });
+  }
+
+  let standingsResizeBound = false;
+  function sizeAllStandings(force) {
+    if (!standingsResizeBound) {
+      standingsResizeBound = true;
+      let rt = 0;
+      window.addEventListener('resize', () => {
+        clearTimeout(rt);
+        rt = setTimeout(() => sizeAllStandings(true), 160);
+      }, { passive: true });
+    }
+    $$('table.standings').forEach((t) => {
+      const head = t.rows[0];
+      if (!head) return;
+      // DOM 观察器会反复调到这儿：列数没变就不用重新拆装 colgroup
+      const sig = String(head.cells.length);
+      if (!force && t.dataset.cfmSized === sig) return;
+      t.dataset.cfmSized = sig;
+      sizeStandings(t);
+    });
+  }
+
   /** 7.5b 榜单：#／选手／总分 三列合并成一格
    *  原来两列各占 46px + 108px 并且 sticky 吸附，390px 宽的屏上题目格只剩窄缝。
    *  合并后不再吸附，题目列（分数 + 用时）能拿到大部分横向空间。 */
@@ -3281,6 +3596,7 @@ html body .diff-notifier {
         row.insertBefore(td, row.cells[0]);
         for (let i = 0; i < 3; i++) row.deleteCell(1);
       }
+      sizeStandings(table);
     });
   }
 
@@ -3724,7 +4040,7 @@ html body .diff-notifier {
    * ══════════════════════════════════════════════════════════════════════════ */
 
   const PROF_RE = /^\/profile\/([^/?#]+)\/?$/;
-  const CFM_VER = '2.7';
+  const CFM_VER = '2.8';
   const DAY_MS = 86400000;
   const RATING_BANDS = [1200, 1400, 1600, 1900, 2100, 2400];
   const MONTH_CN = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
@@ -5917,10 +6233,12 @@ html body .diff-notifier {
 
   function runAll() {
     safe(normalizeDataTables, 'normalizeDataTables');
+    safe(hoistCornerNotices, 'hoistCornerNotices');
     safe(fixDblClickOnly, 'fixDblClickOnly');
     safe(fixStandingsTaps, 'fixStandingsTaps');
     safe(compactStandings, 'compactStandings');
     safe(mergeStandingsColumns, 'mergeStandingsColumns');
+    safe(sizeAllStandings, 'sizeAllStandings');
     safe(fixStandingsHints, 'fixStandingsHints');
     if (isStatusPage) safe(adaptStatusTable, 'adaptStatusTable');
     if (isProblemsetList) safe(adaptProblemset, 'adaptProblemset');
@@ -5958,7 +6276,10 @@ html body .diff-notifier {
         safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
         safe(fixStandingsTaps, 'fixStandingsTaps');
         safe(mergeStandingsColumns, 'mergeStandingsColumns');
+        safe(sizeAllStandings, 'sizeAllStandings');
         safe(applyContestStatus, 'applyContestStatus');
+        // 官方角落通知（jGrowl）是 JS 后插的，每次冒出来都提到 body 下
+        safe(hoistCornerNotices, 'hoistCornerNotices');
         // CF 偶尔会在 load 之后把外壳节点再插回来，补一刀（一次 querySelector 而已）
         if (document.querySelector('.side-bell, #swipe-sidebar')) safe(pruneLegacyChrome, 'pruneLegacyChrome');
         // 个人页的官方图表是页面后期注入的，第一次没拦住就在这里补刀（内部有 1.5s 节流）

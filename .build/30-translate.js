@@ -735,10 +735,12 @@
 
   function runAll() {
     safe(normalizeDataTables, 'normalizeDataTables');
+    safe(hoistCornerNotices, 'hoistCornerNotices');
     safe(fixDblClickOnly, 'fixDblClickOnly');
     safe(fixStandingsTaps, 'fixStandingsTaps');
     safe(compactStandings, 'compactStandings');
     safe(mergeStandingsColumns, 'mergeStandingsColumns');
+    safe(sizeAllStandings, 'sizeAllStandings');
     safe(fixStandingsHints, 'fixStandingsHints');
     if (isStatusPage) safe(adaptStatusTable, 'adaptStatusTable');
     if (isProblemsetList) safe(adaptProblemset, 'adaptProblemset');
@@ -776,7 +778,10 @@
         safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
         safe(fixStandingsTaps, 'fixStandingsTaps');
         safe(mergeStandingsColumns, 'mergeStandingsColumns');
+        safe(sizeAllStandings, 'sizeAllStandings');
         safe(applyContestStatus, 'applyContestStatus');
+        // 官方角落通知（jGrowl）是 JS 后插的，每次冒出来都提到 body 下
+        safe(hoistCornerNotices, 'hoistCornerNotices');
         // CF 偶尔会在 load 之后把外壳节点再插回来，补一刀（一次 querySelector 而已）
         if (document.querySelector('.side-bell, #swipe-sidebar')) safe(pruneLegacyChrome, 'pruneLegacyChrome');
         // 个人页的官方图表是页面后期注入的，第一次没拦住就在这里补刀（内部有 1.5s 节流）

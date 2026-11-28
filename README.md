@@ -12,7 +12,7 @@ Codeforces 的移动端不是「响应式」，而是把 885px 的桌面站用 `
 
 - `@run-at document-start` 抢占首帧：删 `link[rel=stylesheet]`、删 `<style>`，并用 `MutationObserver` 拦住运行时再注入的样式（MathJax 的样式表要留，否则公式会渲染两遍）
 - 直角 Google / Material 语言：`#1a73e8`、`#202124`、`#dadce0`，Material Tabs 下划线，卡片一律 1px 描边、0 圆角
-- 自建顶栏（左侧是**原版 Codeforces logo**，`/images/codeforces-logo.png`，深色下用 `invert + hue-rotate` 去掉白底）+ 抽屉导航 + 回到顶部 FAB，顶栏下滑自动收起（不再压住正文）
+- 自建顶栏（左侧是**原版 Codeforces logo**，`/images/codeforces-logo.png`，按原版比例显示：手机 24px / 桌面 28px 高，深色下用 `invert + hue-rotate` 去掉白底）+ 抽屉导航 + 回到顶部 FAB，顶栏下滑自动收起（不再压住正文）
 - 桌面端（≥1000px）回归**左 / 中 / 右**三栏：左侧常驻导航、中间正文、右侧官方侧栏。三栏**平铺**，各列不做粘性吸顶、也没有自己的滚动条，整页只留浏览器那一条大滚动条（原来鼠标停在侧栏上滚不动正文）；手机仍是抽屉 + 单栏
 - 深色模式全量适配，跟随系统 / 手动切换并记忆
 - 官方外壳节点（`#header` / `#footer` / `.side-bell` …）直接摘出 DOM：这些节点挂着 CF 自己的定时器，`side-bell` 的 opacity 就是被它反复改的
@@ -23,10 +23,19 @@ Codeforces 的移动端不是「响应式」，而是把 885px 的桌面站用 `
 | --- | --- |
 | 题库 / 题单 | 100 题一页的表格重排成卡片，标签、难度色、通过人数、搜索框 |
 | 题面 | 阅读工具栏：双语 / 仅原文 / 仅译文、沉浸模式、翻译（有道 / DeepL / DeepSeek）；末尾有**内联提交面板**（粘贴代码 → 直接交本题） |
-| 榜单 | 前两列合并成一格、表头首列吸附、单击直达提交（原来是双击或 Ctrl+左键） |
-| 比赛 | 二级导航超出换行平铺；题目列表里题号做成**大号浅水印**压在行背景（不再占一格），解决状态用与提交记录同款的左侧色条 + 徽标 |
+| 榜单 | 前两列合并成一格；`table-layout:fixed` + `colgroup` 定死列宽，**表头与每一行严格对齐**（缺 cell 的行会自动补齐）；单击直达提交（原来是双击或 Ctrl+左键） |
+| 比赛 | 二级导航超出换行平铺；题目列表的题号回到**左侧小方块**（34px 直角格，已通过=绿底、尝试未过=橙底），行左侧另有与提交记录同款的 3px 状态色条；比赛列表（`/contests`、`/contests/with/<handle>`）在窄屏是「一场一张卡」，不再横滑、右侧不再被裁 |
 | 个人页 | hero 卡 + 数字条 + 自绘 rating 曲线 + 提交热力图 + 难度热力图（见下） |
 | 提交记录 / 源码 | 深色也能看清的代码块，源码弹层从底部升起 |
+
+**官方角落通知不再是「页面里的一块」**
+
+CF 用 `jquery.jgrowl` 弹「提交成功 / 系统公告 / 比赛提醒」，定位写在被我们剥离的 `jquery.jgrowl.css` 里（`body > div.jGrowl { position: fixed }`），于是它掉进正文流。现在接管为：
+
+- 固定在**左下 / 右下角**（按官方的 `bottom-left` / `bottom-right` 类分边），宽 `min(58vw, 236px)`
+- 深色**半透明**（84%）+ 磨砂 `backdrop-filter`，压住底下的字但还能看出内容
+- `pointer-events: none` —— 完全不影响点击和滚动，关闭键一并收掉
+- 容器一律提到 `body` 直接子级（祖先有 `transform` 会让 `fixed` 退化成本地定位）
 
 **题面末尾的提交面板**
 
@@ -52,8 +61,10 @@ Codeforces 的移动端不是「响应式」，而是把 885px 的桌面站用 `
 ![提交热力图](preview/25-提交热力图.png)
 ![难度热力图](preview/28-难度热力图.png)
 ![桌面端](preview/27-桌面端-个人页.png)
-![比赛题目表水印](preview/33-比赛题目水印.png)
+![比赛题目列表](preview/38-比赛题号格子.png)
 ![题面提交面板](preview/30-题面提交面板.png)
+![角落通知](preview/37-角落通知.png)
+![榜单对齐](preview/40-榜单对齐-m.png)
 
 ## 安装
 
@@ -109,7 +120,8 @@ node test-interact.mjs     # 榜单合并、导航换行、头像、抽屉、翻
 node test-translate.mjs    # mock 三个服务商，校验签名与占位符
 node test-v23.mjs          # 吸顶、吸附表头、深色源码、比赛进度
 node test-profile.mjs      # 个人页图表、难度热力图、年度筛选、官方图清除、桌面三栏（平铺无内滚动）、头像回退
-node test-v26.mjs          # 顶栏 logo、内联提交面板（真发 multipart 表单）、样例行不闪、右栏字号、标签暗色、题目表水印
+node test-v26.mjs          # 顶栏 logo、内联提交面板（真发 multipart 表单）、样例行不闪、右栏字号、标签暗色
+node test-v28.mjs          # 角落通知、题号方块、头像完整显示、logo 尺寸、比赛列表不截断、榜单逐行对齐
 node test-extension.mjs    # Edge 无头加载真扩展，验证 DNR 拦截
 ```
 
@@ -121,6 +133,7 @@ node test-extension.mjs    # Edge 无头加载真扩展，验证 DNR 拦截
 - `Custom Invocation` 这类超长 tab 在手机上仍会独占一行
 - 比赛进度依赖 `contest.status`：未登录 / 未参加不显示
 - 抽屉里的 rating / 头像缓存 6 小时，热力图数据缓存 12 小时
+- 头像用 `object-fit: contain` 完整显示（CF 允许传非方形图，`cover` 会把下巴裁掉）
 - 热力图基于最近 10000 次提交，超过这个量的远古日期会是空的；更早的年份要看年份下拉里有没有对应数据
 - 难度热力图依赖 `user.status` 里的 `problem.rating`，远古/未定级题目会显示成灰色
 - 个人页图表需要 CF API 可达；取不到会给一行提示，不阻塞页面

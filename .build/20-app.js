@@ -339,6 +339,15 @@
     });
   }
 
+  /** 官方角落通知（jGrowl）的容器挂在哪儿都有可能：body、#body，甚至某个壳里。
+   *  祖先只要带 transform / filter / will-change，position:fixed 就会退化成本地定位
+   *  —— 又变成「注入在页面里的一块」。统一提到 body 直接子级最稳。 */
+  function hoistCornerNotices() {
+    $$('div.jGrowl, #jGrowl').forEach((n) => {
+      if (n.parentNode && n.parentNode !== document.body) document.body.appendChild(n);
+    });
+  }
+
   function buildShell() {
     if (elBar || !document.body) return;
 
@@ -691,6 +700,75 @@
     });
   }
 
+  /** 7.5c 榜单列宽：表头 / 表体严格对齐
+   *  合并列之后还剩两种错位来源：
+   *  ① 有些页面（team 赛、未参赛行、无 hack 记录行）某些行少一两个 cell，
+   *     浏览器按最多列的行走，少 cell 的行就会整体左移 —— 看上去「表头和内容完全错位」；
+   *  ② th 上写死的 width:2em / 4em / 5em 和表体的实际内容宽度打架。
+   *  这里把每行 cell 数补/剪到跟表头一致，再用 colgroup + table-layout:fixed 定死列宽。 */
+  function sizeStandings(table) {
+    const head = table.rows[0];
+    if (!head) return;
+    const n = head.cells.length;
+    if (n < 3) return;
+
+    Array.prototype.slice.call(table.rows).forEach((row) => {
+      if (row.cells.length === n) return;
+      while (row.cells.length > n) row.deleteCell(row.cells.length - 1);
+      while (row.cells.length < n) row.appendChild(document.createElement('td'));
+    });
+
+    const old = table.querySelector('colgroup');
+    if (old) old.remove();
+    const wide = window.innerWidth >= 1000;
+    // 合并列的宽度按题目列数收缩：8 题以上再给它 128px 就挤得每个题目列只剩 25px，
+    // 「00:06」会被折成两行
+    const visible = Array.prototype.filter.call(head.cells, (c) => c.style.display !== 'none').length;
+    const probs = Math.max(1, visible - 1);
+    const base = wide ? 200 : 128;
+    const floorW = wide ? 150 : 96;
+    const step = wide ? 16 : 14;
+    const mergeW = Math.max(floorW, base - Math.max(0, probs - (wide ? 9 : 6)) * step);
+    const cg = document.createElement('colgroup');
+    for (let i = 0; i < n; i++) {
+      // 被 display:none 掉的列（Hacks 那种）浏览器直接不渲染，
+      // 再给它一根 <col> 会让后面的列整体前移一格 —— A 列就变成 0 宽了
+      const cell = head.cells[i];
+      if (cell && cell.style.display === 'none') continue;
+      const col = document.createElement('col');
+      if (!cg.children.length) col.style.width = mergeW + 'px';
+      cg.appendChild(col);
+    }
+    table.insertBefore(cg, table.firstChild);
+
+    Array.prototype.forEach.call(head.cells, (c, i) => {
+      if (i === 0) return;
+      c.style.width = '';
+      c.removeAttribute('width');
+    });
+  }
+
+  let standingsResizeBound = false;
+  function sizeAllStandings(force) {
+    if (!standingsResizeBound) {
+      standingsResizeBound = true;
+      let rt = 0;
+      window.addEventListener('resize', () => {
+        clearTimeout(rt);
+        rt = setTimeout(() => sizeAllStandings(true), 160);
+      }, { passive: true });
+    }
+    $$('table.standings').forEach((t) => {
+      const head = t.rows[0];
+      if (!head) return;
+      // DOM 观察器会反复调到这儿：列数没变就不用重新拆装 colgroup
+      const sig = String(head.cells.length);
+      if (!force && t.dataset.cfmSized === sig) return;
+      t.dataset.cfmSized = sig;
+      sizeStandings(t);
+    });
+  }
+
   /** 7.5b 榜单：#／选手／总分 三列合并成一格
    *  原来两列各占 46px + 108px 并且 sticky 吸附，390px 宽的屏上题目格只剩窄缝。
    *  合并后不再吸附，题目列（分数 + 用时）能拿到大部分横向空间。 */
@@ -749,6 +827,7 @@
         row.insertBefore(td, row.cells[0]);
         for (let i = 0; i < 3; i++) row.deleteCell(1);
       }
+      sizeStandings(table);
     });
   }
 
@@ -1192,7 +1271,7 @@
    * ══════════════════════════════════════════════════════════════════════════ */
 
   const PROF_RE = /^\/profile\/([^/?#]+)\/?$/;
-  const CFM_VER = '2.7';
+  const CFM_VER = '2.8';
   const DAY_MS = 86400000;
   const RATING_BANDS = [1200, 1400, 1600, 1900, 2100, 2400];
   const MONTH_CN = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
