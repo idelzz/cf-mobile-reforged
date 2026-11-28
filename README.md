@@ -44,8 +44,9 @@ Codeforces 的移动端不是「响应式」，而是把 885px 的桌面站用 `
 ### 油猴（手机 Edge / Chrome / Safari 都行）
 
 1. 浏览器装 Tampermonkey
-2. 打开 [cf-mobile-reforged.user.js](cf-mobile-reforged.user.js) → 油猴会弹安装页
-   （或复制全文，在 Tampermonkey 面板「+」里粘贴保存）
+2. 打开安装地址（油猴会直接弹安装页）：
+   <https://raw.githubusercontent.com/idelzz/cf-mobile-reforged/main/cf-mobile-reforged.user.js>
+   （或复制 [cf-mobile-reforged.user.js](cf-mobile-reforged.user.js) 全文，在 Tampermonkey 面板「+」里粘贴保存）
 3. 打开 codeforces.com，左上角出现 ☰ 即生效
 
 ### 插件（Edge / Chrome 桌面版）
