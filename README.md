@@ -4,6 +4,8 @@
 
 [安装](#安装) · [特性](#特性) · [截图](#截图) · [开发](#开发) · [更新日志](#更新日志)
 
+[Greasy Fork](https://greasyfork.org/scripts/607920) · [GitHub Release v3.3.1](https://github.com/idelzz/cf-mobile-reforged/releases/tag/v3.3.1) · [油猴直装](https://raw.githubusercontent.com/idelzz/cf-mobile-reforged/main/cf-mobile-reforged.user.js) · [扩展 zip](https://github.com/idelzz/cf-mobile-reforged/releases/download/v3.3.1/cf-mobile-reforged-extension.zip)
+
 ![Codeforces Mobile · Reforged 截图总览](preview/banner.png)
 
 Codeforces 的移动端不是响应式：它把 885px 的桌面站用 `viewport: initial-scale=0.01` 加 JS 缩放硬塞进手机屏幕，390px 屏上正文只有 6~7px；再叠 20 多个样式表、一堆 `!important` 和运行时注入的 `<style>`。这个项目不打补丁，而是**摘掉全部官方 CSS，从零画一套移动优先的界面**，桌面端则回到左 / 中 / 右三栏。
@@ -13,9 +15,10 @@ Codeforces 的移动端不是响应式：它把 885px 的桌面站用 `viewport:
 ### 油猴（手机 Edge / Chrome / Safari，推荐）
 
 1. 安装 [Tampermonkey](https://www.tampermonkey.net/)。
-2. 打开安装地址（油猴会直接弹安装页）：
-   <https://raw.githubusercontent.com/idelzz/cf-mobile-reforged/main/cf-mobile-reforged.user.js>
-   也可以复制 [cf-mobile-reforged.user.js](cf-mobile-reforged.user.js) 全文，在 Tampermonkey 面板「+」里粘贴保存。
+2. 打开 **[Greasy Fork 安装页](https://greasyfork.org/scripts/607920)**，点「安装此脚本」。
+   备用：直接打开 GitHub 的
+   <https://raw.githubusercontent.com/idelzz/cf-mobile-reforged/main/cf-mobile-reforged.user.js>，
+   或复制 [cf-mobile-reforged.user.js](cf-mobile-reforged.user.js) 全文，在 Tampermonkey 面板「+」里粘贴保存。
 3. 打开 codeforces.com，左上角出现 ☰ 即生效。
 
 ### 浏览器扩展（Edge / Chrome 桌面版）
@@ -139,7 +142,7 @@ node test-extension.mjs    # Edge 无头加载真扩展
 
 ## 更新日志
 
-- **v3.3.1**：show unofficial 改为顶层原生 POST + 刷新后对账重试；修复隐藏 iframe 无法取消勾选、失败也刷新、302 回主页后不恢复的问题。
+- **v3.3.1**：show unofficial 改为顶层原生 POST + 刷新后对账重试；修复隐藏 iframe 无法取消勾选、失败也刷新、302 回主页后不恢复的问题。已发布到 [Greasy Fork](https://greasyfork.org/scripts/607920) 与 [GitHub Releases](https://github.com/idelzz/cf-mobile-reforged/releases/tag/v3.3.1)。
 - **v3.3.0**：Cloudflare 挑战页不再被接管；题库题号字段修正；Turnstile 提交改为带入官方页；提交页不再搬 DOM、不再重载 Turnstile；Ace / CodeMirror 同步修复。
 - **v3.2.0**：CF 表单提交改 fetch 接管（已被 v3.3 替代）、csrf 自愈、通知空占位清理。
 - 更早版本见 [Releases](https://github.com/idelzz/cf-mobile-reforged/releases)。
