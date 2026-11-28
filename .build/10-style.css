@@ -205,6 +205,10 @@ html body .side-bell * {
 html body .test-for-popup-proto,
 html body .next-or-prev-prototype { display: none !important; }
 
+/* 新版提交页的测试详情模板：官方 CSS 用 .testResultBoxPrototype{display:none} 隐藏，
+   被剥掉后会直接露出「Time: ? / Verdict: ? / Participant's output ?」。 */
+html body .testResultBoxPrototype { display: none !important; }
+
 html #body {
   min-width: 0 !important;
   width: auto !important;

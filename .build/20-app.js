@@ -630,7 +630,7 @@
 
   /** CF 的测试详情是「隐藏模板 → JS clone → 填值」；模板和克隆体都别二次增强。 */
   function isTestDetailNode(n) {
-    return !!(n && n.closest('.test-for-popup-proto, .test-for-popup, .next-or-prev-prototype'));
+    return !!(n && n.closest('.test-for-popup-proto, .test-for-popup, .next-or-prev-prototype, .tests-placeholder, .testResultBoxPrototype'));
   }
 
   /** 7.1 数据表统一装进 .cfm-tbl（横滑 + 吸附表头 + 滑动提示） */

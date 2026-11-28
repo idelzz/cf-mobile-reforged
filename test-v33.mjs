@@ -119,6 +119,22 @@ const server = http.createServer((req, res) => {
     KICK_ONCE = u.searchParams.get('kick') === '1';
     res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok');
   }
+  if (u.pathname === '/contest/1900/submission/400194825') {
+    // 新版提交页：测试详情模板靠官方 CSS 隐藏，没有内联 style。
+    const s = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="X-Csrf-Token" content="tok-csrf"><title>Submission</title></head><body>' +
+      '<div id="body"><div id="pageContent"><div class="tests-placeholder">' +
+      '<div class="roundbox testResultBoxPrototype borderTopRound">' +
+      '<div class="caption titled"><span class="test">?</span></div>' +
+      '<div class="infoline tm_infoline"><strong>Time</strong>: <span class="timeConsumed">?</span> ms, <strong>memory</strong>: <span class="memoryConsumed">?</span> KB</div>' +
+      '<div class="infoline verdict_infoline"><div class="verdict_type">Verdict: <span class="verdict">?</span></div></div>' +
+      '<div class="file input-view"><div class="name">Input</div><div class="text"><pre class="input">?</pre></div></div>' +
+      '<div class="file output-view"><div class="name">Participant\'s output</div><div class="text"><pre class="output">?</pre></div></div>' +
+      '<div class="file checker-comment-view"><div class="name">Checker comment</div><div class="text"><pre class="checkerComment">?</pre></div></div>' +
+      '<div class="file diagnostics-result-comment-view"><div class="name">Diagnostics</div><div class="text"><pre class="diagnostics">?</pre></div></div>' +
+      '</div></div></div></div></body></html>';
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(s);
+  }
   if (u.pathname === '/contest/1900/status') {
     // 模拟新版 CF：测试详情模板不再带内联 display:none，只靠官方 CSS 隐藏。
     const s = rewritePage('status.html')
@@ -241,6 +257,24 @@ async function open(url, opts = {}) {
   check('status 模板：没有被包 .cfm-codecard', st && st.cards === 0, st && st.cards);
   check('status 模板：没有被塞 .cfm-copy', st && st.copies === 0, st && st.copies);
   check('status 模板：无脚本报错', errors.length === 0, errors.slice(0, 2));
+  await ctx.close();
+}
+
+/* 2c. 新版提交页测试详情模板：同样不能把 ? 占位露出来。 */
+{
+  const { ctx, page, errors } = await open('/contest/1900/submission/400194825');
+  const st = await page.evaluate(() => {
+    const n = document.querySelector('.testResultBoxPrototype');
+    return n ? {
+      display: getComputedStyle(n).display,
+      cards: n.querySelectorAll('.cfm-codecard').length,
+      copies: n.querySelectorAll('.cfm-copy').length
+    } : null;
+  });
+  check('新版测试模板：仍被隐藏', st && st.display === 'none', st);
+  check('新版测试模板：没有被包 .cfm-codecard', st && st.cards === 0, st && st.cards);
+  check('新版测试模板：没有被塞 .cfm-copy', st && st.copies === 0, st && st.copies);
+  check('新版测试模板：无脚本报错', errors.length === 0, errors.slice(0, 2));
   await ctx.close();
 }
 

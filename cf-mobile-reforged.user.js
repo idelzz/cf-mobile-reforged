@@ -3,7 +3,7 @@
 // @name:zh-CN   Codeforces 移动端 · 重构版
 // @namespace    https://github.com/idelzz/cf-mobile-reforged
 // @license      MIT
-// @version      3.3.3
+// @version      3.3.4
 // @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板（仅翻译 / 重新翻译都不会弄丢代码框）、比赛列表与「我的比赛」卡片化、榜单表头表体严格同对齐且取消冻结列、show unofficial 不再跳主页、设置页不再跳页底且头像居中、官方角落通知接管，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // @author       CFM
 // @match        https://codeforces.com/*
@@ -523,6 +523,10 @@ html body .side-bell * {
    CF 克隆模板时会把 -proto 去掉，所以只钉住 proto，不能误伤真正的 .test-for-popup。 */
 html body .test-for-popup-proto,
 html body .next-or-prev-prototype { display: none !important; }
+
+/* 新版提交页的测试详情模板：官方 CSS 用 .testResultBoxPrototype{display:none} 隐藏，
+   被剥掉后会直接露出「Time: ? / Verdict: ? / Participant's output ?」。 */
+html body .testResultBoxPrototype { display: none !important; }
 
 html #body {
   min-width: 0 !important;
@@ -3541,7 +3545,7 @@ html body .diff-notifier {
 
   /** CF 的测试详情是「隐藏模板 → JS clone → 填值」；模板和克隆体都别二次增强。 */
   function isTestDetailNode(n) {
-    return !!(n && n.closest('.test-for-popup-proto, .test-for-popup, .next-or-prev-prototype'));
+    return !!(n && n.closest('.test-for-popup-proto, .test-for-popup, .next-or-prev-prototype, .tests-placeholder, .testResultBoxPrototype'));
   }
 
   /** 7.1 数据表统一装进 .cfm-tbl（横滑 + 吸附表头 + 滑动提示） */

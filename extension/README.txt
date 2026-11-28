@@ -1,4 +1,4 @@
-Codeforces Mobile · Reforged（插件版 v3.3.3）
+Codeforces Mobile · Reforged（插件版 v3.3.4）
 ==============================================
 
 一、安装（Edge / Chrome 桌面版，解压后加载）
