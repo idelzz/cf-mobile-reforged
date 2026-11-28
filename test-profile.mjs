@@ -1,4 +1,4 @@
-// v2.4 回归：个人页图表重制（rating 曲线 / 提交热力图）+ 抽屉头像缩略图
+// v2.5 回归：个人页（绿色提交热力图 / Rating-Based Heatmap / 年度切换 / 官方图清理）+ 桌面三栏
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -50,7 +50,7 @@ const server = http.createServer((req, res) => {
 
 const CORS = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
 
-/* ---- 造数据：40 场 rating + 近 300 天提交 ---- */
+/* ---- 造数据：40 场 rating + 800 天提交（带题目难度，供 Rating Heatmap） ---- */
 const now = Date.now();
 const rating = [];
 let r = 2050;
@@ -67,20 +67,35 @@ for (let i = 0; i < 40; i++) {
   });
 }
 
+const RATINGS = [800, 1100, 1300, 1500, 1700, 2000, 2200, 2500];
 const status = [];
-for (let d = 0; d < 300; d++) {
-  const n = d % 7 === 0 ? 0 : (d % 5 === 0 ? 11 : (d % 3) + 1);
+let pid = 0;
+for (let d = 0; d < 800; d++) {
+  const n = d % 7 === 0 ? 0 : (d % 5 === 0 ? 9 : (d % 3) + 1);
   for (let k = 0; k < n; k++) {
+    pid += 1;
+    const ok = k < Math.ceil(n / 2);
     status.push({
       creationTimeSeconds: Math.round((now - d * 86400000 - k * 600000) / 1000),
-      verdict: k < Math.ceil(n / 2) ? 'OK' : 'WRONG_ANSWER',
-      problem: { index: String.fromCharCode(65 + (k % 5)) }
+      verdict: ok ? 'OK' : 'WRONG_ANSWER',
+      problem: {
+        contestId: 2000 + Math.floor(pid / 12),
+        index: String.fromCharCode(65 + (k % 5)),
+        name: 'Problem ' + pid,
+        rating: RATINGS[pid % RATINGS.length]
+      }
     });
   }
 }
-status.push({ creationTimeSeconds: Math.round(now / 1000) - 3600, verdict: 'OK', problem: { index: 'A' } });
+status.push({
+  creationTimeSeconds: Math.round(now / 1000) - 3600,
+  verdict: 'OK',
+  problem: { contestId: 2600, index: 'A', name: 'Cover in Water', rating: 800 }
+});
 
 const out = {};
+
+const rgb = (s) => (String(s).match(/\d+/g) || []).map(Number);
 
 async function main() {
   await new Promise((res) => server.listen(8852, res));
@@ -127,16 +142,14 @@ async function main() {
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e)));
   await page.goto('http://localhost:8852/profile/tourist?me=1', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(2200);
+  await page.waitForTimeout(2600);
 
   out.avatar = await page.evaluate(() => {
     const img = document.querySelector('#cfmAva img');
     return {
       hasImg: !!img,
       src: img ? img.getAttribute('src') : null,
-      natural: img ? [img.naturalWidth, img.naturalHeight] : null,
-      box: (() => { const b = document.querySelector('#cfmAva'); return b ? [b.clientWidth, b.clientHeight] : null; })(),
-      lazy: img ? img.getAttribute('loading') : null
+      natural: img ? [img.naturalWidth, img.naturalHeight] : null
     };
   });
 
@@ -147,7 +160,6 @@ async function main() {
     return {
       isHero: box ? box.classList.contains('cfm-prof-hero') : false,
       display: cs ? cs.display : null,
-      cols: cs ? cs.gridTemplateColumns : null,
       avatar: tp ? [Math.round(tp.getBoundingClientRect().width), Math.round(tp.getBoundingClientRect().height)] : null,
       dupHidden: Array.from(document.querySelectorAll('.info li[data-cfm-dup]'))
         .map((n) => getComputedStyle(n).display)
@@ -160,82 +172,135 @@ async function main() {
     }))
   );
 
+  /* 官方图 / 外壳清理 */
+  out.legacy = await page.evaluate(() => ({
+    canvases: document.querySelectorAll('#pageContent canvas').length,
+    chartBoxes: Array.from(document.querySelectorAll('#pageContent > div'))
+      .filter((d) => /contribution|rating graph|contest rating/i.test(d.textContent.slice(0, 80))).length,
+    captions: Array.from(document.querySelectorAll('#pageContent .caption'))
+      .map((n) => n.textContent.trim()).filter((t) => /rating|contribution/i.test(t)),
+    bodyDivs: document.querySelectorAll('#pageContent > div').length,
+    bell: !!document.querySelector('.side-bell'),
+    header: !!document.getElementById('header'),
+    footer: !!document.getElementById('footer'),
+    swipe: !!document.getElementById('swipe-sidebar'),
+    kids: Array.from(document.getElementById('body').children).map((n) => n.id || n.className).slice(0, 6)
+  }));
+
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(ROOT, 'preview', '23-个人页头部.png') });
 
-  out.legacy = await page.evaluate(() => {
-    const nodes = Array.from(document.querySelectorAll('[data-cfm-legacy]'));
-    return {
-      count: nodes.length,
-      visible: nodes.filter((n) => n.getBoundingClientRect().height > 2).length,
-      canvasesLeft: document.querySelectorAll('canvas').length
-    };
-  });
-
   out.chart = await page.evaluate(() => {
     const wrap = document.querySelector('[data-cfm-chart="rating"]');
     const svg = wrap && wrap.querySelector('svg');
-    const line = svg && svg.querySelector('.cfm-chart-line');
     return {
       hasSvg: !!svg,
       w: svg ? Math.round(svg.getBoundingClientRect().width) : 0,
-      pathLen: line ? line.getAttribute('d').length : 0,
       dots: svg ? svg.querySelectorAll('.cfm-chart-dot').length : 0,
-      gridLines: svg ? svg.querySelectorAll('.cfm-chart-grid').length : 0,
-      meta: (document.querySelector('[data-cfm-rt-meta]') || {}).textContent,
       recent: document.querySelectorAll('.cfm-rt-item').length
     };
   });
 
-  // 点曲线：应出现读数气泡
   await page.locator('[data-cfm-chart="rating"]').scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
-  let box = await page.locator('[data-cfm-chart="rating"]').boundingBox();
+  const box = await page.locator('[data-cfm-chart="rating"]').boundingBox();
   await page.mouse.move(box.x + box.width * 0.52, box.y + box.height * 0.5);
   await page.waitForTimeout(250);
   out.tip = await page.evaluate(() => {
     const t = document.querySelector('.cfm-chart-tip');
-    return { on: t ? t.classList.contains('on') : false, text: t ? t.textContent.trim().slice(0, 60) : '' };
+    return { on: t ? t.classList.contains('on') : false };
   });
   await page.screenshot({ path: path.join(ROOT, 'preview', '24-rating曲线.png') });
 
+  /* 提交热力图：绿 + 年度选择 */
   out.heat = await page.evaluate(() => {
     const card = document.querySelector('.cfm-prof-heat');
     const grid = card.querySelector('.cfm-heat-grid');
     const cells = Array.from(grid.querySelectorAll('.cfm-heat-c'));
+    const lv4 = cells.find((c) => c.classList.contains('lv4'));
+    const lv1 = cells.find((c) => c.classList.contains('lv1'));
     return {
       cells: cells.length,
-      levels: Array.from(new Set(cells.map((c) => c.className.replace(/.*lv(\d).*/, '$1')))).sort(),
       months: card.querySelectorAll('.cfm-heat-m').length,
       stats: card.querySelector('.cfm-heat-stats').textContent.replace(/\s+/g, ' ').trim(),
       detail: card.querySelector('.cfm-heat-detail').textContent.trim(),
       cell: Math.round(cells[0].getBoundingClientRect().width),
-      gridW: Math.round(grid.getBoundingClientRect().width)
+      gridW: Math.round(grid.getBoundingClientRect().width),
+      lv4: lv4 ? getComputedStyle(lv4).backgroundColor : null,
+      lv1: lv1 ? getComputedStyle(lv1).backgroundColor : null,
+      options: Array.from(card.querySelectorAll('[data-cfm-year] option')).map((o) => o.value)
     };
   });
 
-  // 点一个高亮的格子 → 读数跟着变
-  await page.evaluate(() => {
-    const c = document.querySelector('.cfm-heat-c.lv4') || document.querySelector('.cfm-heat-c.lv1');
-    if (c) c.click();
-  });
-  out.heatTap = await page.evaluate(() => ({
-    detail: document.querySelector('.cfm-heat-detail').textContent.trim(),
-    cur: document.querySelectorAll('.cfm-heat-c[aria-current]').length
-  }));
+  // 切到去年：格子都落在该年内
+  const lastYear = String(new Date().getFullYear() - 1);
+  await page.selectOption('[data-cfm-year="sub"]', 'y' + lastYear);
+  await page.waitForTimeout(350);
+  out.heatYear = await page.evaluate((y) => {
+    const card = document.querySelector('.cfm-prof-heat');
+    const cells = Array.from(card.querySelectorAll('.cfm-heat-c[data-ms]'));
+    const years = new Set(cells.map((c) => new Date(+c.dataset.ms).getFullYear()));
+    return {
+      selected: card.querySelector('[data-cfm-year]').value,
+      cells: card.querySelectorAll('.cfm-heat-c').length,
+      years: Array.from(years),
+      stats: card.querySelector('.cfm-heat-stats').textContent.replace(/\s+/g, ' ').trim()
+    };
+  }, lastYear);
+
   await page.locator('.cfm-prof-heat').scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(ROOT, 'preview', '25-提交热力图.png') });
 
-  // 切成「一年」
-  await page.click('[data-cfm-seg] button[data-weeks="53"]');
+  /* Rating-Based Heatmap */
+  out.rateHeat = await page.evaluate(() => {
+    const card = document.querySelector('.cfm-prof-rateheat');
+    const cells = Array.from(card.querySelectorAll('.cfm-heat-c'));
+    const withN = cells.filter((c) => +c.dataset.n > 0);
+    const first = withN[0];
+    return {
+      exists: !!card,
+      title: card.querySelector('h3').textContent.trim(),
+      cells: cells.length,
+      colored: withN.length,
+      classes: Array.from(new Set(withN.map((c) => (c.className.match(/rk-\w+/) || [''])[0]))).sort(),
+      color: first ? getComputedStyle(first).backgroundColor : null,
+      stats: card.querySelector('.cfm-heat-stats').textContent.replace(/\s+/g, ' ').trim(),
+      years: Array.from(card.querySelectorAll('[data-cfm-year] option')).map((o) => o.value),
+      legend: card.querySelectorAll('.cfm-heat-legend i').length
+    };
+  });
+
+  // 点一个有题目的格子 → 悬浮窗列出当天过的题
+  out.rateTip = await page.evaluate(() => {
+    const card = document.querySelector('.cfm-prof-rateheat');
+    const c = Array.from(card.querySelectorAll('.cfm-heat-c')).filter((x) => +x.dataset.n >= 2).pop();
+    if (!c) return { ok: false };
+    c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    const tip = card.querySelector('.cfm-hrt-tip');
+    const items = Array.from(tip.querySelectorAll('li'));
+    return {
+      ok: tip.classList.contains('on'),
+      date: tabText(tip.querySelector('.d')),
+      items: items.length,
+      first: items[0] ? {
+        name: items[0].querySelector('a').textContent,
+        href: items[0].querySelector('a').getAttribute('href'),
+        rating: items[0].querySelector('b').textContent,
+        dot: (items[0].querySelector('i').className || '').trim()
+      } : null,
+      inside: (() => {
+        const h = card.querySelector('.cfm-heat').getBoundingClientRect();
+        const t = tip.getBoundingClientRect();
+        return t.left >= h.left - 1 && t.right <= h.right + 1;
+      })()
+    };
+    function tabText(n) { return n ? n.textContent.trim() : ''; }
+  });
+  await page.locator('.cfm-prof-rateheat').scrollIntoViewIfNeeded();
   await page.waitForTimeout(250);
-  out.heatYear = await page.evaluate(() => ({
-    cells: document.querySelectorAll('.cfm-heat-c').length,
-    pressed: Array.from(document.querySelectorAll('[data-cfm-seg] button'))
-      .map((b) => b.dataset.weeks + ':' + b.getAttribute('aria-pressed'))
-  }));
+  await page.screenshot({ path: path.join(ROOT, 'preview', '28-难度热力图.png') });
 
   out.overflow = await page.evaluate(() => ({
     doc: document.documentElement.scrollWidth,
@@ -243,29 +308,22 @@ async function main() {
     offenders: Array.from(document.querySelectorAll('body *')).filter((n) => {
       const r = n.getBoundingClientRect();
       return r.width > 0 && (r.right > window.innerWidth + 1 || r.left < -1);
-    }).slice(0, 8).map((n) => ({
-      tag: n.tagName.toLowerCase(),
-      cls: String(n.className).slice(0, 40),
-      right: Math.round(n.getBoundingClientRect().right),
-      left: Math.round(n.getBoundingClientRect().left),
-      w: Math.round(n.getBoundingClientRect().width)
-    }))
+    }).slice(0, 6).map((n) => ({ tag: n.tagName.toLowerCase(), cls: String(n.className).slice(0, 40) }))
   }));
 
-  // 深色
+  /* 深色 */
   await page.evaluate(() => document.documentElement.setAttribute('data-cfm-scheme', 'dark'));
   await page.waitForTimeout(300);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(250);
-  await page.screenshot({ path: path.join(ROOT, 'preview', '26-个人页深色.png'), fullPage: false });
+  await page.screenshot({ path: path.join(ROOT, 'preview', '26-个人页深色.png') });
   out.dark = await page.evaluate(() => {
-    const svg = document.querySelector('[data-cfm-chart="rating"] svg');
-    const line = svg.querySelector('.cfm-chart-line');
-    const c = document.querySelector('.cfm-heat-c.lv4') ||
-      document.querySelector('.cfm-heat-c.lv3') || document.querySelector('.cfm-heat-c.lv1');
+    const sub = document.querySelector('.cfm-prof-heat .cfm-heat-c.lv4');
+    const rate = Array.from(document.querySelectorAll('.cfm-prof-rateheat .cfm-heat-c[data-n]'))
+      .find((c) => c.className.indexOf('rk-') >= 0);
     return {
-      lineStroke: getComputedStyle(line).stroke,
-      heatBg: c ? getComputedStyle(c).backgroundColor : null,
+      subLv4: sub ? getComputedStyle(sub).backgroundColor : null,
+      rateCell: rate ? getComputedStyle(rate).backgroundColor : null,
       cardBg: getComputedStyle(document.querySelector('.cfm-prof-card')).backgroundColor
     };
   });
@@ -277,30 +335,55 @@ async function main() {
   await p2.goto('http://localhost:8852/profile/tourist?me=1', { waitUntil: 'domcontentloaded' });
   await p2.waitForTimeout(1600);
   out.avatarFallback = await p2.evaluate(() => {
-    const box = document.querySelector('#cfmAva');
-    return { img: !!box.querySelector('img'), text: box.textContent.trim(), hits: 1 };
+    const ava = document.querySelector('#cfmAva');
+    return { img: !!ava.querySelector('img'), text: ava.textContent.trim() };
   });
   breakAvatar = false;
 
-  /* ---------- 桌面 ---------- */
+  /* ---------- 桌面 1440：左 / 中 / 右 ---------- */
   const ctx3 = await mk(1440, 900, false);
   const p3 = await ctx3.newPage();
+  const errs3 = [];
+  p3.on('pageerror', (e) => errs3.push(String(e)));
   await p3.goto('http://localhost:8852/profile/tourist?me=1', { waitUntil: 'domcontentloaded' });
-  await p3.waitForTimeout(2200);
+  await p3.waitForTimeout(2600);
+
   out.desktop = await p3.evaluate(() => {
-    const svg = document.querySelector('[data-cfm-chart="rating"] svg');
-    const cells = document.querySelectorAll('.cfm-heat-c');
+    const body = document.getElementById('body');
+    const rail = document.getElementById('cfmRail');
+    const pc = document.getElementById('pageContent');
+    const wrap = document.querySelector('.cfm-sidebar-wrap');
+    const rect = (n) => {
+      if (!n) return null;
+      const r = n.getBoundingClientRect();
+      return { x: Math.round(r.left), w: Math.round(r.width), top: Math.round(r.top) };
+    };
     return {
-      chartW: svg ? Math.round(svg.getBoundingClientRect().width) : 0,
-      cells: cells.length,
-      cell: cells.length ? Math.round(cells[0].getBoundingClientRect().width) : 0,
-      statsCols: getComputedStyle(document.querySelector('.cfm-prof-stats')).gridTemplateColumns
+      display: getComputedStyle(body).display,
+      cols: getComputedStyle(body).gridTemplateColumns,
+      rail: rect(rail),
+      pc: rect(pc),
+      wrap: rect(wrap),
+      railVisible: rail ? getComputedStyle(rail).display !== 'none' : false,
+      menuBtn: getComputedStyle(document.getElementById('cfmMenuBtn')).display,
+      accOpen: Array.from(document.querySelectorAll('.cfm-sidebar-wrap > .cfm-acc'))
+        .map((d) => ({ open: d.open, h: Math.round(d.getBoundingClientRect().height) })),
+      chartW: (() => {
+        const s = document.querySelector('[data-cfm-chart="rating"] svg');
+        return s ? Math.round(s.getBoundingClientRect().width) : 0;
+      })(),
+      heatCell: (() => {
+        const c = document.querySelector('.cfm-prof-heat .cfm-heat-c');
+        return c ? Math.round(c.getBoundingClientRect().width) : 0;
+      })(),
+      docW: document.documentElement.scrollWidth,
+      winW: window.innerWidth
     };
   });
-  await p3.screenshot({ path: path.join(ROOT, 'preview', '27-桌面端-个人页.png'), fullPage: false });
+  await p3.screenshot({ path: path.join(ROOT, 'preview', '27-桌面端-个人页.png') });
 
   out.avatarHits = avatarHits;
-  out.errors = errs;
+  out.errors = errs.concat(errs3);
   console.log(JSON.stringify(out, null, 2));
   await browser.close();
   server.close();

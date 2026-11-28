@@ -32,8 +32,8 @@
 // [油猴头部]  @name         Codeforces Mobile · Reforged (CF 移动端重构)
 // [油猴头部]  @name:zh-CN   Codeforces 移动端 · 重构版
 // [油猴头部]  @namespace    https://github.com/idelzz/cf-mobile-reforged
-// [油猴头部]  @version      2.4.0
-// [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线与提交热力图重绘。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
+// [油猴头部]  @version      2.5.0
+// [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘，桌面端左中右三栏。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // [油猴头部]  @author       CFM
 // [油猴头部]  @match        https://codeforces.com/*
 // [油猴头部]  @match        https://www.codeforces.com/*
@@ -497,20 +497,19 @@
   }
 
   function renderDrawerUser() {
-    const ava = $('#cfmAva');
-    const name = $('#cfmDrawerName');
-    const sub = $('#cfmDrawerSub');
     const u = USER_INFO;
-    if (ava && u) paintDrawerAvatar(ava, u);
-    if (name) {
-      const rc = rankClassOf(u && u.rating);
+    const rc = rankClassOf(u && u.rating);
+    // 抽屉和桌面左栏是同一份用户卡，两个副本一起更新
+    $$('[data-cfm-user-ava]').forEach((ava) => { if (u) paintDrawerAvatar(ava, u); });
+    $$('[data-cfm-user-name]').forEach((name) => {
       name.className = 'cfm-drawer-name' + (rc ? ' ' + rc : '');
-    }
-    if (sub && u) {
+    });
+    $$('[data-cfm-user-sub]').forEach((sub) => {
+      if (!u) return;
       const abbr = RANK_ABBR[(u.rank || '').toLowerCase()] || (u.rank || '');
       sub.textContent = (u.rating != null ? u.rating : '未定级') + (abbr ? ' · ' + abbr : '');
       sub.title = (u.rank || '') + (u.maxRating ? ' · max ' + u.maxRating : '');
-    }
+    });
   }
 
   function initUserBadge() {
@@ -587,7 +586,7 @@
   ];
 
   let HANDLE = null;   // 当前登录用户名（buildShell 时探测，抽屉/比赛进度/头像都要用）
-  let elBar = null, elDrawer = null, elBackdrop = null, elFab = null, elToast = null, elLightbox = null;
+  let elBar = null, elDrawer = null, elRail = null, elBackdrop = null, elFab = null, elToast = null, elLightbox = null;
   let elSheet = null, elSheetBack = null;
 
   function isActiveHref(href) {
@@ -595,6 +594,42 @@
     if (href === '/problemset') return /^\/problemset(\/|$)/.test(PATH) && !/^\/problemset\/status/.test(PATH);
     if (href === '/submissions') return /^\/submissions/.test(PATH) || /\/(status|my)(\/|$)/.test(PATH);
     return PATH.indexOf(href) === 0;
+  }
+
+  /** 抽屉 / 桌面左栏共用的用户卡（同一个 DOM 片段两份，靠 data 属性一起更新） */
+  function userCardHTML(handle, initial) {
+    if (!handle) {
+      return '<div class="cfm-drawer-id">' +
+        '<span class="cfm-ava" data-cfm-user-ava>' + svg('user', 22) + '</span>' +
+        '<span class="cfm-drawer-text">' +
+          '<span class="cfm-drawer-name" data-cfm-user-name>未登录</span>' +
+          '<span class="cfm-drawer-sub" data-cfm-user-sub>登录以同步提交与收藏</span>' +
+        '</span>' +
+      '</div>';
+    }
+    return '<a class="cfm-drawer-id" href="/profile/' + encodeURIComponent(handle) + '">' +
+      '<span class="cfm-ava" id="cfmAva" data-cfm-user-ava>' + esc(initial) + '</span>' +
+      '<span class="cfm-drawer-text">' +
+        '<span class="cfm-drawer-name" id="cfmDrawerName" data-cfm-user-name>' + esc(handle) + '</span>' +
+        '<span class="cfm-drawer-sub" id="cfmDrawerSub" data-cfm-user-sub>Codeforces</span>' +
+      '</span>' +
+    '</a>';
+  }
+
+  /** 官方外壳节点：CSS 里已经 display:none，但节点还在就会继续被 CF 的脚本/定时器摆弄
+   *  —— #body > div.side-bell 的 opacity 就是被它自己的计时器反复改（页面一直在闪）。
+   *  直接摘掉更彻底：detectHandle 已经跑过，导航也不依赖这些节点了。 */
+  function pruneLegacyChrome() {
+    $$('#header, #footer, .menu-box, .mobile-toolbar, .side-bell, .lang-chooser > img').forEach((n) => {
+      if (n.closest('.cfm-drawer, .cfm-rail, .cfm-sidebar-wrap')) return;
+      n.remove();
+    });
+    // 精灵图四角只剥壳，容器还要用
+    $$('.lt, .rt, .lb, .rb, .ilt, .irt, .ilb, .irb').forEach((n) => n.remove());
+    // 移动版的外壳抽屉：里面还有侧栏就留给 adaptSidebar 处理，空的直接删
+    $$('#swipe-sidebar').forEach((n) => {
+      if (!n.querySelector('#sidebar, .cfm-sidebar-wrap')) n.remove();
+    });
   }
 
   function buildShell() {
@@ -646,25 +681,20 @@
     elDrawer = h(
       '<aside class="cfm-drawer" id="cfmDrawer" aria-hidden="true">' +
         '<div class="cfm-drawer-head">' +
-          (handle
-            ? '<a class="cfm-drawer-id" href="/profile/' + encodeURIComponent(handle) + '">' +
-                '<span class="cfm-ava" id="cfmAva">' + esc(initial) + '</span>' +
-                '<span class="cfm-drawer-text">' +
-                  '<span class="cfm-drawer-name" id="cfmDrawerName">' + esc(handle) + '</span>' +
-                  '<span class="cfm-drawer-sub" id="cfmDrawerSub">Codeforces</span>' +
-                '</span>' +
-              '</a>'
-            : '<div class="cfm-drawer-id">' +
-                '<span class="cfm-ava">' + svg('user', 22) + '</span>' +
-                '<span class="cfm-drawer-text">' +
-                  '<span class="cfm-drawer-name">未登录</span>' +
-                  '<span class="cfm-drawer-sub">登录以同步提交与收藏</span>' +
-                '</span>' +
-              '</div>') +
+          userCardHTML(handle, initial) +
           '<button class="cfm-icon-btn" id="cfmDrawerClose" aria-label="关闭菜单" style="margin-left:auto">' + svg('close', 20) + '</button>' +
         '</div>' +
         navHTML +
-        '<div class="cfm-drawer-foot">Codeforces Mobile · Reforged v2.4<br>官方样式已剥离 · 全站自绘</div>' +
+        '<div class="cfm-drawer-foot">Codeforces Mobile · Reforged v2.5<br>官方样式已剥离 · 全站自绘</div>' +
+      '</aside>'
+    );
+
+    // 桌面左栏：和抽屉同一套导航，常驻在左侧（CSS 里手机上 display:none）
+    elRail = h(
+      '<aside class="cfm-rail" id="cfmRail" aria-label="站点导航">' +
+        '<div class="cfm-drawer-head">' + userCardHTML(handle, initial).replace(/\sid="[^"]*"/g, '') + '</div>' +
+        '<div class="cfm-rail-nav">' + navHTML + '</div>' +
+        '<div class="cfm-rail-foot">Codeforces · Reforged v2.5<br>官方样式已剥离</div>' +
       '</aside>'
     );
 
@@ -683,6 +713,14 @@
     document.body.appendChild(elFab);
     document.body.appendChild(elToast);
     document.body.appendChild(elLightbox);
+
+    // 桌面左栏必须落在 #body 里才能参与三栏栅格
+    const bodyWrap = $('#body');
+    if (bodyWrap) bodyWrap.insertBefore(elRail, bodyWrap.firstChild);
+
+    // 官方外壳只隐藏太浪费：这些节点（尤其是 side-bell）还挂着 CF 的定时器/动画，
+    // 会在后台反复改样式触发重排。直接摘掉，DOM 更小、也没有无谓的重绘。
+    pruneLegacyChrome();
 
     $('#cfmMenuBtn', elBar).addEventListener('click', openDrawer);
     const closeBtn = $('#cfmDrawerClose', elDrawer);
@@ -709,6 +747,12 @@
     }, { passive: true });
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    if (mqWide && mqWide.addEventListener) {
+      mqWide.addEventListener('change', () => {
+        safe(layoutColumns, 'layoutColumns');
+        safe(syncAccOpen, 'syncAccOpen');
+      });
+    }
     applyScheme();
   }
 
@@ -1347,14 +1391,38 @@
     return 'gray';
   }
 
-  /** 8.4 侧栏 → 折叠卡片 */
+  /** 8.4 侧栏 → 折叠卡片
+   *  真实 CF 的侧栏有两种挂法：#body > #sidebar，或 #body > #swipe-sidebar > #sidebar。
+   *  这里统一揉成「#body 的最后一个孩子」.cfm-sidebar-wrap —— 桌面三栏栅格靠它占右列。 */
   function adaptSidebar() {
+    const body = $('#body') || document.body;
+    let wrap = $('.cfm-sidebar-wrap', body);
     const sidebar = $('#sidebar');
-    if (!sidebar || sidebar.dataset.cfmDone) return;
-    sidebar.dataset.cfmDone = '1';
 
-    $$('.roundbox.sidebox', sidebar).forEach((box) => {
-      const cap = box.querySelector('.caption.titled');
+    if (!wrap && (sidebar || $('#swipe-sidebar'))) {
+      const src = sidebar || $('#swipe-sidebar');
+      wrap = document.createElement('div');
+      wrap.className = 'cfm-sidebar-wrap';
+      src.parentNode.insertBefore(wrap, src.nextSibling);
+      while (src.firstChild) wrap.appendChild(src.firstChild);
+      if (src.id === 'sidebar') src.remove();
+      // 万一把 #sidebar 整个搬进来了，把这层壳拆掉
+      const inner = wrap.querySelector('#sidebar');
+      if (inner) {
+        while (inner.firstChild) inner.parentNode.insertBefore(inner.firstChild, inner);
+        inner.remove();
+      }
+    }
+    if (!wrap) return;
+    if (wrap.parentNode !== body) body.appendChild(wrap);
+
+    // swipe 外壳（含它自己的按钮）此时已经空了
+    const swipe = $('#swipe-sidebar');
+    if (swipe && !swipe.contains(wrap)) swipe.remove();
+
+    $$('.roundbox', wrap).forEach((box) => {
+      if (box.closest('.cfm-acc') || box.parentElement.closest('.roundbox')) return;
+      const cap = box.querySelector('.caption.titled, .caption');
       let label = cap ? cap.textContent.replace(/[→\s]+/g, ' ').trim() : '';
       if (!label) {
         const firstLink = box.querySelector('a');
@@ -1364,22 +1432,22 @@
       details.className = 'cfm-acc';
       const summary = document.createElement('summary');
       summary.innerHTML = '<span class="cfm-acc-label">' + esc(label) + '</span>';
-      const body = document.createElement('div');
-      body.className = 'cfm-acc-body';
-      body.appendChild(box);
+      const accBody = document.createElement('div');
+      accBody.className = 'cfm-acc-body';
+      accBody.appendChild(box);
       details.appendChild(summary);
-      details.appendChild(body);
-      sidebar.appendChild(details);
+      details.appendChild(accBody);
+      wrap.appendChild(details);
     });
 
-    const swipe = $('#swipe-sidebar');
-    if (swipe) {
-      const wrap = document.createElement('div');
-      wrap.className = 'cfm-sidebar-wrap';
-      while (sidebar.firstChild) wrap.appendChild(sidebar.firstChild);
-      swipe.parentNode.insertBefore(wrap, swipe.nextSibling);
-      swipe.remove();
-    }
+    syncAccOpen();
+  }
+
+  /** 桌面侧栏是常驻右列，折叠块默认展开；手机仍然收着 */
+  const mqWide = (typeof window.matchMedia === 'function') ? window.matchMedia('(min-width: 1000px)') : null;
+  function syncAccOpen() {
+    const wide = !!(mqWide && mqWide.matches);
+    $$('.cfm-sidebar-wrap > .cfm-acc').forEach((d) => { if (wide) d.open = true; });
   }
 
   /** 8.4b 排序方式表单：float:right 的老写法在小屏上会堆成一列 */
@@ -1454,56 +1522,68 @@
     try { kv.set(key, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* 超配额就算了 */ }
   }
 
-  /* ---- 8.4a 先把官方那两张图摘掉 ---------------------------------------- */
+  /* ---- 8.4a 把官方那两张图整块摘掉 -------------------------------------- */
 
-  const LEGACY_CHART_RE = /(user-?rate-?graph|rating-?graph|rate-?graph|contribution-?graph|activity-?graph|heatmap|calendar-?graph|graph-?wrapper|profile-?chart)/i;
+  // 标题文案命中这些词的侧栏盒 / roundbox，基本就是官方图表（rating 折线、贡献热力图）
+  const CHART_CAPTION_RE = /(rating\s*(graph|change)|contest\s*rating|contribution|activity|heat-?map|calendar|graph)/i;
 
-  function stripLegacyCharts() {
-    const roots = [$('#pageContent'), $('#sidebar')].filter(Boolean);
-    if (!roots.length) return;
-    roots.forEach((root) => {
-      // canvas 在个人页只有一种用途：画图
-      $$('canvas', root).forEach((n) => { n.setAttribute('data-cfm-legacy', '1'); });
-      // 类名带 graph / heatmap / contribution 的整块
-      $$('[class]', root).forEach((n) => {
-        if (n.closest('.cfm-prof-card') || n.closest('[data-cfm-chart-host]')) return;
-        const cls = typeof n.className === 'string' ? n.className : '';
-        if (cls && LEGACY_CHART_RE.test(cls)) n.setAttribute('data-cfm-legacy', '1');
-      });
-      // 兜底：又宽又密的 <svg> 基本就是那张 rating 图
-      $$('svg', root).forEach((n) => {
-        if (n.closest('.cfm-prof-card') || n.hasAttribute('data-cfm-legacy')) return;
-        const r = n.getBoundingClientRect();
-        if (r.width > 200 && n.querySelectorAll('rect,circle,path,polyline,line').length > 12) {
-          n.setAttribute('data-cfm-legacy', '1');
-        }
-      });
-      // 有的版本不画 canvas，直接给一张图
-      $$('img', root).forEach((n) => {
-        const src = n.getAttribute('src') || '';
-        if (/(userpic|avatar)/i.test(src)) return;
-        if (/(graph|rating-chart|heatmap|calendar)/i.test(src) && n.getBoundingClientRect().width > 200) {
-          n.setAttribute('data-cfm-legacy', '1');
-        }
-      });
-      // 图摘掉了，只剩一个空标题的 roundbox 也要一起收走，否则页面上留一排空的
-      // 「RATING / CONTRIBUTION」标题，比不摘还难看
-      $$('[data-cfm-legacy]', root).forEach((n) => {
-        const box = n.closest('.roundbox, .sidebox');
-        if (!box || box.hasAttribute('data-cfm-legacy')) return;
-        const clone = box.cloneNode(true);
-        clone.querySelectorAll('[data-cfm-legacy], .caption, .titled').forEach((c) => c.remove());
-        if ((clone.textContent || '').replace(/\s+/g, '').length <= 20) {
-          box.setAttribute('data-cfm-legacy', '1');
-        }
-      });
-    });
+  function looksLikeChartBlock(box) {
+    if (!box || box.nodeType !== 1 || box.tagName !== 'DIV') return false;
+    if (box.matches('.userbox, .second-level-menu, .cfm-prof-card, .cfm-prof-stats')) return false;
+    if (box.closest('.cfm-prof-card, .cfm-prof-stats, .cfm-sidebar-wrap')) return false;
+    if (box.querySelector('form, input, textarea, select')) return false;
+    if (box.querySelector('canvas')) return true;
+    if (box.querySelector('svg') && box.querySelectorAll('svg *').length > 12) return true;
+    // 几百个内联背景色的小方块 / td —— 各个版本的热力图都是这么画的
+    const cells = box.querySelectorAll('[style*="background"], .day, .cell, td[class*="cell"]');
+    if (cells.length > 40) return true;
+    const cap = box.querySelector('.caption, .titled, h3');
+    const capTxt = cap ? cap.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (capTxt) {
+      // 「贡献 / 热力图 / 日历」这种标题只可能是官方图，不用再看内容
+      if (/contribution|heat-?map|calendar|activity/i.test(capTxt)) return true;
+      if (/rating|graph/i.test(capTxt) && !box.querySelector('a[href*="/contest/"]')) return true;
+    }
+    return false;
   }
 
+  /** 官方图在 #pageContent 里是独立的直接子 div（userbox 后面那两块）。
+   *  旧版只是给它们打 data-cfm-legacy 隐藏，roundbox 的标题壳却会留下来，
+   *  用户看到的就是「没删干净」。这里直接 remove，DOM 也干净。 */
+  function stripLegacyCharts() {
+    const pc = $('#pageContent');
+    if (!pc) return 0;
+    let n = 0;
+    Array.prototype.slice.call(pc.children).forEach((box) => {
+      if (!looksLikeChartBlock(box)) return;
+      box.remove();
+      n += 1;
+    });
+    // 有的版本把图塞在更深的 .roundbox 里，按标题再补一刀
+    $$('#pageContent .roundbox', pc).forEach((box) => {
+      if (!document.contains(box) || box.closest('.cfm-prof-card')) return;
+      const cap = box.querySelector('.caption');
+      if (cap && /contribution|heat-?map|calendar/i.test(cap.textContent)) { box.remove(); n += 1; }
+    });
+    // canvas 在个人页只有一种用途：画图（万一挂在我们没预料到的壳里）
+    $$('canvas', pc).forEach((c) => {
+      if (c.closest('.cfm-prof-card')) return;
+      const host = c.closest('div');
+      (host || c).remove();
+      n += 1;
+    });
+    return n;
+  }
+
+  // 图是页面后期注入的，光靠一次扫描拦不住；但也不能无限扫 ——
+  // 每次全量扫描都要读 layout（getBoundingClientRect），很贵。
   let lastStrip = 0;
+  let stripPasses = 0;
   function sweepLegacyCharts() {
+    if (stripPasses >= 8) return;
     if (Date.now() - lastStrip < 1500) return;
     lastStrip = Date.now();
+    stripPasses += 1;
     stripLegacyCharts();
   }
 
@@ -1549,17 +1629,18 @@
       return {
         stats: old,
         rate: $('.cfm-prof-rate', pc),
-        heat: $('.cfm-prof-heat', pc)
+        heat: $('.cfm-prof-heat', pc),
+        rateHeat: $('.cfm-prof-rateheat', pc)
       };
     }
 
     const stats = h(
-      '<div class="cfm-prof-stats" data-cfm-chart-host="1">' +
+      '<div class="cfm-prof-stats" data-cfm-chart-host="1" data-cfm-own="1">' +
       '</div>'
     );
 
     const rateCard = h(
-      '<section class="cfm-prof-card cfm-prof-rate" data-cfm-chart-host="1">' +
+      '<section class="cfm-prof-card cfm-prof-rate" data-cfm-chart-host="1" data-cfm-own="1">' +
         '<div class="hd"><h3>Rating 曲线</h3><span class="meta" data-cfm-rt-meta>加载中…</span></div>' +
         '<div class="bd">' +
           '<div class="cfm-chart-wrap" data-cfm-chart="rating"><div class="cfm-skel"></div></div>' +
@@ -1569,33 +1650,55 @@
     );
 
     const heatCard = h(
-      '<section class="cfm-prof-card cfm-prof-heat" data-cfm-chart-host="1">' +
+      '<section class="cfm-prof-card cfm-prof-heat" data-cfm-chart-host="1" data-cfm-own="1">' +
         '<div class="hd"><h3>提交热力图</h3>' +
-          '<div class="cfm-tog" data-cfm-seg>' +
-            '<button type="button" data-weeks="26" aria-pressed="false">半年</button>' +
-            '<button type="button" data-weeks="53" aria-pressed="true">一年</button>' +
-          '</div>' +
+          '<select class="cfm-year" data-cfm-year="sub" aria-label="选择年份"></select>' +
         '</div>' +
         '<div class="bd">' +
           '<div class="cfm-heat-stats">加载中…</div>' +
-          '<div class="cfm-heat"></div>' +
+          '<div class="cfm-heat cfm-heat--sub"></div>' +
           '<div class="cfm-heat-detail"></div>' +
+          '<div class="cfm-heat-legend">' +
+            '<span class="lbl">少</span><i></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span class="lbl">多</span>' +
+          '</div>' +
+        '</div>' +
+      '</section>'
+    );
+
+    const rateHeatCard = h(
+      '<section class="cfm-prof-card cfm-prof-rateheat" data-cfm-chart-host="1" data-cfm-own="1">' +
+        '<div class="hd"><h3>Rating-Based Heatmap</h3>' +
+          '<select class="cfm-year" data-cfm-year="rate" aria-label="选择年份"></select>' +
+        '</div>' +
+        '<div class="bd">' +
+          '<div class="cfm-heat-stats">加载中…</div>' +
+          '<div class="cfm-heat cfm-heat--rating"></div>' +
+          '<div class="cfm-heat-legend">' +
+            '<span class="lbl">题目难度</span>' +
+            '<i class="rk rk-gray"></i><span>&lt;1200</span>' +
+            '<i class="rk rk-green"></i><span>1200</span>' +
+            '<i class="rk rk-cyan"></i><span>1400</span>' +
+            '<i class="rk rk-blue"></i><span>1600</span>' +
+            '<i class="rk rk-violet"></i><span>1900</span>' +
+            '<i class="rk rk-orange"></i><span>2100</span>' +
+            '<i class="rk rk-red"></i><span>2400+</span>' +
+          '</div>' +
         '</div>' +
       '</section>'
     );
 
     const anchor = box || pc.firstElementChild;
     if (!anchor || !anchor.parentNode) {
-      pc.appendChild(stats); pc.appendChild(rateCard); pc.appendChild(heatCard);
+      pc.appendChild(stats); pc.appendChild(rateCard); pc.appendChild(heatCard); pc.appendChild(rateHeatCard);
     } else {
       let ref = anchor;
-      [stats, rateCard, heatCard].forEach((n) => {
+      [stats, rateCard, heatCard, rateHeatCard].forEach((n) => {
         ref.parentNode.insertBefore(n, ref.nextSibling);
         ref = n;
       });
     }
 
-    return { stats, rate: rateCard, heat: heatCard };
+    return { stats, rate: rateCard, heat: heatCard, rateHeat: rateHeatCard };
   }
 
   /* ---- 8.4d rating 曲线：SVG 折线 + 分数段参考线 + 点选读数 -------------- */
@@ -1729,15 +1832,53 @@
     }).join('');
   }
 
-  /* ---- 8.4e 提交热力图：CSS Grid，一周一列 ------------------------------- */
+  /* ---- 8.4e 热力图公共件：年度选择 / 日历窗口 / 格子尺寸 ----------------- */
 
-  function heatRender(card, agg, weeks) {
-    const host = card.querySelector('.cfm-heat');
-    const statsEl = card.querySelector('.cfm-heat-stats');
-    const detailEl = card.querySelector('.cfm-heat-detail');
-    if (!host) return;
+  /** 数据里出现过的年份 + 今年（今年一定要有，哪怕还没提交） */
+  function heatYears(agg) {
+    const set = {};
+    if (agg && agg.days) for (const k in agg.days) { const y = parseInt(k, 10); if (y > 2000) set[y] = 1; }
+    set[new Date().getFullYear()] = 1;
+    return Object.keys(set).map(Number).sort((a, b) => b - a);
+  }
 
-    const days = (agg && agg.days) || {};
+  function heatYearOptions(agg, value) {
+    let out =
+      '<option value="r12"' + (value === 'r12' ? ' selected' : '') + '>最近 12 个月</option>' +
+      '<option value="r26"' + (value === 'r26' ? ' selected' : '') + '>最近半年</option>';
+    heatYears(agg).forEach((y) => {
+      out += '<option value="y' + y + '"' + (value === 'y' + y ? ' selected' : '') + '>' + y + ' 年</option>';
+    });
+    return out;
+  }
+
+  function heatSelOf(v) {
+    if (v === 'r26') return { kind: 'rolling', weeks: 26 };
+    if (/^y(\d{4})$/.test(String(v || ''))) return { kind: 'year', year: +String(v).slice(1) };
+    return { kind: 'rolling', weeks: 53 };
+  }
+
+  /** 把「最近 N 周 / 某个自然年」翻译成 [start, weeks] */
+  function heatWindow(sel, today) {
+    if (sel.kind === 'year') {
+      const y = sel.year;
+      const yStart = new Date(y, 0, 1).getTime();
+      const yEnd = new Date(y, 11, 31).getTime();
+      const start = yStart - ((new Date(yStart).getDay() + 6) % 7) * DAY_MS;
+      return {
+        start,
+        weeks: Math.ceil(((yEnd - start) / DAY_MS + 1) / 7),
+        year: y, yStart, yEnd
+      };
+    }
+    const weeks = sel.weeks || 53;
+    const dow = (new Date(today).getDay() + 6) % 7;              // 周一 = 0
+    const endSunday = today + (6 - dow) * DAY_MS;
+    return { start: endSunday - (weeks * 7 - 1) * DAY_MS, weeks, year: null };
+  }
+
+  /** 格子尺寸按可用宽度算：放不下就先收缝，再收格子 */
+  function heatCellSize(host, weeks) {
     const avail = Math.max(200, Math.round(host.clientWidth || (host.parentElement && host.parentElement.clientWidth) || 300));
     const labelW = 15;
     const pick = (g) => Math.floor((avail - labelW - (weeks - 1) * g) / weeks);
@@ -1745,11 +1886,50 @@
     let cell = pick(gap);
     if (cell < 6) { gap = 1; cell = pick(gap); }
     cell = Math.max(4, Math.min(13, cell));
+    return { cell, gap, labelW };
+  }
 
+  function heatMonthsHTML(win, cell, gap, labelW) {
+    let out = '';
+    let lastMonth = -1;
+    let lastLabelX = -999;
+    for (let w = 0; w < win.weeks; w++) {
+      const ms = win.start + w * 7 * DAY_MS;
+      const d = new Date(ms);
+      const m = d.getMonth();
+      if (m === lastMonth) continue;
+      lastMonth = m;
+      // 年视图里，跨年那几列属于上一年的尾巴，别标月份
+      if (win.year != null && d.getFullYear() < win.year) continue;
+      const left = labelW + w * (cell + gap);
+      if (left - lastLabelX < 20) continue;        // 一年视图格子很窄，标签隔太近就跳过
+      lastLabelX = left;
+      out += '<span class="cfm-heat-m" style="left:' + left + 'px">' + MONTH_CN[m] + '</span>';
+    }
+    return out;
+  }
+
+  function heatShellHTML(cells, months) {
+    return '<div class="cfm-heat-months" style="height:14px">' + months + '</div>' +
+      '<div class="cfm-heat-body">' +
+        '<div class="cfm-heat-wd">' +
+          '<span style="grid-row:1">一</span><span style="grid-row:3">三</span><span style="grid-row:5">五</span>' +
+        '</div>' +
+        '<div class="cfm-heat-grid">' + cells + '</div>' +
+      '</div>';
+  }
+
+  /* ---- 8.4f 提交热力图：CSS Grid，一周一列，绿色分档 --------------------- */
+
+  function heatRender(card, agg, win) {
+    const host = card.querySelector('.cfm-heat');
+    const statsEl = card.querySelector('.cfm-heat-stats');
+    const detailEl = card.querySelector('.cfm-heat-detail');
+    if (!host) return;
+
+    const days = (agg && agg.days) || {};
     const today = dayStart(Date.now());
-    const dow = (new Date(today).getDay() + 6) % 7;              // 周一 = 0
-    const endSunday = today + (6 - dow) * DAY_MS;
-    const start = endSunday - (weeks * 7 - 1) * DAY_MS;
+    const sz = heatCellSize(host, win.weeks);
 
     // 分档用「这个人自己的分布」而不是绝对次数：
     // 一天 1 次的人和一天 30 次的人，都应该看到有层次的图，而不是一整片最深色
@@ -1768,24 +1948,14 @@
     let run = 0;
     let best = 0;
     let cells = '';
-    let months = '';
-    let lastMonth = -1;
-    let lastLabelX = -999;
 
-    for (let w = 0; w < weeks; w++) {
-      const weekStart = start + w * 7 * DAY_MS;
-      const m = new Date(weekStart).getMonth();
-      if (m !== lastMonth) {
-        lastMonth = m;
-        const left = labelW + w * (cell + gap);
-        // 格子窄的时候（一年视图）月份标签会互相压住，隔得太近就跳过
-        if (left - lastLabelX >= 20) {
-          lastLabelX = left;
-          months += '<span class="cfm-heat-m" style="left:' + left + 'px">' + MONTH_CN[m] + '</span>';
-        }
-      }
+    for (let w = 0; w < win.weeks; w++) {
       for (let d = 0; d < 7; d++) {
-        const ms = weekStart + d * DAY_MS;
+        const ms = win.start + (w * 7 + d) * DAY_MS;
+        if (win.year != null && (ms < win.yStart || ms > win.yEnd)) {
+          cells += '<i class="cfm-heat-c lv0 out"></i>';
+          continue;
+        }
         if (ms > today) { cells += '<i class="cfm-heat-c lv0 out"></i>'; continue; }
         const k = dayKey(ms);
         const rec = days[k];
@@ -1808,27 +1978,21 @@
 
     // 当前连续：从今天往回数（今天没交就从昨天数）
     let cur = 0;
-    for (let i = 0; i < weeks * 7; i++) {
+    for (let i = 0; i < 400; i++) {
       const ms = today - i * DAY_MS;
+      if (win.year != null && (ms < win.yStart || ms > win.yEnd)) break;
       const rec = days[dayKey(ms)];
       if (rec && rec[0] > 0) cur += 1;
       else if (i === 0) continue;
       else break;
     }
 
-    host.style.setProperty('--cell', cell + 'px');
-    host.style.setProperty('--gap', gap + 'px');
-    host.innerHTML =
-      '<div class="cfm-heat-months" style="height:14px">' + months + '</div>' +
-      '<div class="cfm-heat-body">' +
-        '<div class="cfm-heat-wd">' +
-          '<span style="grid-row:1">一</span><span style="grid-row:3">三</span><span style="grid-row:5">五</span>' +
-        '</div>' +
-        '<div class="cfm-heat-grid">' + cells + '</div>' +
-      '</div>';
+    host.style.setProperty('--cell', sz.cell + 'px');
+    host.style.setProperty('--gap', sz.gap + 'px');
+    host.innerHTML = heatShellHTML(cells, heatMonthsHTML(win, sz.cell, sz.gap, sz.labelW));
 
     if (statsEl) {
-      const span = weeks >= 53 ? '近一年' : '近半年';
+      const span = win.year != null ? win.year + ' 年' : (win.weeks >= 53 ? '近一年' : '近半年');
       statsEl.innerHTML =
         '<span><b>' + fmtNum(total) + '</b> 次提交</span>' +
         '<span><b>' + fmtNum(ac) + '</b> 次通过</span>' +
@@ -1839,13 +2003,16 @@
       statsEl.setAttribute('title', span + ' · 每天提交次数（含未通过）');
     }
 
-    // 默认读数：今天；今天没提交就找最近有提交的一天
+    // 默认读数：今天；今天没提交就找窗口内最近有提交的一天
     let sel = today;
-    if (!days[dayKey(sel)]) {
-      for (let i = 1; i < weeks * 7; i++) {
+    if (!days[dayKey(sel)] || (win.year != null && (sel < win.yStart || sel > win.yEnd))) {
+      sel = 0;
+      for (let i = 0; i < win.weeks * 7; i++) {
         const ms = today - i * DAY_MS;
+        if (win.year != null && (ms < win.yStart || ms > win.yEnd)) continue;
         if (days[dayKey(ms)] && days[dayKey(ms)][0] > 0) { sel = ms; break; }
       }
+      if (!sel) sel = (win.year != null ? win.yEnd : today);
     }
     const paintSel = (ms) => {
       $$('.cfm-heat-c[aria-current]', host).forEach((n) => n.removeAttribute('aria-current'));
@@ -1860,14 +2027,140 @@
     };
     paintSel(sel);
 
-    host.addEventListener('click', (e) => {
-      const c = e.target.closest('.cfm-heat-c');
-      if (!c || !c.dataset.ms) return;
-      paintSel(+c.dataset.ms);
-    });
+    if (!host._cfmBound) {
+      host._cfmBound = true;
+      host.addEventListener('click', (e) => {
+        const c = e.target.closest('.cfm-heat-c');
+        if (!c || !c.dataset.ms) return;
+        host._cfmPaint(+c.dataset.ms);
+      });
+    }
+    host._cfmPaint = paintSel;
   }
 
-  /* ---- 8.4f 数据装载 + 接线 --------------------------------------------- */
+  /* ---- 8.4g Rating-Based Heatmap：格子 = 当天过的最难题的难度色 ----------- */
+
+  function problemHref(p) {
+    const cid = p[1] || 0;
+    const idx = encodeURIComponent(p[2] || '');
+    // Gym 的 contestId 都是六位数，路由是 /gym/<id>/problem/<index>
+    return (cid >= 100000 ? '/gym/' : '/contest/') + cid + '/problem/' + idx;
+  }
+
+  function ratingHeatRender(card, agg, win) {
+    const host = card.querySelector('.cfm-heat');
+    const statsEl = card.querySelector('.cfm-heat-stats');
+    if (!host) return;
+
+    const solved = (agg && agg.solved) || {};
+    const today = dayStart(Date.now());
+    const sz = heatCellSize(host, win.weeks);
+
+    let cells = '';
+    let cnt = 0;
+    let activeDays = 0;
+    let sum = 0;
+    let rated = 0;
+    let hardest = null;
+
+    for (let w = 0; w < win.weeks; w++) {
+      for (let d = 0; d < 7; d++) {
+        const ms = win.start + (w * 7 + d) * DAY_MS;
+        if (win.year != null && (ms < win.yStart || ms > win.yEnd)) {
+          cells += '<i class="cfm-heat-c out"></i>';
+          continue;
+        }
+        if (ms > today) { cells += '<i class="cfm-heat-c out"></i>'; continue; }
+
+        const list = solved[dayKey(ms)];
+        if (!list || !list.length) {
+          cells += '<i class="cfm-heat-c" data-ms="' + ms + '" aria-label="' + dateLabel(ms) + ' · 没有过题"></i>';
+          continue;
+        }
+        // 数组已按难度降序，第一项就是当天最难
+        const top = list[0];
+        const rk = top[0] == null ? 'rk-gray' : rankClassOf(top[0]).replace('user-', 'rk-');
+        cnt += list.length;
+        activeDays += 1;
+        list.forEach((p) => { if (p[0] != null) { sum += p[0]; rated += 1; if (hardest == null || p[0] > hardest) hardest = p[0]; } });
+        cells += '<i class="cfm-heat-c ' + rk + '" data-ms="' + ms + '" data-n="' + list.length +
+          '" aria-label="' + dateLabel(ms) + ' · ' + list.length + ' 题"></i>';
+      }
+    }
+
+    host.style.setProperty('--cell', sz.cell + 'px');
+    host.style.setProperty('--gap', sz.gap + 'px');
+    host.innerHTML = heatShellHTML(cells, heatMonthsHTML(win, sz.cell, sz.gap, sz.labelW)) +
+      '<div class="cfm-hrt-tip" aria-hidden="true"></div>';
+
+    if (statsEl) {
+      const span = win.year != null ? win.year + ' 年' : (win.weeks >= 53 ? '近一年' : '近半年');
+      statsEl.innerHTML =
+        '<span><b>' + fmtNum(cnt) + '</b> 题通过</span>' +
+        '<span><b>' + fmtNum(activeDays) + '</b> 个上分日</span>' +
+        '<span>平均难度 <b>' + (rated ? Math.round(sum / rated) : '—') + '</b></span>' +
+        '<span>最难 <b>' + (hardest == null ? '—' : hardest) + '</b></span>';
+      statsEl.setAttribute('title', span + ' · 每天通过的最难题（颜色 = 该题难度）');
+    }
+
+    const tip = host.querySelector('.cfm-hrt-tip');
+    const showTip = (ms, cell) => {
+      const list = solved[dayKey(ms)] || [];
+      let html = '<div class="d">' + dateLabel(ms) + ' · ' + list.length + ' 题</div>';
+      if (!list.length) {
+        html += '<div class="more">这天没有通过的题目</div>';
+      } else {
+        html += '<ul>' + list.slice(0, 6).map((p) => {
+          const rk = p[0] == null ? 'rk-gray' : rankClassOf(p[0]).replace('user-', 'rk-');
+          return '<li><i class="' + rk + '"></i>' +
+            '<a href="' + problemHref(p) + '">' + esc(p[3] || (p[2] + '.')) + '</a>' +
+            '<b>' + (p[0] == null ? '—' : p[0]) + '</b></li>';
+        }).join('') + '</ul>';
+        if (list.length > 6) html += '<div class="more">还有 ' + (list.length - 6) + ' 题</div>';
+      }
+      tip.innerHTML = html;
+      tip.classList.add('on');
+
+      const hr = host.getBoundingClientRect();
+      const cr = cell.getBoundingClientRect();
+      const tw = tip.offsetWidth || 150;
+      const th = tip.offsetHeight || 60;
+      let left = cr.left - hr.left + cr.width / 2 - tw / 2;
+      left = Math.max(2, Math.min(host.clientWidth - tw - 2, left));
+      let top = cr.top - hr.top - th - 6;
+      if (top < 0) top = Math.min(host.clientHeight - th - 2, cr.bottom - hr.top + 6);
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(0, top) + 'px';
+    };
+    const hideTip = () => tip.classList.remove('on');
+
+    if (!host._cfmBound) {
+      host._cfmBound = true;
+      host.addEventListener('pointerover', (e) => {
+        if (e.pointerType === 'touch') return;
+        const c = e.target.closest('.cfm-heat-c');
+        if (!c || !c.dataset.ms) return;
+        host._cfmShowTip(+c.dataset.ms, c);
+      });
+      host.addEventListener('pointerdown', (e) => {
+        const c = e.target.closest('.cfm-heat-c');
+        if (!c || !c.dataset.ms) return;
+        host._cfmShowTip(+c.dataset.ms, c);
+      });
+      host.addEventListener('pointerleave', () => {
+        const t = host.querySelector('.cfm-hrt-tip');
+        if (t) t.classList.remove('on');
+      });
+      host.addEventListener('click', (e) => {
+        // 弹层里的链接要能点，别被下面的格子抢走
+        if (e.target.closest('a')) return;
+      });
+    }
+    host._cfmShowTip = showTip;
+    hideTip();
+  }
+
+  /* ---- 8.4h 数据装载 + 接线 --------------------------------------------- */
 
   function loadRatingData(handle) {
     const key = 'prt:' + handle.toLowerCase();
@@ -1895,7 +2188,7 @@
   }
 
   function loadSubsAgg(handle) {
-    const key = 'psb:' + handle.toLowerCase();
+    const key = 'psb2:' + handle.toLowerCase();
     const c = cacheGet(key, 12 * 3600 * 1000);
     if (c) return Promise.resolve(c);
     return gmRequest({
@@ -1905,6 +2198,7 @@
       const j = JSON.parse(r.text);
       if (!j || j.status !== 'OK' || !Array.isArray(j.result)) throw new Error('status');
       const days = {};
+      const solved = {};
       let ac = 0;
       j.result.forEach((s) => {
         const t = (s && s.creationTimeSeconds ? s.creationTimeSeconds : 0) * 1000;
@@ -1912,9 +2206,21 @@
         const k = dayKey(t);
         const rec = days[k] || (days[k] = [0, 0]);
         rec[0] += 1;
-        if (s.verdict === 'OK') { rec[1] += 1; ac += 1; }
+        if (s.verdict !== 'OK') return;
+        rec[1] += 1;
+        ac += 1;
+        const p = s.problem || {};
+        if (!p.index) return;
+        const cid = p.contestId || 0;
+        const arr = solved[k] || (solved[k] = []);
+        // 同一天同一题交多次 AC 只算一次
+        if (arr.some((x) => x[1] === cid && x[2] === p.index)) return;
+        const rt = typeof p.rating === 'number' ? p.rating : null;
+        arr.push([rt, cid, p.index, String(p.name || (p.index + '.')).slice(0, 60)]);
       });
-      const v = { days, total: j.result.length, ac, capped: j.result.length >= 10000 };
+      // 每天按难度降序：第一项就是「当天过的最难题」
+      for (const k in solved) solved[k].sort((a, b) => (b[0] || 0) - (a[0] || 0));
+      const v = { days, solved, total: j.result.length, ac, capped: j.result.length >= 10000 };
       cacheSet(key, v);
       return v;
     });
@@ -1969,48 +2275,84 @@
       if (rateMeta) rateMeta.textContent = '加载失败';
     });
 
-    // 热力图：分段控件 + 按宽度选默认跨度
-    const width = ($('#pageContent') || document.body).clientWidth || 360;
-    let weeks = 0;
-    try { weeks = parseInt(kv.get('heatweeks', '0'), 10) || 0; } catch (e) { weeks = 0; }
-    if (!weeks) weeks = width < 480 ? 26 : 53;
-
+    /* 两张热力图共用一份提交数据，各自记自己的年份选择 */
+    const SUB_KEY = 'heat:sub';
+    const RATE_KEY = 'heat:rate';
+    let subSel = kv.get(SUB_KEY, 'r12') || 'r12';
+    let rateSel = kv.get(RATE_KEY, 'r12') || 'r12';
     let agg = null;
-    const paintHeat = () => {
-      heatRender(shell.heat, agg, weeks);
-      $$('[data-cfm-seg] button', shell.heat).forEach((b) => {
-        b.setAttribute('aria-pressed', String(+b.dataset.weeks === weeks));
-      });
+
+    const today = dayStart(Date.now());
+    const paintSub = () => {
+      if (!agg) return;
+      heatRender(shell.heat, agg, heatWindow(heatSelOf(subSel), today));
     };
-    $$('[data-cfm-seg] button', shell.heat).forEach((b) => {
-      b.addEventListener('click', () => {
-        weeks = parseInt(b.dataset.weeks, 10) || 26;
-        try { kv.set('heatweeks', String(weeks)); } catch (e) { /* ignore */ }
-        paintHeat();
-      });
+    const paintRate = () => {
+      if (!agg) return;
+      ratingHeatRender(shell.rateHeat, agg, heatWindow(heatSelOf(rateSel), today));
+    };
+    const paintYears = () => {
+      const a = shell.heat.querySelector('[data-cfm-year]');
+      const b = shell.rateHeat.querySelector('[data-cfm-year]');
+      if (a) a.innerHTML = heatYearOptions(agg, subSel);
+      if (b) b.innerHTML = heatYearOptions(agg, rateSel);
+    };
+
+    const subSelEl = shell.heat.querySelector('[data-cfm-year]');
+    if (subSelEl) subSelEl.addEventListener('change', () => {
+      subSel = subSelEl.value;
+      try { kv.set(SUB_KEY, subSel); } catch (e) { /* ignore */ }
+      paintSub();
+    });
+    const rateSelEl = shell.rateHeat.querySelector('[data-cfm-year]');
+    if (rateSelEl) rateSelEl.addEventListener('change', () => {
+      rateSel = rateSelEl.value;
+      try { kv.set(RATE_KEY, rateSel); } catch (e) { /* ignore */ }
+      paintRate();
     });
 
     loadSubsAgg(handle).then((a) => {
       agg = a;
-      paintHeat();
+      paintYears();
+      paintSub();
+      paintRate();
+      // 官方那两块图是页面后期注入的，第一次扫描之后还会回来
+      [900, 2600, 6000].forEach((t) => setTimeout(() => safe(stripLegacyCharts, 'stripLegacyCharts'), t));
     }).catch(() => {
-      const statsEl = shell.heat.querySelector('.cfm-heat-stats');
-      if (statsEl) statsEl.textContent = '提交数据没取到（CF API 超时或被墙），下拉刷新再试。';
+      [shell.heat, shell.rateHeat].forEach((card) => {
+        const statsEl = card.querySelector('.cfm-heat-stats');
+        if (statsEl) statsEl.textContent = '提交数据没取到（CF API 超时或被墙），下拉刷新再试。';
+      });
     });
 
-    // 卡片宽度会随旋转 / 分栏变化，重画一次即可
+    // 卡片宽度会随旋转 / 分栏变化；只在宽度真的变了时才重画
     if (typeof ResizeObserver === 'function') {
-      let lastW = 0;
+      let raf = 0;
+      let lastSubW = 0;
+      let lastRateW = 0;
       const ro = new ResizeObserver(() => {
-        const w = rateWrap.clientWidth || 0;
-        if (!w || Math.abs(w - lastW) < 8) return;
-        lastW = w;
-        if (rateWrap.dataset.cfmW && Math.abs(+rateWrap.dataset.cfmW - w) < 8) return;
-        const list = rateWrap._cfmList;
-        if (list) renderRatingChart(rateWrap, list);
-        if (agg) heatRender(shell.heat, agg, weeks);
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const w = rateWrap.clientWidth || 0;
+          if (w && Math.abs(w - (+rateWrap.dataset.cfmW || 0)) >= 8) {
+            const list = rateWrap._cfmList;
+            if (list) renderRatingChart(rateWrap, list);
+          }
+          if (!agg) return;
+          const h1 = shell.heat.querySelector('.cfm-heat');
+          const h2 = shell.rateHeat.querySelector('.cfm-heat');
+          const w1 = h1 ? h1.clientWidth : 0;
+          const w2 = h2 ? h2.clientWidth : 0;
+          if (w1 && Math.abs(w1 - lastSubW) >= 6) { lastSubW = w1; paintSub(); }
+          if (w2 && Math.abs(w2 - lastRateW) >= 6) { lastRateW = w2; paintRate(); }
+        });
       });
       ro.observe(rateWrap);
+      const h1 = shell.heat.querySelector('.cfm-heat');
+      const h2 = shell.rateHeat.querySelector('.cfm-heat');
+      if (h1) ro.observe(h1);
+      if (h2) ro.observe(h2);
     }
   }
 
@@ -2152,19 +2494,36 @@
     }).catch(() => { /* 未参加 / 网络失败就静默 */ });
   }
 
-  /** 8.5b 宽屏两栏：把 #pageContent 与侧栏的共同父节点标成栅格容器（细节交给 CSS 媒体查询） */
-  function markTwoColumn() {
-    if (markTwoColumn.done) return;
+  /** 8.5b 宽屏三栏：左（常驻导航）/ 中（正文）/ 右（官方侧栏）
+   *  栅格打在 #body 上，桌面媒体查询负责列宽，这里只负责把三块放到该在的位置。 */
+  function layoutColumns() {
+    const body = $('#body');
     const pc = $('#pageContent');
-    if (!pc || !pc.parentElement) return;
-    const parent = pc.parentElement;
-    let sib = null;
-    for (const c of parent.children) {
-      if (c !== pc && c.classList.contains('cfm-sidebar-wrap')) { sib = c; break; }
-    }
-    if (!sib) return;
-    parent.classList.add('cfm-cols');
-    markTwoColumn.done = true;
+    if (!body || !pc) return;
+
+    if (elRail && elRail.parentNode !== body) body.insertBefore(elRail, body.firstChild);
+    // 比赛页的 #pageContent 被包在一层 <div style="position: relative"> 里，
+    // 不搬出来它就不是栅格子项（会被塞进 236px 的导航列）
+    if (pc.parentNode !== body) body.appendChild(pc);
+
+    // CF 有时把二级菜单直接挂在 #body 下（比赛页 / 个人页），网格里会变成一个占满全宽的怪行
+    Array.prototype.slice.call(body.children).forEach((n) => {
+      if (n.classList && n.classList.contains('second-level-menu')) pc.insertBefore(n, pc.firstChild);
+    });
+
+    const wrap = Array.prototype.slice.call(body.children).find((n) => n.classList && n.classList.contains('cfm-sidebar-wrap'));
+    if (wrap) body.appendChild(wrap);   // 保证它排在最后，栅格列顺序才对
+
+    // 腾空的旧壳层（原先把 #pageContent + #sidebar 包在一起的那层）会白占一格
+    Array.prototype.slice.call(body.children).forEach((n) => {
+      if (n === pc || n === wrap || n === elRail || n.tagName === 'SCRIPT') return;
+      if (!n.textContent.replace(/\s+/g, '') && !n.querySelector('img, canvas, svg, input, iframe, video')) n.remove();
+    });
+
+    const wide = !!(mqWide && mqWide.matches);
+    body.classList.toggle('cfm-cols', wide);
+    body.classList.toggle('cfm-norail', wide && !wrap);
+    if (wide) syncAccOpen();
   }
 
   /** 8.6 提交页：CodeMirror → 原生 textarea */
@@ -3026,7 +3385,7 @@
     if (isStatusPage) safe(adaptStatusTable, 'adaptStatusTable');
     if (isProblemsetList) safe(adaptProblemset, 'adaptProblemset');
     safe(adaptSidebar, 'adaptSidebar');
-    safe(markTwoColumn, 'markTwoColumn');
+    safe(layoutColumns, 'layoutColumns');
     safe(enhanceTables, 'enhanceTables');
     safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
     safe(enhanceImages, 'enhanceImages');
@@ -3046,19 +3405,24 @@
     if (mo) return;
     let queued = false;
     mo = new MutationObserver(() => {
-      if (queued) return;
+      if (queued || document.hidden) return;
       queued = true;
-      requestAnimationFrame(() => {
+      // 每帧全量扫一遍太贵：CF 自己会频繁改动 DOM（顶栏、通知），
+      // 攒 120ms 再统一处理，体感没有区别，主线程少掉一堆重复计算
+      setTimeout(() => {
         queued = false;
+        if (document.hidden) return;
         safe(fixDblClickOnly, 'fixDblClickOnly');
         safe(enhanceTables, 'enhanceTables');
         safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
         safe(fixStandingsTaps, 'fixStandingsTaps');
         safe(mergeStandingsColumns, 'mergeStandingsColumns');
         safe(applyContestStatus, 'applyContestStatus');
+        // CF 偶尔会在 load 之后把外壳节点再插回来，补一刀（一次 querySelector 而已）
+        if (document.querySelector('.side-bell, #swipe-sidebar')) safe(pruneLegacyChrome, 'pruneLegacyChrome');
         // 个人页的官方图表是页面后期注入的，第一次没拦住就在这里补刀（内部有 1.5s 节流）
         if (isProfilePage) safe(sweepLegacyCharts, 'sweepLegacyCharts');
-      });
+      }, 120);
     });
     mo.observe(document.body, { childList: true, subtree: true });
   }

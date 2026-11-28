@@ -15,6 +15,12 @@
   </div>
 </div>
 <div id="body">
+  <!-- CF 的移动版外壳：侧栏可能被塞进 #swipe-sidebar 里 -->
+  <div id="swipe-sidebar"></div>
+
+  <!-- 这个 bell 在真实页面上被 CF 的定时器反复改 opacity -->
+  <div class="side-bell" style="opacity: .5"><a href="/">!</a></div>
+
   <div class="second-level-menu">
     <ul class="second-level-menu-list">
       <li class="current"><a href="/profile/tourist">PROFILE</a></li>
@@ -23,6 +29,7 @@
       <li><a href="/contests/with/tourist">CONTESTS</a></li>
     </ul>
   </div>
+
   <div id="pageContent" class="content-with-sidebar">
     <div class="userbox">
       <!-- CF 真实结构：外框定高，里面是一层带 background-image 的空 div -->
@@ -51,27 +58,63 @@
       </div>
     </div>
 
-    <!-- 官方贡献热力图：一行 200 多个格子，直接横向溢出 -->
+    <!-- 官方贡献热力图（旧版）：既没有 chart 类名，也不是 canvas / svg，
+         只有一堆内联背景色的方块 —— 只能靠「密度 + 标题」认出来 -->
     <div class="roundbox">
       <div class="caption titled">Contribution</div>
-      <div class="contribution-graph">
-        <div class="calendar" style="display: flex; gap: 2px">
-          <i style="width:12px;height:12px;background:#ebedf0"></i><i style="width:12px;height:12px;background:#9be9a8"></i>
-          <i style="width:12px;height:12px;background:#40c463"></i><i style="width:12px;height:12px;background:#30a14e"></i>
-          <i style="width:12px;height:12px;background:#216e39"></i><i style="width:12px;height:12px;background:#ebedf0"></i>
-          <i style="width:12px;height:12px;background:#40c463"></i><i style="width:12px;height:12px;background:#ebedf0"></i>
+      <div class="persgraph">
+        <div style="display:flex;gap:2px">
+          <i style="width:10px;height:10px;background:#ebedf0"></i><i style="width:10px;height:10px;background:#9be9a8"></i><i style="width:10px;height:10px;background:#40c463"></i>
+          <i style="width:10px;height:10px;background:#30a14e"></i><i style="width:10px;height:10px;background:#216e39"></i><i style="width:10px;height:10px;background:#ebedf0"></i>
+        </div>
+        <div class="cal-grid">
+          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
+          <div style="width:9px;height:9px;background:#ebedf0"></div><div style="width:9px;height:9px;background:#9be9a8"></div>
+          <div style="width:9px;height:9px;background:#40c463"></div><div style="width:9px;height:9px;background:#30a14e"></div>
+          <div style="width:9px;height:9px;background:#216e39"></div><div style="width:9px;height:9px;background:#ebedf0"></div>
         </div>
       </div>
     </div>
 
     <div class="roundbox">
       <div class="caption">Recent actions</div>
-      <div class="content">nothing here</div>
+      <div class="content"><a href="/blog/entry/1">nothing here</a></div>
     </div>
   </div>
+
+  <!-- 桌面版侧栏：#body 的直接子节点 -->
   <div id="sidebar">
-    <div class="roundbox"><div class="caption">Contest history</div></div>
+    <div class="roundbox sidebox">
+      <div class="caption titled">→ Pay attention</div>
+      <div class="content"><a href="/blog/entry/99">Important announcement</a></div>
+    </div>
+    <div class="roundbox sidebox">
+      <div class="caption titled">→ Top rated</div>
+      <ol><li><a href="/profile/a">a</a></li><li><a href="/profile/b">b</a></li></ol>
+    </div>
+    <div class="roundbox sidebox">
+      <div class="caption titled">→ Recent actions</div>
+      <div class="content"><a href="/blog/entry/98">post</a></div>
+    </div>
   </div>
 </div>
+<div id="footer">Codeforces (c) 2010-2026</div>
 </body>
 </html>

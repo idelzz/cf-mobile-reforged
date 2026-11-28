@@ -743,7 +743,7 @@
     if (isStatusPage) safe(adaptStatusTable, 'adaptStatusTable');
     if (isProblemsetList) safe(adaptProblemset, 'adaptProblemset');
     safe(adaptSidebar, 'adaptSidebar');
-    safe(markTwoColumn, 'markTwoColumn');
+    safe(layoutColumns, 'layoutColumns');
     safe(enhanceTables, 'enhanceTables');
     safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
     safe(enhanceImages, 'enhanceImages');
@@ -763,19 +763,24 @@
     if (mo) return;
     let queued = false;
     mo = new MutationObserver(() => {
-      if (queued) return;
+      if (queued || document.hidden) return;
       queued = true;
-      requestAnimationFrame(() => {
+      // 每帧全量扫一遍太贵：CF 自己会频繁改动 DOM（顶栏、通知），
+      // 攒 120ms 再统一处理，体感没有区别，主线程少掉一堆重复计算
+      setTimeout(() => {
         queued = false;
+        if (document.hidden) return;
         safe(fixDblClickOnly, 'fixDblClickOnly');
         safe(enhanceTables, 'enhanceTables');
         safe(enhanceCodeBlocks, 'enhanceCodeBlocks');
         safe(fixStandingsTaps, 'fixStandingsTaps');
         safe(mergeStandingsColumns, 'mergeStandingsColumns');
         safe(applyContestStatus, 'applyContestStatus');
+        // CF 偶尔会在 load 之后把外壳节点再插回来，补一刀（一次 querySelector 而已）
+        if (document.querySelector('.side-bell, #swipe-sidebar')) safe(pruneLegacyChrome, 'pruneLegacyChrome');
         // 个人页的官方图表是页面后期注入的，第一次没拦住就在这里补刀（内部有 1.5s 节流）
         if (isProfilePage) safe(sweepLegacyCharts, 'sweepLegacyCharts');
-      });
+      }, 120);
     });
     mo.observe(document.body, { childList: true, subtree: true });
   }

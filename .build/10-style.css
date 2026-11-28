@@ -32,6 +32,23 @@
   --bad-soft: #fce8e6;
   --sh1: 0 1px 2px 0 rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
   --sh2: 0 1px 3px 0 rgba(60, 64, 67, .30), 0 4px 8px 3px rgba(60, 64, 67, .15);
+
+  /* 提交热力图：GitHub 那套绿，和主色（蓝）解耦 —— 蓝色格子看着像链接 */
+  --heat0: #ebedf0;
+  --heat1: #9be9a8;
+  --heat2: #40c463;
+  --heat3: #30a14e;
+  --heat4: #216e39;
+
+  /* 题目难度色（Rating-Based Heatmap）：CF 段位色，用于格子与图例 */
+  --rk-gray: #808080;
+  --rk-green: #008000;
+  --rk-cyan: #03a89e;
+  --rk-blue: #1f5fbf;
+  --rk-violet: #aa00aa;
+  --rk-orange: #ff8c00;
+  --rk-red: #e02a1e;
+
   color-scheme: light;
 }
 
@@ -57,6 +74,21 @@ html[data-cfm-scheme="dark"] {
   --bad-soft: #3a2222;
   --sh1: 0 1px 2px 0 rgba(0, 0, 0, .5), 0 1px 3px 1px rgba(0, 0, 0, .3);
   --sh2: 0 1px 3px 0 rgba(0, 0, 0, .6), 0 4px 10px 3px rgba(0, 0, 0, .45);
+
+  --heat0: #2d333b;
+  --heat1: #0e4429;
+  --heat2: #006d32;
+  --heat3: #26a641;
+  --heat4: #39d353;
+
+  --rk-gray: #9aa0a6;
+  --rk-green: #4caf50;
+  --rk-cyan: #26c6da;
+  --rk-blue: #5b8def;
+  --rk-violet: #c77dff;
+  --rk-orange: #ffa726;
+  --rk-red: #ff6b60;
+
   color-scheme: dark;
 }
 
@@ -126,6 +158,19 @@ html body #footer,
 html body .side-bell,
 html body #swipe-sidebar,
 html body .lang-chooser > img { display: none !important; }
+
+/* CF 的 side-bell 会被它自己的定时器反复改 opacity（页面看着在闪、还一直触发样式重算）。
+   节点稍后由脚本从 DOM 里摘掉，这里先把动画/过渡掐掉兜底 */
+html body .side-bell,
+html body .side-bell * {
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  will-change: auto !important;
+}
+
+/* 桌面常驻左栏：手机端不渲染（由脚本按宽度插入/移除） */
+.cfm-rail { display: none; }
 
 /* CF 弹层默认必须隐藏（原样式表负责，现在由我们负责） */
 #facebox, #facebox_overlay, .diff-popup, .testCaseMarker,
@@ -1594,7 +1639,8 @@ html body .cfm-prof-hero > *:not(.title-photo):not(.info) { grid-column: 1 / -1;
 }
 .cfm-prof-card > .hd h3 {
   margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .01em; color: var(--tx);
-  flex: 0 0 auto; white-space: nowrap;
+  flex: 0 1 auto; min-width: 0; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
 }
 .cfm-prof-card > .hd .meta {
   margin-left: auto; font-size: 11.5px; color: var(--tx3);
@@ -1663,16 +1709,6 @@ html body .cfm-prof-hero > *:not(.title-photo):not(.info) { grid-column: 1 / -1;
 .cfm-rt-delta.flat { color: var(--tx3); }
 
 /* 分段控件（半年 / 一年）—— 名字别用 .cfm-seg，那个是翻译阅读条的模式切换 */
-.cfm-tog { margin-left: auto; flex: 0 0 auto; display: inline-flex; border: 1px solid var(--ln2); }
-.cfm-tog button {
-  appearance: none; -webkit-appearance: none;
-  flex: 0 0 auto;
-  background: var(--sf); border: 0; border-left: 1px solid var(--ln2);
-  color: var(--tx2); font-family: var(--font); font-size: 11.5px; font-weight: 600;
-  line-height: 1; padding: 0 9px; min-height: 26px; cursor: pointer; white-space: nowrap;
-}
-.cfm-tog button:first-child { border-left: 0; }
-.cfm-tog button[aria-pressed="true"] { background: var(--ac-soft); color: var(--ac); }
 
 /* 提交热力图：CSS Grid，一周一列 */
 .cfm-heat { --cell: 9px; --gap: 2px; }
@@ -1697,11 +1733,11 @@ html body .cfm-prof-hero > *:not(.title-photo):not(.info) { grid-column: 1 / -1;
   grid-auto-columns: var(--cell);
   gap: var(--gap);
 }
-.cfm-heat-c { width: var(--cell); height: var(--cell); background: var(--sf3); }
-.cfm-heat-c.lv1 { background: color-mix(in srgb, var(--ac) 24%, var(--sf3)); }
-.cfm-heat-c.lv2 { background: color-mix(in srgb, var(--ac) 45%, var(--sf3)); }
-.cfm-heat-c.lv3 { background: color-mix(in srgb, var(--ac) 70%, var(--sf3)); }
-.cfm-heat-c.lv4 { background: var(--ac); }
+.cfm-heat-c { width: var(--cell); height: var(--cell); background: var(--heat0); }
+.cfm-heat-c.lv1 { background: var(--heat1); }
+.cfm-heat-c.lv2 { background: var(--heat2); }
+.cfm-heat-c.lv3 { background: var(--heat3); }
+.cfm-heat-c.lv4 { background: var(--heat4); }
 .cfm-heat-c.out { background: transparent; }
 .cfm-heat-c[aria-current] { outline: 1.5px solid var(--tx2); outline-offset: 1px; }
 .cfm-heat-detail {
@@ -1710,6 +1746,94 @@ html body .cfm-prof-hero > *:not(.title-photo):not(.info) { grid-column: 1 / -1;
   font-size: 11.5px; color: var(--tx3);
 }
 .cfm-heat-detail b { color: var(--tx); font-weight: 600; }
+
+/* 图例 + 年度选择 */
+.cfm-heat-legend {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+  margin-top: 9px;
+  font-size: 10.5px; color: var(--tx3);
+}
+.cfm-heat-legend .lbl { margin-right: 2px; }
+.cfm-heat-legend i {
+  width: 10px; height: 10px; display: block;
+  background: var(--heat0);
+}
+.cfm-heat-legend i.lv1 { background: var(--heat1); }
+.cfm-heat-legend i.lv2 { background: var(--heat2); }
+.cfm-heat-legend i.lv3 { background: var(--heat3); }
+.cfm-heat-legend i.lv4 { background: var(--heat4); }
+.cfm-heat-legend i.rk { width: 8px; height: 8px; border-radius: 50%; }
+.cfm-heat-legend .sep { width: 10px; }
+
+/* 「choose year」——原生 select 太丑，这里统一成直角描边小控件 */
+html body .cfm-year {
+  margin-left: auto; flex: 0 0 auto;
+  /* 全局表单样式把它撑成 16px / 44px / 100% 宽，这里逐项压回来 */
+  width: auto !important; min-width: 0; max-width: 132px;
+  appearance: none; -webkit-appearance: none;
+  background: var(--sf) url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M1 1l3 3 3-3' fill='none' stroke='%2380868b' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 8px center !important;
+  border: 1px solid var(--ln2) !important;
+  color: var(--tx2) !important;
+  font-family: var(--font) !important;
+  font-size: 11.5px !important; font-weight: 600;
+  line-height: 1 !important;
+  height: 28px !important; min-height: 0 !important;
+  padding: 0 22px 0 9px !important;
+  cursor: pointer;
+}
+.cfm-year:focus-visible { outline: 2px solid var(--ac); outline-offset: 1px; }
+
+/* Rating-Based Heatmap：格子颜色 = 当天过的最难题的难度色 */
+.cfm-heat--rating { position: relative; }
+.cfm-heat--rating .cfm-heat-c { background: var(--heat0); }
+.cfm-heat--rating .cfm-heat-c.out { background: transparent; }
+.cfm-heat--rating .cfm-heat-c.rk-gray { background: var(--rk-gray); }
+.cfm-heat--rating .cfm-heat-c.rk-green { background: var(--rk-green); }
+.cfm-heat--rating .cfm-heat-c.rk-cyan { background: var(--rk-cyan); }
+.cfm-heat--rating .cfm-heat-c.rk-blue { background: var(--rk-blue); }
+.cfm-heat--rating .cfm-heat-c.rk-violet { background: var(--rk-violet); }
+.cfm-heat--rating .cfm-heat-c.rk-orange { background: var(--rk-orange); }
+.cfm-heat--rating .cfm-heat-c.rk-red { background: var(--rk-red); }
+.cfm-heat--rating .cfm-heat-c { cursor: pointer; }
+
+/* 悬浮窗：一天过掉的题目 */
+.cfm-hrt-tip {
+  position: absolute; z-index: 6;
+  min-width: 132px; max-width: 244px;
+  background: var(--sf); border: 1px solid var(--ln2); box-shadow: var(--sh1);
+  padding: 7px 9px;
+  font-size: 11px; line-height: 1.5; color: var(--tx);
+  pointer-events: none;
+  opacity: 0; transform: translateY(2px);
+  transition: opacity .12s var(--ease), transform .12s var(--ease);
+}
+.cfm-hrt-tip.on { opacity: 1; transform: none; }
+.cfm-hrt-tip .d {
+  font-weight: 600; font-size: 11px; color: var(--tx2);
+  margin-bottom: 4px; font-variant-numeric: tabular-nums;
+}
+.cfm-hrt-tip ul { list-style: none; margin: 0; padding: 0; max-height: 168px; overflow: hidden; }
+.cfm-hrt-tip li {
+  display: flex; align-items: baseline; gap: 6px;
+  margin: 0; padding: 1.5px 0;
+}
+.cfm-hrt-tip li i {
+  flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--rk-gray); transform: translateY(-1px);
+}
+.cfm-hrt-tip li i.rk-gray { background: var(--rk-gray); }
+.cfm-hrt-tip li i.rk-green { background: var(--rk-green); }
+.cfm-hrt-tip li i.rk-cyan { background: var(--rk-cyan); }
+.cfm-hrt-tip li i.rk-blue { background: var(--rk-blue); }
+.cfm-hrt-tip li i.rk-violet { background: var(--rk-violet); }
+.cfm-hrt-tip li i.rk-orange { background: var(--rk-orange); }
+.cfm-hrt-tip li i.rk-red { background: var(--rk-red); }
+.cfm-hrt-tip li a {
+  color: var(--tx) !important; text-decoration: none !important;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cfm-hrt-tip li b { margin-left: auto; font-weight: 600; color: var(--tx3); font-variant-numeric: tabular-nums; }
+.cfm-hrt-tip .more { color: var(--tx3); font-size: 10.5px; margin-top: 2px; }
 
 /* 骨架 */
 html body .cfm-skel {
@@ -1852,7 +1976,8 @@ html body .diff-notifier {
   .cfm-tbl--boxed { max-height: calc(100vh - 220px); }
 }
 
-/* 桌面：定宽居中 + 正文/侧栏两栏（.cfm-cols 由脚本打在共同父节点上） */
+/* 桌面：左（常驻导航）/ 中（正文）/ 右（官方侧栏）三栏
+   —— 栅格打在 #body 上，由脚本加 .cfm-cols / .cfm-norail 两个类 */
 @media (min-width: 1000px) {
   html body { font-size: 15.5px; }
   html body.cfm-font-lg { font-size: 16.5px; }
@@ -1860,9 +1985,10 @@ html body .diff-notifier {
   .cfm-bar { padding-left: 20px; padding-right: 20px; }
   .cfm-bar-title { font-size: 20px; padding-left: 14px; }
   .cfm-fab { display: none; }
+  #cfmMenuBtn { display: none; }        /* 左栏常驻，汉堡键没有意义了 */
 
   html body #pageContent { max-width: none; margin: 0; padding: 0; }
-  /* 桌面端这一条在正文列里（约 728px），别再加视口级的大左内边距，
+  /* 桌面端这一条在正文列里，别再加视口级的大左内边距，
      否则 8 个 tab 会被挤到第二行、只剩一个孤零零的「Custom Invocation」 */
   html body .second-level-menu { padding-left: 6px; padding-right: 6px; }
   html body .second-level-menu li > a {
@@ -1872,30 +1998,69 @@ html body .diff-notifier {
     height: 42px;
   }
 
-  .cfm-cols {
+  /* ── 三栏骨架 ───────────────────────────────────────────── */
+  html body #body { padding-bottom: 24px; }
+  #body.cfm-cols {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 330px;
-    column-gap: 32px;
+    grid-template-columns: 236px minmax(0, 1fr) 320px;
+    grid-template-areas: "nav main rail";
+    column-gap: 28px;
     align-items: start;
-    max-width: 1248px;
-    margin: 0 auto;
-    padding: 10px 24px 48px;
+    /* 基础重置里 #body 是 padding:0 !important，这里得同等强度压回去 */
+    max-width: 1560px !important;
+    margin: 0 auto !important;
+    padding: 16px 24px 56px !important;
   }
-  .cfm-cols > * { min-width: 0; }
-  .cfm-cols > .cfm-sidebar-wrap {
+  #body.cfm-cols.cfm-norail {
+    grid-template-columns: 236px minmax(0, 1fr);
+    grid-template-areas: "nav main";
+    max-width: 1240px !important;
+  }
+  #body.cfm-cols > #pageContent { grid-area: main; min-width: 0; }
+  #body.cfm-cols > .cfm-rail { grid-area: nav; }
+  #body.cfm-cols > .cfm-sidebar-wrap { grid-area: rail; }
+  /* 侧栏在栅格里是独立列，粘性定位改到这一列上 */
+  #body.cfm-cols > .cfm-sidebar-wrap {
     margin: 0;
     position: sticky;
-    top: calc(var(--bar) + 20px);
-    max-height: calc(100vh - var(--bar) - 44px);
+    top: calc(var(--bar) + 16px);
+    max-height: calc(100vh - var(--bar) - 32px);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  /* 没有侧栏的页面也居中 */
-  html body:not(:has(.cfm-cols)) #pageContent {
-    max-width: 1000px; margin: 0 auto; padding: 10px 24px 48px;
+  /* 官方侧栏折叠块在桌面上默认展开，标题当 caption 用 */
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc { margin-bottom: 12px; }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc > summary {
+    min-height: 0; padding: 9px 14px;
+    font-size: 11px; letter-spacing: .06em;
+    background: var(--sf2);
+    border-bottom: 1px solid var(--ln);
+    cursor: default;
+  }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc > summary::after { display: none; }
+  #body.cfm-cols > .cfm-sidebar-wrap .cfm-acc > .cfm-acc-body { padding: 10px 14px 12px; }
+
+  /* ── 左栏：常驻导航 ─────────────────────────────────────── */
+  .cfm-rail {
+    display: flex; flex-direction: column;
+    position: sticky; top: calc(var(--bar) + 16px);
+    max-height: calc(100vh - var(--bar) - 32px);
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--sf);
+    border: 1px solid var(--ln);
+  }
+  .cfm-rail .cfm-drawer-head { padding: 12px 12px 12px 14px; }
+  .cfm-rail .cfm-nav-item { min-height: 40px; font-size: 13.5px; gap: 11px; padding: 0 14px; }
+  .cfm-rail .cfm-nav-title { padding: 6px 14px 4px; }
+  .cfm-rail .cfm-nav-group { padding-top: 4px; }
+  .cfm-rail .cfm-nav-en { font-size: 10.5px; }
+  .cfm-rail .cfm-rail-foot {
+    margin-top: auto; padding: 12px 14px;
+    border-top: 1px solid var(--ln);
+    font-size: 10.5px; line-height: 1.6; color: var(--tx3);
   }
 
-  /* 桌面尺度排版 */
+  /* ── 正文尺度 ───────────────────────────────────────────── */
   html body #pageContent .ttypography { font-size: 16px !important; line-height: 1.85 !important; }
   html body #pageContent .problem-statement .header .title { font-size: 26px !important; }
   html body #pageContent .problem-statement .section-title { font-size: 12px !important; }
@@ -1930,6 +2095,16 @@ html body .diff-notifier {
   .cfm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 10px; align-items: start; }
   .cfm-sub-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 10px; }
   .cfm-list .cfm-empty, .cfm-sub-list .cfm-empty { grid-column: 1 / -1; }
+
+  /* 个人页：hero 与数字条在宽屏下更宽松 */
+  html body .userbox.cfm-prof-hero { grid-template-columns: 112px minmax(0, 1fr); column-gap: 20px; padding: 16px !important; }
+  html body .cfm-prof-hero .title-photo { width: 112px !important; height: 112px !important; }
+  .cfm-prof-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cfm-prof-stat { padding: 12px 16px; }
+  .cfm-prof-stat .v { font-size: 22px; }
+  .cfm-prof-card > .bd { padding: 14px 18px 16px; }
+  .cfm-rt-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  .cfm-rt-list .cfm-rt-item:nth-last-child(2) { border-bottom: 0; }
 
   /* 悬停反馈（触屏没有的必要，桌面补上） */
   html body a:hover { text-decoration: underline; }
