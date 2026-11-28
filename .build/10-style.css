@@ -1614,6 +1614,8 @@ html body #cfmSubmitPanel textarea.cfm-code {
 .cfm-submit-msg { font-size: 11.5px; line-height: 1.5; color: var(--tx3); }
 .cfm-submit-msg.bad { color: var(--bad); }
 .cfm-submit-msg a { color: var(--ac); }
+/* 榜单 show unofficial 开关失效提示（fetch 接管后 CF 校验失败不再跳主页，就地提示） */
+.cfm-uno-tip { margin-top: 6px; font-size: 11.5px; line-height: 1.5; color: var(--bad); }
 
 /* ══════════════════════════════════════════════════════════════════════════
  *  13. 题库卡片 / 提交卡片
@@ -2276,6 +2278,9 @@ html[data-cfm-scheme="dark"] div.jGrowl a { color: #8ab4f8 !important; }
 html body div.jGrowl div.jGrowl-notification div.jGrowl-close,
 html body div.jGrowl div.jGrowl-closer { display: none !important; }
 html body div.jGrowl a { color: var(--ac) !important; text-decoration: none !important; }
+/* 通知全空（内容被 jGrowl 收拢后留下的空壳已被清掉）：整个容器藏起来，不留空占位；
+   下一条通知插入时脚本会摘掉这个类自动恢复 */
+html body div.jGrowl.cfm-jg-empty { display: none !important; }
 
 /* ══════════════════════════════════════════════════════════════════════════
  *  16. Facebox 弹层（榜单 history / 源码）

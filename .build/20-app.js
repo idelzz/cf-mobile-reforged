@@ -360,9 +360,49 @@
   /** 官方角落通知（jGrowl）的容器挂在哪儿都有可能：body、#body，甚至某个壳里。
    *  祖先只要带 transform / filter / will-change，position:fixed 就会退化成本地定位
    *  —— 又变成「注入在页面里的一块」。统一提到 body 直接子级最稳。 */
+  /** jGrowl 收尾：通知淡出/收拢后常留一个空壳（我们覆盖了它动画相关的样式，
+   *  官方的 height/margin 收拢动画对 inline 才生效，padding 被 !important 钉住，
+   *  于是内容没了、框还在）。这里把空壳和空容器一起清掉：
+   *  · 通知：没有文本 / inline opacity 已到 0 / 高度 <6px → 移除；
+   *  · 容器：一个可见通知都不剩 → 挂 .cfm-jg-empty 整体藏起（新通知来了自动恢复）。 */
+  function pruneCornerNotices() {
+    $$('div.jGrowl').forEach((box) => {
+      let visible = 0;
+      let boxHidden = false;
+      try { boxHidden = getComputedStyle(box).display === 'none'; } catch (e) { /* ignore */ }
+      $$('.jGrowl-notification', box).forEach((n) => {
+        const empty = !(n.textContent || '').trim();
+        let faded = false;
+        try {
+          const op = parseFloat(n.style.opacity);
+          faded = op === 0 || n.style.display === 'none';
+        } catch (e) { /* ignore */ }
+        // collapsed 只在容器可见时有意义：容器藏起时新插入的通知高度必然是 0，
+        // 不能因此把它当空壳删掉（否则新通知永远无法让容器恢复显示）
+        let collapsed = false;
+        try { collapsed = !boxHidden && n.getBoundingClientRect().height < 6; } catch (e) { /* ignore */ }
+        if (empty || faded || collapsed) n.remove();
+        else visible++;
+      });
+      box.classList.toggle('cfm-jg-empty', visible === 0);
+    });
+  }
+
+  let jgMo = null;
   function hoistCornerNotices() {
     $$('div.jGrowl, #jGrowl').forEach((n) => {
       if (n.parentNode && n.parentNode !== document.body) document.body.appendChild(n);
+    });
+    pruneCornerNotices();
+    // 通知的收拢动画改的是 inline style（attributes 变化），全局 observer 只看
+    // childList 抓不到 —— 给容器单独挂一个只盯 style/子节点的轻量观察器
+    if (!jgMo) {
+      jgMo = new MutationObserver(() => setTimeout(pruneCornerNotices, 60));
+    }
+    $$('div.jGrowl').forEach((box) => {
+      if (box.dataset.cfmJgMo) return;
+      box.dataset.cfmJgMo = '1';
+      jgMo.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
     });
   }
 
@@ -1269,7 +1309,7 @@
    * ══════════════════════════════════════════════════════════════════════════ */
 
   const PROF_RE = /^\/profile\/([^/?#]+)\/?$/;
-  const CFM_VER = '3.1';
+  const CFM_VER = '3.2';
   const DAY_MS = 86400000;
   const RATING_BANDS = [1200, 1400, 1600, 1900, 2100, 2400];
   const MONTH_CN = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
@@ -2609,23 +2649,54 @@
       return preparing;
     };
 
+    /* 提交统一走 fetch（原生 POST 一旦被 CF 判为校验失败会 302 到站点根，
+     * 把用户整页踢回主页 —— 见 fixShowUnofficial 里的实测说明）。
+     * 流程：拦截 submit → 确保 meta → 用 Codeforces.getCsrfToken()（Codeforces
+     * Better 同款）刷新 csrf → fetch multipart POST → 看落点：
+     *   落点是主页 = CF 校验失败，留在本页提示，绝不跟着跳；
+     *   落点是别处 = CF 已受理，location.href 过去（提交记录页）。 */
+    let busy = false;
+    const restoreBtn = () => { busy = false; btn.disabled = false; btn.textContent = '提交'; };
+    const send = () => {
+      if (busy) return;
+      busy = true;
+      btn.disabled = true;
+      btn.textContent = '提交中…';
+      say('正在提交…');
+      Promise.resolve(meta ? null : prep())
+        .then(() => fixCsrf(form, target.url))
+        .then(() => {
+          try { kv.set('sub:lang', String(langSel.value)); } catch (err) { /* ignore */ }
+          return fetch(form.getAttribute('action'), {
+            method: 'POST', body: new FormData(form), credentials: 'same-origin'
+          });
+        })
+        .then((r) => {
+          if (isHomePageUrl(r.url)) {
+            say('提交没有送达：登录会话可能过期了，请刷新页面后再试，或' +
+              '<a href="' + esc(target.url) + '">去官方提交页</a>。', true);
+            restoreBtn();
+            return;
+          }
+          say('已提交，正在打开提交记录…');
+          location.href = r.url;
+        })
+        .catch(() => {
+          say('网络出错，提交没有送达。可重试，或' +
+            '<a href="' + esc(target.url) + '">去官方提交页</a>。', true);
+          restoreBtn();
+        });
+    };
+
     form.addEventListener('submit', (e) => {
+      e.preventDefault();
       if (!String(ta.value || '').trim()) {
-        e.preventDefault();
         say('代码是空的，先粘贴一段。', true);
         ta.focus();
         return;
       }
-      if (!meta) {
-        // 还没拿到 csrf_token：先准备，然后走原生提交（不会再触发本监听）
-        e.preventDefault();
-        say('正在准备提交…');
-        prep().then(() => { form.submit(); }).catch(() => { /* 提示已经在 prep 里给了 */ });
-        return;
-      }
-      try { kv.set('sub:lang', String(langSel.value)); } catch (err) { /* ignore */ }
-      btn.disabled = true;
-      btn.textContent = '提交中…';
+      if (!meta) say('正在准备提交…');
+      send();
     });
 
     ta.addEventListener('keydown', (e) => {
@@ -2693,6 +2764,41 @@
    *      它会遮蔽 form.action 这个 IDL 属性（读出来是 input 元素而不是 URL），
    *      任何用 form.action = ... 的修正都会静默失效 —— 必须 setAttribute。
    *  所以显式把 action 写成当前页面的绝对 URL，并且只压平浮层样式、不搬 DOM。 */
+  /* ---- 8.8b 榜单的「show unofficial」开关：别让它跳回主页 ------------------
+   *  实测（curl 对照实验）：CF 对校验失败的表单 POST（页面开太久 csrf/session
+   *  过期是最常见场景）直接返回 302 Location: /，把用户踢回主页；合法 POST 则
+   *  302 回本页。原生表单提交拦不住这个跳转，所以必须 fetch 接管：发完之后
+   *  无论 CF 往哪跳，都留在本页 —— 「跳主页」从机制上不可能发生。 */
+  function isHomePageUrl(u) {
+    try { return new URL(u, location.origin).pathname === '/'; } catch (e) { return false; }
+  }
+  /** 最新 csrf：优先页面全局 Codeforces.getCsrfToken()（Codeforces Better 同款，
+   *  页面 JS 里现成的、跟着当前 session 走）；拿不到再重新 GET 页面从 HTML 抓。 */
+  function freshCsrfToken(pageUrl) {
+    return new Promise((resolve) => {
+      try {
+        if (window.Codeforces && typeof window.Codeforces.getCsrfToken === 'function') {
+          const t = window.Codeforces.getCsrfToken();
+          if (t) { resolve(String(t)); return; }
+        }
+      } catch (e) { /* ignore */ }
+      fetch(pageUrl || location.href, { credentials: 'same-origin' })
+        .then((r) => r.text())
+        .then((html) => {
+          const m = String(html).match(/csrf_token['"]\s*value=['"]([0-9a-fA-F]{16,64})/);
+          resolve(m ? m[1] : null);
+        })
+        .catch(() => resolve(null));
+    });
+  }
+  function fixCsrf(form, pageUrl) {
+    return freshCsrfToken(pageUrl).then((tok) => {
+      if (!tok) return;
+      const hid = form.querySelector('input[name="csrf_token"]');
+      if (hid) hid.value = tok;
+    });
+  }
+
   function fixShowUnofficial() {
     $$('form.toggle-show-unofficial').forEach((form) => {
       if (form.dataset.cfmUno) return;
@@ -2725,6 +2831,42 @@
         label.style.setProperty('vertical-align', 'middle', 'important');
         label.style.setProperty('cursor', 'pointer', 'important');
       }
+
+      // 提交接管（CF 的 jQuery change → .submit() 会触发本监听）：
+      // ① 提交前刷新 csrf_token（页面开太久 token 过期正是 302 主页的根因）；
+      // ② fetch POST —— fetch 会跟随 CF 的 302，但我们只看落点，从不导航；
+      // ③ 落点是本页（合法）→ reload 让开关生效；落点是主页（校验失败）→
+      //    留在原地给出提示，绝不跟着跳。
+      form.addEventListener('submit', (e) => {
+        if (form.dataset.cfmUnoBusy) { e.preventDefault(); return; }
+        e.preventDefault();
+        form.dataset.cfmUnoBusy = '1';
+        const finish = () => { delete form.dataset.cfmUnoBusy; };
+        fixCsrf(form)
+          .then(() => fetch(form.getAttribute('action'), {
+            method: 'POST', body: new FormData(form), credentials: 'same-origin'
+          }))
+          .then((r) => {
+            finish();
+            if (isHomePageUrl(r.url)) {
+              let tip = form.parentElement.querySelector('.cfm-uno-tip');
+              if (!tip) {
+                tip = document.createElement('div');
+                tip.className = 'cfm-uno-tip';
+                form.parentElement.appendChild(tip);
+              }
+              tip.textContent = '开关没有生效：登录会话可能过期了，刷新页面或重新登录后再试。';
+              return;
+            }
+            location.reload();
+          })
+          .catch(() => {
+            // fetch 本身失败（断网 / 被墙）：退回原生提交（form.submit() 不触发
+            // submit 事件，不会被本拦截器再拦一次），与官方行为一致
+            finish();
+            form.submit();
+          });
+      });
     });
   }
 

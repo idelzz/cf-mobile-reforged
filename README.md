@@ -4,7 +4,25 @@
 
 Codeforces 的移动端不是「响应式」，而是把 885px 的桌面站用 `viewport: initial-scale=0.01` 加 JS 缩放硬塞进手机屏幕——390px 的屏上正文只有 6~7px，再叠 20 多个样式表、一堆 `!important` 和运行时注入的 `<style>`。这个项目不再打补丁，而是**把官方 CSS 全部摘掉，从零画一套界面**。
 
-![题库](preview/01-题库.png)
+![截图总览](preview/banner.png)
+
+## 安装
+
+### 油猴（手机 Edge / Chrome / Safari 都行）
+
+1. 浏览器装 Tampermonkey
+2. 打开安装地址（油猴会直接弹安装页）：
+   <https://raw.githubusercontent.com/idelzz/cf-mobile-reforged/main/cf-mobile-reforged.user.js>
+   （或复制 [cf-mobile-reforged.user.js](cf-mobile-reforged.user.js) 全文，在 Tampermonkey 面板「+」里粘贴保存）
+3. 打开 codeforces.com，左上角出现 ☰ 即生效
+
+### 插件（Edge / Chrome 桌面版）
+
+1. 解压 [cf-mobile-reforged-extension.zip](cf-mobile-reforged-extension.zip)（或 `extension/` 目录）到固定目录
+2. `edge://extensions` → 打开「开发人员模式」→「加载解压缩的扩展」→ 选这个目录
+3. 插件版把 CSS 写进 manifest（首帧前生效），并用 `declarativeNetRequest` 在网络层拦掉 15 个官方样式表，少 15 个请求、少约 150KB，页面到可用状态比油猴版更快
+
+> Edge for Android 目前不支持加载本地扩展，手机请用油猴版。
 
 ## 特性
 
@@ -37,7 +55,7 @@ Codeforces 的移动端不是「响应式」，而是把 885px 的桌面站用 `
 
 **v3.0 修掉的三个跳转 / 对齐问题**
 
-- **榜单「show unofficial」不再跳主页**：这个开关是 `<form action="">` 的 POST，空 action 在带 `<base>` 或移动 WebView 上会被解析成站点根 `/`；而且表单里那个 `<input name="action" value="toggleShowUnofficial">` 会遮蔽 `form.action` 这个 IDL 属性，任何 `form.action = ...` 的修正都会静默失效。现在显式 `setAttribute('action', 当前页绝对地址)`，并且不再搬动这个表单的 DOM 位置（搬动会让 CF 的 `change` 绑定和表单序列化踩空），label / 勾选框也压回正常基线、保证点得到。
+- **榜单「show unofficial」不再跳主页**：这个开关是 `<form action="">` 的 POST，空 action 在带 `<base>` 或移动 WebView 上会被解析成站点根 `/`；而且表单里那个 `<input name="action" value="toggleShowUnofficial">` 会遮蔽 `form.action` 这个 IDL 属性，任何 `form.action = ...` 的修正都会静默失效。现在显式 `setAttribute('action', 当前页绝对地址)`，并且不再搬动这个表单的 DOM 位置（搬动会让 CF 的 `change` 绑定和表单序列化踩空），label / 勾选框也压回正常基线、保证点得到。（v3.2 起提交本身也改成 fetch 接管，见下）
 - **`/settings/*` 不再每次跳进就落在页面底部**：浏览器把上一次的滚动位置恢复到结构几乎一样的设置子页，叠加初始化时搬动 `#pageContent` / 侧栏触发的滚动锚定，看起来就像「自动跳到底」。现在 document-start 就把该 history entry 的 `history.scrollRestoration` 设为 `manual`、整站 `overflow-anchor:none`，并在初始化窗口内把滚动锁在起始位置（有真实输入立刻撒手），`load` 之后再兜一次。
 - **`/settings/general` 头像格子不再向下偏移 + 被截断**：CF 给 `.title-photo` 定了固定高度 + `overflow:hidden`，内层用负 `top/left` 把大图摆正；官方 CSS 被剥离后，行内 `<img>` 坐在文字基线上（下方多一段 descender）就往下偏，再被固定框裁掉下缘。现在脚本 `rebaseAvatar()` 把**所有** `.title-photo`（含设置页）统一重建成单层 `background-size:cover` 的背景层，CSS 也做等价兜底：固定方框 + 内层位移归零 + 图片 `block` 填满居中裁切。个人页 hero 仍是同一个盒子的 112px 宽版。
 
@@ -68,6 +86,19 @@ CF 用 `jquery.jgrowl` 弹「提交成功 / 系统公告 / 比赛提醒」，定
 
 现在文本框改用独立类名 `cfm-code`，翻译侧所有 `.cfm-src` 选择器都限定在 `.problem-statement` 内，提交面板另加 `display:block !important` 兜底。三种翻译模式、沉浸模式、重新翻译、桌面与深色下都验证过文本框保持 200/260px 与 12.5px 等宽字体，题面翻译的模式切换本身不受影响。
 
+**CF 表单提交改为 fetch 接管，跳主页从机制上不可能发生（v3.2）**
+
+用 curl 对 CF 服务端做过对照实验：同一个 session、完整 cookie 的 POST 返回 `302 → 本页`；而 csrf/session 对不上号的 POST（页面开太久是最常见场景，手机上页面挂后台半小时再回来点很正常）直接 `302 Location: /` —— **用户看到的主页不是 bug 打错了地址，而是 CF 校验失败后主动踢回**。原生表单提交拦不住这个跳转，所以：
+
+- `show unofficial` 与题面内联提交面板的 `submit` 事件全部拦截，改 `fetch` 发送（multipart 与官方一致）
+- 提交前刷新 csrf：优先页面全局 `Codeforces.getCsrfToken()`（Codeforces Better 同款取法），拿不到就重新 GET 页面从 HTML 里抓
+- 发完只看落点：落到本页（合法）→ `location.reload()` 让开关生效；落到站点根（校验失败）→ **留在原地**，就地提示「登录会话可能过期」；提交成功 → 跳到 CF 302 指定的提交记录页
+- fetch 本身失败（断网）才退回原生提交，与官方行为一致
+
+**官方角落通知消失后不再留下空占位（v3.2）**
+
+jGrowl 收拢通知的动画改的是 inline `style`，而我们覆盖了通知的 padding 等样式 —— 内容没了、框还在，角落一直悬着一个空壳。现在给通知容器挂了个只盯 `style`/子节点的观察器：没有文本、inline opacity 已到 0 或高度不足 6px 的空壳直接移除；一个可见通知都不剩时整个容器藏起，下一条通知插入时自动恢复。
+
 **个人页的图表是重写的，不是换皮**
 
 官方那张 rating 图按桌面比例画（canvas 拉满 1000px），手机上压成一条平线、日期标签互相叠；贡献热力图横向溢出、格子挤到 2px。这里整块接管：
@@ -79,36 +110,6 @@ CF 用 `jquery.jgrowl` 弹「提交成功 / 系统公告 / 比赛提醒」，定
 - **Rating-Based Heatmap**：格子颜色 = 当天通过的**最难题**的难度色，用的是段位色的**浅色版**（`--rks-*`：浅灰 / 浅绿 / 浅青 / 浅蓝 / 浅紫 / 浅橙 / 浅红，深色模式再降一档饱和），整片铺开是柔和的色块而不是一墙高饱和色；鼠标悬停或点按弹出当日过题清单（题名可点、带难度）
 - 两张图都支持按年筛选（`choose year`：最近 12 个月 / 最近半年 / 2025 / 2024 …），选择会记住
 - 官方那两张图（canvas + 内联色块）整块删除，不再留空标题壳：按「图的画法」识别 —— canvas / 稠密 svg / 年头下拉（`choose year`）/ 40+ 个底色方块 / 标题文案，最内层优先删，再把只剩标题的空壳一起清掉。个人页控制台里 `cfmClean()` 可以手动再清一次
-
-![rating 曲线](preview/24-rating曲线.png)
-![提交热力图](preview/25-提交热力图.png)
-![难度热力图](preview/28-难度热力图.png)
-![桌面端](preview/27-桌面端-个人页.png)
-![比赛题目列表](preview/38-比赛题号格子.png)
-![题面提交面板](preview/30-题面提交面板.png)
-![仅翻译模式下代码框仍在](preview/46-提交代码框-仅翻译.png)
-![角落通知](preview/37-角落通知.png)
-![榜单](preview/44-榜单-手机.png)
-![设置页](preview/45-设置页-m.png)
-![我的比赛](preview/42-我的比赛-手机.png)
-
-## 安装
-
-### 油猴（手机 Edge / Chrome / Safari 都行）
-
-1. 浏览器装 Tampermonkey
-2. 打开安装地址（油猴会直接弹安装页）：
-   <https://raw.githubusercontent.com/idelzz/cf-mobile-reforged/main/cf-mobile-reforged.user.js>
-   （或复制 [cf-mobile-reforged.user.js](cf-mobile-reforged.user.js) 全文，在 Tampermonkey 面板「+」里粘贴保存）
-3. 打开 codeforces.com，左上角出现 ☰ 即生效
-
-### 插件（Edge / Chrome 桌面版）
-
-1. 解压 `extension/` 到固定目录
-2. `edge://extensions` → 打开「开发人员模式」→「加载解压缩的扩展」→ 选这个目录
-3. 插件版把 CSS 写进 manifest（首帧前生效），并用 `declarativeNetRequest` 在网络层拦掉 15 个官方样式表，少 15 个请求、少约 150KB，页面到可用状态比油猴版更快
-
-> Edge for Android 目前不支持加载本地扩展，手机请用油猴版。
 
 ## 翻译
 
@@ -151,6 +152,7 @@ node test-v28.mjs          # 角落通知、题号方块、头像完整显示、
 node test-v29.mjs          # 左栏高亮唯一、榜单原生对齐（含短行/横滑吸附）、「我的比赛」六列不截断
 node test-v30.mjs          # 50 条：榜单表头表体同对齐/无冻结列、show unofficial 不跳主页（含 <base> 场景）、设置页不跳页底、设置页头像不偏不裁（含深色）
 node test-v31.mjs          # 88 条：三种翻译模式/沉浸模式/重新翻译/桌面深浅色下提交代码框始终可见，题面翻译切换不受影响，真发 multipart 提交
+node test-v32.mjs          # 19 条：真实 CF 页面快照上验证 show unofficial 与提交面板的 fetch 接管（含被 CF 踢回主页场景）、通知空占位清理
 node test-extension.mjs    # Edge 无头加载真扩展，验证 DNR 拦截
 ```
 
