@@ -199,6 +199,12 @@ html body .side-bell * {
 #facebox, #facebox_overlay, .diff-popup, .testCaseMarker,
 .cfm-hide { display: none; }
 
+/* CF 的测试详情模板靠官方 CSS 的 .test-for-popup-proto{display:none} 隐藏。
+   官方样式表被剥掉后，模板里的「Time: ? ms / Input ? / 复制」会直接露出来；
+   CF 克隆模板时会把 -proto 去掉，所以只钉住 proto，不能误伤真正的 .test-for-popup。 */
+html body .test-for-popup-proto,
+html body .next-or-prev-prototype { display: none !important; }
+
 html #body {
   min-width: 0 !important;
   width: auto !important;

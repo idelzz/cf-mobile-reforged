@@ -32,7 +32,7 @@
 // [油猴头部]  @name         Codeforces Mobile · Reforged (CF 移动端重构)
 // [油猴头部]  @name:zh-CN   Codeforces 移动端 · 重构版
 // [油猴头部]  @namespace    https://github.com/idelzz/cf-mobile-reforged
-// [油猴头部]  @version      3.3.1
+// [油猴头部]  @version      3.3.2
 // [油猴头部]  @description  推翻 Codeforces 原有移动端：剥离官方 CSS 与脚本注入样式、直角 Google 风格重设计、数据表重做、榜单双击改单击、题面中文翻译（有道 / DeepL / DeepSeek AI）+ 双语与沉浸模式、个人页 rating 曲线、提交热力图与难度热力图重绘（浅色难度色阶 + 年度筛选）、题面末尾内联提交面板（仅翻译 / 重新翻译都不会弄丢代码框）、比赛列表与「我的比赛」卡片化、榜单表头表体严格同对齐且取消冻结列、show unofficial 不再跳主页、设置页不再跳页底且头像居中、官方角落通知接管，桌面端左中右三栏平铺共用一个滚动条。为手机浏览器（Edge / Chrome / Safari）从头写的一套 UI。
 // [油猴头部]  @author       CFM
 // [油猴头部]  @match        https://codeforces.com/*
@@ -979,10 +979,16 @@
    *  7. 通用增强
    * ══════════════════════════════════════════════════════════════════════════ */
 
+  /** CF 的测试详情是「隐藏模板 → JS clone → 填值」；模板和克隆体都别二次增强。 */
+  function isTestDetailNode(n) {
+    return !!(n && n.closest('.test-for-popup-proto, .test-for-popup, .next-or-prev-prototype'));
+  }
+
   /** 7.1 数据表统一装进 .cfm-tbl（横滑 + 吸附表头 + 滑动提示） */
   function enhanceTables() {
-    $$('#pageContent table').forEach((t) => {
+    $('#pageContent table').forEach((t) => {
       if (t.dataset.cfmTbl) return;
+      if (isTestDetailNode(t)) return;
       if (t.closest('.cfm-tbl')) { t.dataset.cfmTbl = '1'; return; }
       if (t.closest('[style*="display: none"]')) return;
       const dt = t.closest('.datatable');
@@ -1222,10 +1228,13 @@
 
   /** 7.6 代码块复制按钮 */
   function enhanceCodeBlocks() {
-    $$('#pageContent pre').forEach((pre) => {
+    $('#pageContent pre').forEach((pre) => {
       if (pre.dataset.cfmCopy) return;
       if (pre.closest('.sample-test')) return;
       if (pre.closest('#facebox')) return;
+      // 测试详情模板：CF 自己会克隆并 setupCopyButtons。提前包 .cfm-codecard 会
+      // 把模板里的 ? 占位和「复制」一起带进弹层，且和 CF 的 Copy 按钮重复。
+      if (isTestDetailNode(pre)) return;
       pre.dataset.cfmCopy = '1';
       const box = document.createElement('div');
       box.className = 'cfm-codecard';

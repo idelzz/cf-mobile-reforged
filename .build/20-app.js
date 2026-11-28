@@ -628,10 +628,16 @@
    *  7. 通用增强
    * ══════════════════════════════════════════════════════════════════════════ */
 
+  /** CF 的测试详情是「隐藏模板 → JS clone → 填值」；模板和克隆体都别二次增强。 */
+  function isTestDetailNode(n) {
+    return !!(n && n.closest('.test-for-popup-proto, .test-for-popup, .next-or-prev-prototype'));
+  }
+
   /** 7.1 数据表统一装进 .cfm-tbl（横滑 + 吸附表头 + 滑动提示） */
   function enhanceTables() {
-    $$('#pageContent table').forEach((t) => {
+    $('#pageContent table').forEach((t) => {
       if (t.dataset.cfmTbl) return;
+      if (isTestDetailNode(t)) return;
       if (t.closest('.cfm-tbl')) { t.dataset.cfmTbl = '1'; return; }
       if (t.closest('[style*="display: none"]')) return;
       const dt = t.closest('.datatable');
@@ -871,10 +877,13 @@
 
   /** 7.6 代码块复制按钮 */
   function enhanceCodeBlocks() {
-    $$('#pageContent pre').forEach((pre) => {
+    $('#pageContent pre').forEach((pre) => {
       if (pre.dataset.cfmCopy) return;
       if (pre.closest('.sample-test')) return;
       if (pre.closest('#facebox')) return;
+      // 测试详情模板：CF 自己会克隆并 setupCopyButtons。提前包 .cfm-codecard 会
+      // 把模板里的 ? 占位和「复制」一起带进弹层，且和 CF 的 Copy 按钮重复。
+      if (isTestDetailNode(pre)) return;
       pre.dataset.cfmCopy = '1';
       const box = document.createElement('div');
       box.className = 'cfm-codecard';

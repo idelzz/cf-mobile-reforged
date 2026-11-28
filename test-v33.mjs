@@ -119,6 +119,13 @@ const server = http.createServer((req, res) => {
     KICK_ONCE = u.searchParams.get('kick') === '1';
     res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok');
   }
+  if (u.pathname === '/contest/1900/status') {
+    // 模拟新版 CF：测试详情模板不再带内联 display:none，只靠官方 CSS 隐藏。
+    const s = rewritePage('status.html')
+      .replace('<div class="test-for-popup-proto" style="display:none;">', '<div class="test-for-popup-proto">');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(s);
+  }
   if (u.pathname === '/contest/1900/standings') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return res.end(standingsPage(UNO, 'tok-csrf'));
@@ -215,6 +222,25 @@ async function open(url, opts = {}) {
   }));
   check('挑战页(clean URL)：没有注入顶栏', st.bar === false, st.bar);
   check('挑战页(clean URL)：Turnstile 还在', st.widget === true, st.widget);
+  await ctx.close();
+}
+
+/* 2b. status 测试详情模板：官方 CSS 被剥掉后不能把 Time: ? / Input ? / 复制 露出来，
+      也不能提前包 .cfm-codecard 或塞 .cfm-copy（CF clone 后会重复）。 */
+{
+  const { ctx, page, errors } = await open('/contest/1900/status');
+  const st = await page.evaluate(() => {
+    const n = document.querySelector('.test-for-popup-proto');
+    return n ? {
+      display: getComputedStyle(n).display,
+      cards: n.querySelectorAll('.cfm-codecard').length,
+      copies: n.querySelectorAll('.cfm-copy').length
+    } : null;
+  });
+  check('status 模板：仍被隐藏', st && st.display === 'none', st);
+  check('status 模板：没有被包 .cfm-codecard', st && st.cards === 0, st && st.cards);
+  check('status 模板：没有被塞 .cfm-copy', st && st.copies === 0, st && st.copies);
+  check('status 模板：无脚本报错', errors.length === 0, errors.slice(0, 2));
   await ctx.close();
 }
 
